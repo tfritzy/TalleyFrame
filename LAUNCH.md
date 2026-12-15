@@ -69,7 +69,7 @@ The first deploy takes longer because Modal builds the GPU image and downloads t
 ## What runs where
 
 - **Railway:** the API, always on, and Postgres. Every 15 minutes the API retries stuck counts, deletes expired results and clears abandoned uploads. Running more than one API instance is fine; only one does this at a time.
-- **Modal:** the GPU worker. The API starts one per count and Modal retries it if a machine fails. Nothing runs, and nothing is billed, when no video is processing.
+- **Modal:** the GPU worker. The API starts one per count and Modal retries it if a machine fails. A retried count picks up from progress saved about once a minute, and a retried live stream keeps the minutes it already recorded and records only the rest. Nothing runs, and nothing is billed, when no video is processing.
 - **Cloudflare:** the site, and video storage in R2.
 
 ## Costs at rest

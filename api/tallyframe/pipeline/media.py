@@ -1,6 +1,8 @@
 import json
 import math
 import subprocess
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -132,8 +134,21 @@ def normalize(source: str, dest: Path, info: Probe, timeout: int = 6 * 60 * 60) 
     return probe(str(dest))
 
 
-def capture_stream(url: str, dest: Path, seconds: int, timeout_margin: int = 300) -> Probe:
-    filters = f"scale='min({MAX_LONG_SIDE},iw)':'min({MAX_SHORT_SIDE},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2,fps={MAX_FPS:g},format=yuv420p"
+STREAM_FILTERS = f"scale='min({MAX_LONG_SIDE},iw)':'min({MAX_SHORT_SIDE},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2,fps={MAX_FPS:g},format=yuv420p"
+
+
+def capture_segments(
+    url: str,
+    outdir: Path,
+    seconds: float,
+    start_number: int,
+    segment_seconds: float,
+    on_segment: Callable[[Path, float], None],
+    timeout_margin: int = 300,
+) -> int:
+    outdir.mkdir(parents=True, exist_ok=True)
+    listing = outdir / f"list-{start_number:04d}.csv"
+    listing.unlink(missing_ok=True)
     cmd = [
         "ffmpeg",
         "-v",
@@ -144,32 +159,82 @@ def capture_stream(url: str, dest: Path, seconds: int, timeout_margin: int = 300
         "-i",
         url,
         "-t",
-        str(seconds),
+        f"{seconds:.3f}",
         "-map",
         "0:v:0",
         "-vf",
-        filters,
+        STREAM_FILTERS,
         "-c:v",
         "libx264",
         "-preset",
         "veryfast",
         "-crf",
         "23",
-        "-g",
-        "30",
+        "-force_key_frames",
+        f"expr:gte(t,n_forced*{segment_seconds:g})",
         "-an",
-        "-movflags",
-        "+faststart",
-        str(dest),
+        "-f",
+        "segment",
+        "-segment_time",
+        f"{segment_seconds:g}",
+        "-segment_time_delta",
+        "0.25",
+        "-segment_format",
+        "mp4",
+        "-segment_format_options",
+        "movflags=+faststart",
+        "-reset_timestamps",
+        "1",
+        "-segment_start_number",
+        str(start_number),
+        "-segment_list",
+        str(listing),
+        "-segment_list_type",
+        "csv",
+        str(outdir / "seg_%04d.mp4"),
     ]
+    seen = 0
+
+    def collect() -> None:
+        nonlocal seen
+        if not listing.exists():
+            return
+        lines = [line for line in listing.read_text().splitlines() if line.strip()]
+        for line in lines[seen:]:
+            name, start, end = line.rsplit(",", 2)
+            on_segment(outdir / name, max(0.0, float(end) - float(start)))
+            seen += 1
+
+    deadline = time.monotonic() + seconds + timeout_margin
+    process = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=seconds + timeout_margin, check=False)
-    except subprocess.TimeoutExpired as exc:
-        raise MediaError("The stream stopped responding.") from exc
-    if not dest.exists() or dest.stat().st_size == 0:
-        raise MediaError("We couldn't read the stream. Check that the URL plays and is public.")
-    if result.returncode != 0 and dest.stat().st_size < 10_000:
-        raise MediaError("The stream ended before we could record it.")
+        while process.poll() is None:
+            if time.monotonic() > deadline:
+                process.kill()
+                process.wait()
+                break
+            collect()
+            time.sleep(1)
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+    collect()
+    return process.returncode
+
+
+def concat_segments(segments: list[Path], dest: Path, workdir: Path) -> Probe:
+    listing = workdir / "concat.txt"
+    listing.write_text("".join(f"file '{p.resolve()}'\n" for p in segments))
+    result = subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy", "-movflags", "+faststart", str(dest)],
+        capture_output=True,
+        text=True,
+        timeout=3600,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise MediaError("We couldn't put the stream recording together.")
     return probe(str(dest))
 
 

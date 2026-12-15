@@ -19,12 +19,16 @@ from ..models import JobSettings, parse_settings
 from ..plans import MAX_JOB_ATTEMPTS
 from ..pricing import billable_tenths
 from ..storage import LocalStorage, get_storage
-from .media import MediaError, Probe, capture_stream, normalize, poster, probe
+from . import checkpoint
+from .media import MediaError, Probe, capture_segments, concat_segments, normalize, poster, probe
 
 log = logging.getLogger("tallyframe.pipeline")
 
 MAX_ATTEMPTS = MAX_JOB_ATTEMPTS
 HEARTBEAT_SECONDS = 5
+CHECKPOINT_SECONDS = 60.0
+SEGMENT_SECONDS = 60.0
+MIN_RECORD_SECONDS = 1.0
 T = TypeVar("T")
 
 
@@ -104,14 +108,7 @@ def _prepare(row: db.Row, workdir: Path, beat: Heartbeat) -> tuple[Path, Probe]:
         storage.get_file(row["video_key"], video)
         return video, probe(str(video))
     if row["source"] == "stream":
-        seconds = int(row["stream_minutes"] or 1) * 60
-        beat("recording", 0.0, force=True)
-        info = _with_heartbeat(
-            beat,
-            "recording",
-            lambda elapsed: 0.5 * min(1.0, elapsed / seconds),
-            lambda: capture_stream(row["stream_url"], video, seconds),
-        )
+        info = _record_stream(row, video, workdir, beat)
     else:
         with db.transaction() as conn:
             upload = db.one(conn, "select * from uploads where id = %s", (row["upload_id"],))
@@ -141,24 +138,102 @@ def _prepare(row: db.Row, workdir: Path, beat: Heartbeat) -> tuple[Path, Probe]:
         fps=info.fps,
         duration_seconds=info.duration,
     )
+    if row["source"] == "stream":
+        try:
+            storage.delete_prefix(_stream_prefix(job_id))
+        except Exception:
+            log.exception("Could not delete stream segments")
     return video, info
+
+
+def _stream_prefix(job_id: UUID) -> str:
+    return f"jobs/{job_id}/stream/"
+
+
+def _record_stream(row: db.Row, video: Path, workdir: Path, beat: Heartbeat) -> Probe:
+    storage = get_storage()
+    job_id: UUID = row["id"]
+    seconds = float(int(row["stream_minutes"] or 1) * 60)
+    manifest_key = _stream_prefix(job_id) + "manifest.json"
+    segments: list[dict] = []
+    if storage.size(manifest_key):
+        try:
+            segments = list(json.loads(storage.get_bytes(manifest_key))["segments"])
+        except Exception:
+            log.exception("Ignoring unreadable stream manifest for %s", job_id)
+            segments = []
+    segdir = workdir / "segments"
+    recorded = sum(float(s["duration"]) for s in segments)
+    remaining = seconds - recorded
+    if segments:
+        log.info("Job %s resuming stream recording with %.1f of %.0f seconds saved", job_id, recorded, seconds)
+
+    def on_segment(path: Path, duration: float) -> None:
+        key = _stream_prefix(job_id) + path.name
+        storage.put_file(key, path, "video/mp4")
+        segments.append({"key": key, "name": path.name, "duration": duration})
+        storage.put_bytes(manifest_key, json.dumps({"segments": segments}).encode(), "application/json")
+
+    if remaining >= MIN_RECORD_SECONDS:
+        beat("recording", 0.5 * recorded / seconds, force=True)
+        _with_heartbeat(
+            beat,
+            "recording",
+            lambda elapsed: 0.5 * min(1.0, (recorded + elapsed) / seconds),
+            lambda: capture_segments(row["stream_url"], segdir, remaining, len(segments), SEGMENT_SECONDS, on_segment),
+        )
+    if not segments:
+        raise MediaError("We couldn't read the stream. Check that the URL plays and is public.")
+    paths: list[Path] = []
+    segdir.mkdir(parents=True, exist_ok=True)
+    for segment in segments:
+        path = segdir / segment["name"]
+        if not path.exists():
+            storage.get_file(segment["key"], path)
+        paths.append(path)
+    return concat_segments(paths, video, workdir)
 
 
 def _track(row: db.Row, settings: JobSettings, video: Path, info: Probe, beat: Heartbeat) -> dict:
     import cv2
+    from ultralytics.trackers.basetrack import BaseTrack
 
     from .detect import Detector
     from .track import TrackBuilder, summarize
 
+    job_id: UUID = row["id"]
     base = 0.5 if row["source"] == "stream" else 0.1
     detector = Detector(settings)
     capture = cv2.VideoCapture(str(video))
     total = int(capture.get(cv2.CAP_PROP_FRAME_COUNT)) or max(1, int(info.duration * info.fps))
-    builder = TrackBuilder(info.width, info.height, info.fps)
     batch_size = 8 if settings.detail == "standard" else 1
+    fp = checkpoint.fingerprint(
+        video_bytes=video.stat().st_size,
+        frames=total,
+        settings=row["settings"],
+        width=info.width,
+        height=info.height,
+        batch_size=batch_size,
+        labels=detector.labels,
+    )
+    builder = TrackBuilder(info.width, info.height, info.fps)
     index = 0
+    saved = checkpoint.load(job_id, fp)
+    if saved is not None:
+        skipped = 0
+        while skipped < saved.frame and capture.grab():
+            skipped += 1
+        if skipped == saved.frame:
+            builder = saved.builder
+            index = saved.frame
+            BaseTrack._count = max(BaseTrack._count, saved.next_track_id)
+            log.info("Job %s resuming at frame %s of %s", job_id, index, total)
+        else:
+            capture.release()
+            capture = cv2.VideoCapture(str(video))
     frames: list = []
-    beat("counting", base, force=True)
+    last_save = time.monotonic()
+    beat("counting", base + (0.97 - base) * min(1.0, index / total), force=True)
 
     def flush() -> None:
         nonlocal index
@@ -168,6 +243,13 @@ def _track(row: db.Row, settings: JobSettings, video: Path, info: Probe, beat: H
         frames.clear()
         beat("counting", base + (0.97 - base) * min(1.0, index / total))
 
+    def maybe_save() -> None:
+        nonlocal last_save
+        if time.monotonic() - last_save < CHECKPOINT_SECONDS:
+            return
+        checkpoint.save(job_id, fp, index, builder, BaseTrack._count)
+        last_save = time.monotonic()
+
     while True:
         ok, frame = capture.read()
         if not ok:
@@ -175,16 +257,18 @@ def _track(row: db.Row, settings: JobSettings, video: Path, info: Probe, beat: H
         frames.append(frame)
         if len(frames) >= batch_size:
             flush()
+            maybe_save()
     if frames:
         flush()
     capture.release()
     if index == 0:
         raise MediaError("We couldn't read any frames from this video.")
     data = builder.build(detector.labels, index, info.duration)
-    key = f"jobs/{row['id']}/tracks.json.gz"
+    key = f"jobs/{job_id}/tracks.json.gz"
     payload = gzip.compress(json.dumps(data, separators=(",", ":")).encode(), compresslevel=6)
     get_storage().put_bytes(key, payload, "application/gzip")
-    _update(row["id"], tracks_key=key, summary=summarize(data))
+    _update(job_id, tracks_key=key, summary=summarize(data))
+    checkpoint.clear(job_id)
     return data
 
 
@@ -234,6 +318,7 @@ def fail_job(job_id: UUID, message: str) -> None:
         if row is None:
             return
         quota.release(conn, job_id)
+    checkpoint.clear(job_id)
     refunded = False
     if row["billing"] == "payment" and row["stripe_payment_intent"] and row["refunded_at"] is None:
         refunded = refund_payment(row["stripe_payment_intent"])
