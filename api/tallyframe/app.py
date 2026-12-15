@@ -1,5 +1,7 @@
 import logging
 import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Annotated, Any
 from uuid import UUID
@@ -13,6 +15,7 @@ from .config import get_settings, validate_settings
 from .models import MODELS, catalog
 from .plans import public_config
 from .ratelimit import RateLimited, hit
+from .scheduler import Scheduler
 from .security import normalize_email, verify_signature
 from .storage import LocalStorage, get_storage
 
@@ -34,7 +37,18 @@ def create_app() -> FastAPI:
     problems = validate_settings(settings)
     if problems:
         log.error("Configuration problems: %s", "; ".join(problems))
-    app = FastAPI(title="Tallyframe API", docs_url=None, redoc_url=None, openapi_url=None)
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        scheduler = None if settings.is_test or not settings.run_maintenance else Scheduler()
+        if scheduler:
+            scheduler.start()
+        try:
+            yield
+        finally:
+            if scheduler:
+                scheduler.stop()
+
+    app = FastAPI(title="Tallyframe API", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 
     @app.exception_handler(ApiError)
     def _api_error(_: Request, exc: ApiError) -> JSONResponse:

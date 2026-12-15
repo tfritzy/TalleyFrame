@@ -163,8 +163,8 @@ export const Privacy = () => {
       <p>We use these providers to run Tallyframe. Each only gets the data it needs:</p>
       <ul>
         <li>Cloudflare, for hosting the website and storing videos and results</li>
+        <li>Railway, for running our servers and database</li>
         <li>Modal, for processing videos</li>
-        <li>Neon, for our database</li>
         <li>Stripe, for payments</li>
         <li>Resend, for sending email</li>
       </ul>

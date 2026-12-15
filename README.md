@@ -19,8 +19,8 @@ Each object is detected and tracked once per video, so it's counted once. Lines 
 | Part | Stack |
 | --- | --- |
 | `web/` | React, TypeScript, Vite. Deployed to Cloudflare Pages; a Pages Function proxies `/api` to the API. |
-| `api/` | Python, FastAPI, Postgres. Detection with Ultralytics YOLO11 and YOLOE, tracking with ByteTrack. |
-| `deploy/` | Modal app: the API, GPU workers with retries, and a scheduled cleanup job. |
+| `api/` | Python, FastAPI, Postgres. Runs on Railway from `api/Dockerfile`. Detection with Ultralytics YOLO11 and YOLOE, tracking with ByteTrack. |
+| `deploy/` | Modal app for the GPU workers, which the API starts once per count. |
 
 Videos are uploaded straight to Cloudflare R2 with presigned URLs, normalized to at most 1080p and 30 fps, then processed on a GPU. Track data is stored as compressed JSON and line and zone counting runs on both the server (for the API) and in the browser, with the same rules and tests.
 

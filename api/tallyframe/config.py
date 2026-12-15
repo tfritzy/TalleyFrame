@@ -31,6 +31,7 @@ class Settings:
     weights_broad: str
     weights_open: str
     device: str
+    run_maintenance: bool
 
     @property
     def is_dev(self) -> bool:
@@ -70,6 +71,7 @@ def get_settings() -> Settings:
         weights_broad=_env("WEIGHTS_BROAD", "yoloe-11l-seg-pf.pt"),
         weights_open=_env("WEIGHTS_OPEN", "yoloe-11l-seg.pt"),
         device=_env("DEVICE", ""),
+        run_maintenance=_env("RUN_MAINTENANCE", "true").lower() in ("1", "true", "yes"),
     )
 
 
