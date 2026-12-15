@@ -1,0 +1,146 @@
+name: CI and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tallyframe_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/tallyframe_test
+      WEIGHTS_DIR: ${{ github.workspace }}/.weights
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: api/requirements*.txt
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r api/requirements-dev.txt
+      - uses: actions/cache@v4
+        with:
+          path: .weights
+          key: weights-yolo11n
+      - name: Download test model
+        run: |
+          mkdir -p .weights
+          cd .weights
+          python -c "from ultralytics import YOLO; YOLO('yolo11n.pt')"
+      - run: python -m pytest -q
+        working-directory: api
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx vite build
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    needs: [api, web]
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      PUBLIC_URL: ${{ secrets.PUBLIC_URL }}
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: pip install modal boto3
+
+      - name: Push app secrets to Modal
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET }}
+          STRIPE_PRICE_STARTER: ${{ secrets.STRIPE_PRICE_STARTER }}
+          STRIPE_PRICE_PRO: ${{ secrets.STRIPE_PRICE_PRO }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+        run: |
+          for name in DATABASE_URL SECRET_KEY PUBLIC_URL R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET \
+            STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET STRIPE_PRICE_STARTER STRIPE_PRICE_PRO RESEND_API_KEY EMAIL_FROM; do
+            if [ -z "${!name}" ]; then echo "::error::Missing GitHub secret $name"; exit 1; fi
+          done
+          modal secret create tallyframe --force \
+            DATABASE_URL="$DATABASE_URL" SECRET_KEY="$SECRET_KEY" PUBLIC_URL="$PUBLIC_URL" \
+            R2_ACCOUNT_ID="$R2_ACCOUNT_ID" R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" \
+            R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" R2_BUCKET="$R2_BUCKET" \
+            STRIPE_SECRET_KEY="$STRIPE_SECRET_KEY" STRIPE_WEBHOOK_SECRET="$STRIPE_WEBHOOK_SECRET" \
+            STRIPE_PRICE_STARTER="$STRIPE_PRICE_STARTER" STRIPE_PRICE_PRO="$STRIPE_PRICE_PRO" \
+            RESEND_API_KEY="$RESEND_API_KEY" EMAIL_FROM="$EMAIL_FROM"
+
+      - name: Set storage CORS
+        run: python deploy/r2_cors.py
+
+      - name: Deploy API and workers
+        run: modal deploy deploy/modal_app.py
+        env:
+          PYTHONPATH: api
+
+      - name: Run database migrations
+        run: modal run deploy/modal_app.py::migrate
+        env:
+          PYTHONPATH: api
+
+      - name: Build site
+        working-directory: web
+        env:
+          VITE_CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Deploy site
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          API_ORIGIN: ${{ secrets.API_ORIGIN }}
+        run: |
+          if [ -z "$API_ORIGIN" ]; then echo "::error::Missing GitHub secret API_ORIGIN"; exit 1; fi
+          printf 'name = "tallyframe"\npages_build_output_dir = "dist"\ncompatibility_date = "2026-12-01"\n\n[vars]\nAPI_ORIGIN = "%s"\n' "$API_ORIGIN" > wrangler.toml
+          npx wrangler pages project create tallyframe --production-branch main || true
+          npx wrangler pages deploy dist --project-name tallyframe --branch main

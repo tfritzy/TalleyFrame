@@ -1,4 +1,0 @@
--r requirements-web.txt
-ultralytics>=8.3.200
-lap>=0.5.12
-opencv-python-headless>=4.10

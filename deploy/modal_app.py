@@ -1,74 +1,90 @@
+import os
 from pathlib import Path
 
 import modal
 
-ROOT = Path(__file__).resolve().parents[1]
-BACKEND = ROOT / "backend"
-APP_NAME = "tallyframe"
-GPU = "L4"
+API_DIR = Path(__file__).resolve().parent.parent / "api"
+SECRET = modal.Secret.from_name("tallyframe")
+GPU = os.environ.get("TALLYFRAME_GPU", "L4")
 
-app = modal.App(APP_NAME)
-secret = modal.Secret.from_name("tallyframe")
+RUNTIME_ENV = {
+    "APP_ENV": "production",
+    "STORAGE_BACKEND": "r2",
+    "WORKER_BACKEND": "modal",
+    "WEIGHTS_DIR": "/weights",
+    "YOLO_CONFIG_DIR": "/tmp/ultralytics",
+}
+
+app = modal.App("tallyframe")
 
 web_image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("ffmpeg")
-    .pip_install_from_requirements(str(BACKEND / "requirements-web.txt"))
-    .env({"DATA_DIR": "/tmp/tallyframe", "DISPATCH_MODE": "modal", "STORAGE_BACKEND": "s3", "MODAL_APP_NAME": APP_NAME})
-    .add_local_dir(str(BACKEND / "app"), "/root/app")
+    .pip_install_from_requirements(str(API_DIR / "requirements.txt"))
+    .pip_install("modal")
+    .env(RUNTIME_ENV)
+    .add_local_python_source("tallyframe", copy=False)
 )
 
-gpu_image = (
+
+def _download_weights() -> None:
+    os.makedirs("/weights", exist_ok=True)
+    os.chdir("/weights")
+    from ultralytics import YOLO, YOLOE
+
+    from tallyframe.config import get_settings
+
+    settings = get_settings()
+    YOLO(settings.weights_everyday)
+    YOLOE(settings.weights_broad)
+    model = YOLOE(settings.weights_open)
+    model.set_classes(["person", "car"])
+
+
+worker_image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("ffmpeg", "libgl1", "libglib2.0-0")
-    .pip_install_from_requirements(str(BACKEND / "requirements.txt"))
-    .env({
-        "DATA_DIR": "/tmp/tallyframe",
-        "MODELS_DIR": "/models",
-        "DISPATCH_MODE": "modal",
-        "STORAGE_BACKEND": "s3",
-        "MODAL_APP_NAME": APP_NAME,
-        "YOLO_CONFIG_DIR": "/tmp/ultralytics",
-    })
-    .add_local_dir(str(BACKEND / "app"), "/root/app", copy=True)
-    .run_commands("cd /root && python -m app.registry download")
-    .workdir("/models")
+    .pip_install_from_requirements(str(API_DIR / "requirements-worker.txt"))
+    .pip_install("modal")
+    .env(RUNTIME_ENV)
+    .add_local_python_source("tallyframe", copy=True)
+    .run_function(_download_weights)
 )
 
 
-@app.cls(image=gpu_image, gpu=GPU, secrets=[secret], timeout=6 * 3600, scaledown_window=60, max_containers=10)
-class Counter:
-    @modal.enter()
-    def load(self) -> None:
-        import sys
-
-        sys.path.insert(0, "/root")
-        from app.counting import ModelCache
-        from app.registry import all_models
-
-        self.cache = ModelCache("auto")
-        for spec in all_models().values():
-            if spec.kind == "fixed" and spec.id == "everyday":
-                self.cache.get(spec, ())
-
-    @modal.method()
-    def run(self, job_id: str) -> str:
-        from app.pipeline import run_job
-
-        return run_job(job_id, self.cache)
-
-
-@app.function(image=web_image, secrets=[secret], scaledown_window=300, timeout=120)
-@modal.concurrent(max_inputs=50)
-@modal.asgi_app(label=APP_NAME)
+@app.function(image=web_image, secrets=[SECRET], timeout=120, scaledown_window=120)
+@modal.concurrent(max_inputs=40)
+@modal.asgi_app(label="tallyframe-api")
 def web():
-    from app.main import app as fastapi_app
+    from tallyframe.app import create_app
 
-    return fastapi_app
+    return create_app()
 
 
-@app.function(image=web_image, secrets=[secret], schedule=modal.Period(minutes=10), timeout=600)
-def maintenance() -> None:
-    from app.maintenance import run_maintenance
+@app.function(
+    image=worker_image,
+    secrets=[SECRET],
+    gpu=GPU,
+    timeout=8 * 60 * 60,
+    retries=modal.Retries(max_retries=2, initial_delay=15.0, backoff_coefficient=2.0),
+    scaledown_window=60,
+)
+def process_job(job_id: str) -> None:
+    os.chdir("/weights")
+    from tallyframe.pipeline.run import process_job as run
 
-    print(run_maintenance())
+    run(job_id)
+
+
+@app.function(image=web_image, secrets=[SECRET], schedule=modal.Period(minutes=15), timeout=600)
+def maintenance() -> dict:
+    from tallyframe.maintenance import run_all
+
+    return run_all()
+
+
+@app.function(image=web_image, secrets=[SECRET], timeout=300)
+def migrate() -> list[str]:
+    from tallyframe.db import migrate as run
+
+    return run()
