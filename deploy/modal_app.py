@@ -50,7 +50,7 @@ def _download_weights() -> None:
 
 worker_image = (
     modal.Image.debian_slim(python_version="3.12")
-    .apt_install("ffmpeg", "libgl1", "libglib2.0-0")
+    .apt_install("git", "ffmpeg", "libgl1", "libglib2.0-0")
     .pip_install(*_requirements("requirements-worker.txt"))
     .env({**RUNTIME_ENV, "MODAL_APP": APP_NAME})
     .add_local_python_source("tallyframe", copy=True)
