@@ -26,6 +26,7 @@ class Settings:
     resend_api_key: str
     email_from: str
     worker_backend: str
+    modal_app: str
     weights_dir: str
     weights_everyday: str
     weights_broad: str
@@ -66,6 +67,7 @@ def get_settings() -> Settings:
         resend_api_key=_env("RESEND_API_KEY"),
         email_from=_env("EMAIL_FROM", "Tallyframe <hello@tallyframe.com>"),
         worker_backend=_env("WORKER_BACKEND", "modal"),
+        modal_app=_env("MODAL_APP", "tallyframe"),
         weights_dir=_env("WEIGHTS_DIR", "./.data/weights"),
         weights_everyday=_env("WEIGHTS_EVERYDAY", "yolo11m.pt"),
         weights_broad=_env("WEIGHTS_BROAD", "yoloe-11l-seg-pf.pt"),

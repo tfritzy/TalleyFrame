@@ -31,13 +31,14 @@ def _run_local(job_id: UUID) -> None:
 
 
 def enqueue(job_id: UUID) -> None:
-    backend = get_settings().worker_backend
+    settings = get_settings()
+    backend = settings.worker_backend
     if backend == "local":
         _local_executor().submit(_run_local, job_id)
     elif backend == "modal":
         import modal
 
-        modal.Function.from_name("tallyframe", "process_job").spawn(str(job_id))
+        modal.Function.from_name(settings.modal_app, "process_job").spawn(str(job_id))
     elif backend == "none":
         return
     else:

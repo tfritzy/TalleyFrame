@@ -5,6 +5,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Where to deploy
+        type: choice
+        options: [qa, production]
+        default: qa
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -65,15 +71,20 @@ jobs:
       - run: npx vite build
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [api, web]
     runs-on: ubuntu-latest
-    environment: production
+    environment: ${{ inputs.target == 'production' && 'production' || 'qa' }}
+    concurrency:
+      group: deploy-${{ inputs.target == 'production' && 'production' || 'qa' }}
+      cancel-in-progress: false
     env:
-      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      TARGET: ${{ inputs.target == 'production' && 'production' || 'qa' }}
+      RAILWAY_TOKEN: ${{ inputs.target == 'production' && secrets.RAILWAY_TOKEN || secrets.RAILWAY_TOKEN_QA }}
+      PAGES_PROJECT: ${{ inputs.target == 'production' && 'tallyframe' || 'tallyframe-qa' }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       RAILWAY_CLI: "@railway/cli@5.84.0"
-      SHARED: PUBLIC_URL SECRET_KEY R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET STRIPE_PRICE_STARTER STRIPE_PRICE_PRO RESEND_API_KEY EMAIL_FROM
+      SHARED: PUBLIC_URL SECRET_KEY R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET STRIPE_PRICE_STARTER STRIPE_PRICE_PRO RESEND_API_KEY EMAIL_FROM MODAL_APP
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -89,9 +100,11 @@ jobs:
       - name: Check GitHub secrets
         run: |
           missing=0
-          for name in RAILWAY_TOKEN CLOUDFLARE_API_TOKEN; do
-            if [ -z "${!name}" ]; then echo "::error::Missing GitHub secret $name"; missing=1; fi
-          done
+          if [ -z "$RAILWAY_TOKEN" ]; then
+            if [ "$TARGET" = production ]; then echo "::error::Missing GitHub secret RAILWAY_TOKEN"; else echo "::error::Missing GitHub secret RAILWAY_TOKEN_QA"; fi
+            missing=1
+          fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::Missing GitHub secret CLOUDFLARE_API_TOKEN"; missing=1; fi
           exit $missing
 
       - name: Read settings from Railway
@@ -104,7 +117,7 @@ jobs:
         run: |
           args=("DATABASE_URL=$WORKER_DATABASE_URL")
           for name in $SHARED; do args+=("$name=${!name}"); done
-          modal secret create tallyframe --force "${args[@]}" > /dev/null
+          modal secret create "$MODAL_APP" --force "${args[@]}" > /dev/null
 
       - name: Deploy GPU worker to Modal
         run: modal deploy deploy/modal_app.py
@@ -124,6 +137,6 @@ jobs:
         working-directory: web
         run: |
           export CLOUDFLARE_ACCOUNT_ID="$R2_ACCOUNT_ID"
-          printf 'name = "tallyframe"\npages_build_output_dir = "dist"\ncompatibility_date = "2026-12-01"\n\n[vars]\nAPI_ORIGIN = "%s"\n' "$API_ORIGIN" > wrangler.toml
-          npx wrangler pages project create tallyframe --production-branch main || true
-          npx wrangler pages deploy dist --project-name tallyframe --branch main
+          printf 'name = "%s"\npages_build_output_dir = "dist"\ncompatibility_date = "2026-12-01"\n\n[vars]\nAPI_ORIGIN = "%s"\n' "$PAGES_PROJECT" "$API_ORIGIN" > wrangler.toml
+          npx wrangler pages project create "$PAGES_PROJECT" --production-branch main || true
+          npx wrangler pages deploy dist --project-name "$PAGES_PROJECT" --branch main

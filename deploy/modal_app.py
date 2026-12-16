@@ -4,7 +4,8 @@ from pathlib import Path
 import modal
 
 API_DIR = Path(__file__).resolve().parent.parent / "api"
-SECRET = modal.Secret.from_name("tallyframe")
+APP_NAME = os.environ.get("MODAL_APP") or "tallyframe"
+SECRET = modal.Secret.from_name(APP_NAME)
 GPU = os.environ.get("TALLYFRAME_GPU", "L4")
 
 RUNTIME_ENV = {
@@ -15,7 +16,7 @@ RUNTIME_ENV = {
     "YOLO_CONFIG_DIR": "/tmp/ultralytics",
 }
 
-app = modal.App("tallyframe")
+app = modal.App(APP_NAME)
 
 
 def _requirements(name: str) -> list[str]:

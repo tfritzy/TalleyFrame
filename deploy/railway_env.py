@@ -21,7 +21,7 @@ REQUIRED = [
     "MODAL_TOKEN_ID",
     "MODAL_TOKEN_SECRET",
 ]
-OPTIONAL = ["CONTACT_EMAIL"]
+OPTIONAL = ["CONTACT_EMAIL", "MODAL_APP"]
 SECRET = {
     "SECRET_KEY",
     "WORKER_DATABASE_URL",
@@ -55,6 +55,8 @@ def main(path: str, env_file: str) -> int:
     with open(env_file, "a") as out:
         for name in REQUIRED + OPTIONAL:
             value = values.get(name, "")
+            if name == "MODAL_APP" and not value:
+                value = "tallyframe"
             if name in SECRET:
                 for line in value.splitlines() or [value]:
                     if line:
