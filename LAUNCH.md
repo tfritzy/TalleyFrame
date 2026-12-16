@@ -1,6 +1,6 @@
 # Launching Tallyframe
 
-Everything deploys from GitHub Actions. Nothing deploys until the repository variable `DEPLOY_ENABLED` is `true`. Then:
+Everything deploys from GitHub Actions:
 
 - **QA** (`https://qa.tallyframe.app`) deploys on every push to `main`.
 - **Production** (`https://tallyframe.app`) deploys when you run the workflow by hand: Actions → CI and deploy → Run workflow → target `production`.
@@ -27,7 +27,7 @@ Variables on the QA `api` service (project `tallyframe`):
 
 ## What's left for QA
 
-### 1. Add two GitHub secrets
+### 1. GitHub secrets
 
 GitHub → the repo → Settings → Secrets and variables → Actions → Secrets.
 
@@ -36,9 +36,9 @@ GitHub → the repo → Settings → Secrets and variables → Actions → Secre
 | `RAILWAY_TOKEN` | Railway → `tallyframe` → Settings → Tokens → create a **project token** for its `production` environment. |
 | `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → Create token → Custom token, with **Account → Cloudflare Pages → Edit**. Covers both Pages projects. |
 
-### 2. Turn on deploys
+### 2. Deploy
 
-Add the repository **variable** `DEPLOY_ENABLED` = `true` (Secrets and variables → Actions → Variables). The next push to `main` deploys QA, or run the workflow by hand with target `qa`. After the tests pass, the deploy job:
+Every push to `main` deploys QA, or run the workflow by hand with target `qa`. After the tests pass, the deploy job:
 
 - reads the settings from the Railway `api` service and stops with a clear error if any are missing,
 - pushes the worker's settings to a Modal secret named after `MODAL_APP` and deploys that GPU worker,

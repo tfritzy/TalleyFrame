@@ -71,7 +71,7 @@ jobs:
       - run: npx vite build
 
   deploy:
-    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [api, web]
     runs-on: ubuntu-latest
     environment: ${{ inputs.target == 'production' && 'production' || 'qa' }}
