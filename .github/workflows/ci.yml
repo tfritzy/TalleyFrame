@@ -80,7 +80,7 @@ jobs:
       cancel-in-progress: false
     env:
       TARGET: ${{ inputs.target == 'production' && 'production' || 'qa' }}
-      RAILWAY_TOKEN: ${{ inputs.target == 'production' && secrets.RAILWAY_TOKEN || secrets.RAILWAY_TOKEN_QA }}
+      RAILWAY_TOKEN: ${{ inputs.target == 'production' && secrets.RAILWAY_TOKEN_PRODUCTION || secrets.RAILWAY_TOKEN }}
       PAGES_PROJECT: ${{ inputs.target == 'production' && 'tallyframe' || 'tallyframe-qa' }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       RAILWAY_CLI: "@railway/cli@5.84.0"
@@ -101,7 +101,7 @@ jobs:
         run: |
           missing=0
           if [ -z "$RAILWAY_TOKEN" ]; then
-            if [ "$TARGET" = production ]; then echo "::error::Missing GitHub secret RAILWAY_TOKEN"; else echo "::error::Missing GitHub secret RAILWAY_TOKEN_QA"; fi
+            if [ "$TARGET" = production ]; then echo "::error::Missing GitHub secret RAILWAY_TOKEN_PRODUCTION"; else echo "::error::Missing GitHub secret RAILWAY_TOKEN"; fi
             missing=1
           fi
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::Missing GitHub secret CLOUDFLARE_API_TOKEN"; missing=1; fi
