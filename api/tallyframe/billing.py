@@ -201,7 +201,7 @@ def sync_subscription(sub: Any) -> None:
         period_start = period_start or _get(first, "current_period_start")
         period_end = period_end or _get(first, "current_period_end")
     plan = plan_for_price(price_id)
-    active = status in ("active", "trialing", "past_due")
+    active = status in ("active", "trialing", "past_due") and not _get(sub, "pause_collection")
     with db.transaction() as conn:
         db.execute(
             conn,

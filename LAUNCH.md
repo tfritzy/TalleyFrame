@@ -1,70 +1,73 @@
 # Launching Tallyframe
 
-Everything deploys from GitHub Actions when you push to `main`. Nothing is deployed until you set the repository variable `DEPLOY_ENABLED` to `true`, so you can add the accounts and secrets below first.
+Everything deploys from GitHub Actions when you push to `main`. Nothing deploys until the repository variable `DEPLOY_ENABLED` is `true`.
 
-All keys live in **GitHub → Settings → Secrets and variables → Actions → Secrets**. The deploy job copies the keys to Railway and Modal itself, so you never set them there by hand.
+The app's settings live on Railway, as variables on the `api` service. The deploy job reads them from there with the Railway project token and passes the ones the GPU worker needs to Modal, so GitHub only holds two secrets.
 
-## 1. Accounts
+## What's already set up
 
-| Service | What it's for | Cost to start |
-| --- | --- | --- |
-| [Cloudflare](https://dash.cloudflare.com) | Hosts the site (Pages) and stores videos (R2) | Free tier, R2 has no egress fees |
-| [Railway](https://railway.com) | Runs the API and the Postgres database, always on | Usage-based, a few dollars a month at low traffic |
-| [Modal](https://modal.com) | Runs the GPU counting, only while a video processes | Pay per second of GPU use; needs a payment method for GPUs |
-| [Stripe](https://stripe.com) | Subscriptions, minute packs and one-video payments | Per-transaction fees |
-| [Resend](https://resend.com) | Sign-in links and "results ready" emails | Free tier |
-
-You also need a domain for the site (for example `tallyframe.com`) that you can add DNS records to, ideally on Cloudflare.
-
-## 2. Secrets
-
-| Secret | Where to find it |
+| Service | State |
 | --- | --- |
-| `PUBLIC_URL` | The site's address with no trailing slash, e.g. `https://tallyframe.com`. Used in emails, Stripe redirects and storage CORS. |
-| `SECRET_KEY` | Make one: `python -c "import secrets; print(secrets.token_urlsafe(48))"`. Signs sessions and results links; changing it signs everyone out. |
-| `RAILWAY_TOKEN` | Railway → your project → Settings → Tokens → create a **project token** for the production environment. |
-| `WORKER_DATABASE_URL` | Railway → the Postgres service → Variables → `DATABASE_PUBLIC_URL`. The GPU worker on Modal uses this to write progress and results. The API itself connects over Railway's private network. |
-| `API_ORIGIN` | Railway → the `api` service → Settings → Networking → Generate domain. Use it with `https://`, e.g. `https://api-production-1234.up.railway.app`. The site forwards `/api` requests here. |
-| `MODAL_TOKEN_ID` | Modal → Settings → API tokens → New token. Used to deploy the worker and by the API to start counts. |
+| Railway | Project `tallyframe` (US East) with `Postgres` and an empty `api` service. `api` has the domain `https://api-production-d3b6890c.up.railway.app`. Postgres has a public TCP proxy so the Modal worker can reach it. |
+| Cloudflare | Domain `tallyframe.app`. R2 bucket `tallyframe` with CORS for `https://tallyframe.app` and `https://www.tallyframe.app`. Pages project `tallyframe` with both domains attached. |
+| Stripe (test mode) | Products Starter ($14/month) and Pro ($49/month). Webhook to `https://tallyframe.app/api/v1/stripe/webhook` with the four events the app uses. Customer portal with plan switching between Starter and Pro. |
+| Resend | Domain `tallyframe.app`, verified. A sending-only API key named `tallyframe-api`, limited to that domain. |
+| Neon | Not used. Postgres runs on Railway. |
+
+Variables already set on the Railway `api` service:
+
+`PUBLIC_URL`, `SECRET_KEY`, `DATABASE_URL` (references Postgres), `WORKER_DATABASE_URL` (references the Postgres TCP proxy), `API_ORIGIN`, `R2_ACCOUNT_ID`, `R2_BUCKET`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `RESEND_API_KEY`, `EMAIL_FROM` (`Tallyframe <hello@tallyframe.app>`).
+
+## What's left
+
+### 1. Add these variables to the Railway `api` service
+
+Railway → `tallyframe` → `api` → Variables → New variable. Add them all, then deploy nothing yet (the first deploy comes from GitHub).
+
+| Variable | Where to get it |
+| --- | --- |
+| `R2_ACCESS_KEY_ID` | Cloudflare → R2 → Manage API tokens → Create API token. Permission **Object Read & Write**, applied to the bucket `tallyframe` only. Copy the Access Key ID. |
+| `R2_SECRET_ACCESS_KEY` | The Secret Access Key shown with the token above. |
+| `STRIPE_SECRET_KEY` | Stripe (test mode) → Developers → API keys → Secret key, `sk_test_…`. |
+| `STRIPE_WEBHOOK_SECRET` | Stripe (test mode) → Developers → Webhooks → the `tallyframe.app` endpoint → Signing secret → Reveal, `whsec_…`. |
+| `MODAL_TOKEN_ID` | Modal → Settings → API tokens → New token. The API uses it to start counts, and the deploy uses it to publish the worker. |
 | `MODAL_TOKEN_SECRET` | Shown with the token above. |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → any domain's overview page, right column, or Workers & Pages → Account details. |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → Create token → "Edit Cloudflare Workers" template, plus Account → Cloudflare Pages → Edit. |
-| `R2_ACCOUNT_ID` | Same as `CLOUDFLARE_ACCOUNT_ID`. |
-| `R2_BUCKET` | Cloudflare → R2 → Create bucket, e.g. `tallyframe`. Keep it private. |
-| `R2_ACCESS_KEY_ID` | R2 → Manage R2 API tokens → Create API token with **Object Read & Write** and **Admin Read & Write** on that bucket (admin is needed so the deploy can set CORS). |
-| `R2_SECRET_ACCESS_KEY` | Shown with the token above. |
-| `STRIPE_SECRET_KEY` | Stripe → Developers → API keys → Secret key (`sk_live_…`, or `sk_test_…` while testing). |
-| `STRIPE_PRICE_STARTER` | Stripe → Product catalog → Add product "Starter", recurring $14/month. Copy the price ID (`price_…`). |
-| `STRIPE_PRICE_PRO` | Same for "Pro", recurring $49/month. |
-| `STRIPE_WEBHOOK_SECRET` | Stripe → Developers → Webhooks → Add endpoint `https://<your domain>/api/v1/stripe/webhook` with events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`. Copy the signing secret (`whsec_…`). |
-| `RESEND_API_KEY` | Resend → API Keys → Create API key (sending access). |
-| `EMAIL_FROM` | The sender, e.g. `Tallyframe <hello@tallyframe.com>`. Its domain must be verified in Resend → Domains. |
 | `CONTACT_EMAIL` | Optional. The support address shown on the Terms and Privacy pages. |
 
-Minute packs and one-video payments are created on the fly, so they need no Stripe products. Prices, plan limits and multipliers live in `api/tallyframe/plans.py`.
+Modal needs a payment method on the account before it runs GPUs.
 
-In Stripe, also turn on the customer portal (Settings → Billing → Customer portal) so people can change or cancel plans.
+### 2. Add two GitHub secrets
 
-## 3. Set up Railway
+GitHub → the repo → Settings → Secrets and variables → Actions → Secrets.
 
-1. Create a project in Railway.
-2. Add a database: **+ Create → Database → PostgreSQL**. Keep the service name `Postgres`.
-3. Add an empty service for the API: **+ Create → Empty service**, and name it `api`. Don't connect it to the GitHub repo; GitHub Actions deploys it so it gets the same tested code and keys as the rest.
-4. Generate a domain for `api` (Settings → Networking) and save it as `API_ORIGIN`.
+| Secret | Where to get it |
+| --- | --- |
+| `RAILWAY_TOKEN` | Railway → `tallyframe` → Settings → Tokens → create a **project token** for `production`. |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → Create token → Custom token, with **Account → Cloudflare Pages → Edit**. |
 
-## 4. Go live
+### 3. Stripe customer portal
 
-1. Add all the secrets above.
+Stripe → Settings → Billing → Customer portal → turn off **Pause subscriptions**. (Paused subscriptions drop to the free plan in the app, so it's safe either way, but turning it off avoids confusing customers.)
+
+### 4. Go live
+
+1. Read and edit the draft Terms and Privacy pages (see `legal/README.md`).
 2. Add the repository **variable** `DEPLOY_ENABLED` = `true` (Secrets and variables → Actions → Variables).
-3. Push to `main`, or run the workflow by hand from the Actions tab. After the tests pass, the deploy job:
-   - pushes the worker's keys to a Modal secret called `tallyframe` and deploys the GPU worker,
-   - sets the API's variables on Railway, links its database, and deploys it (migrations run before each release),
-   - sets CORS on the R2 bucket so browsers can upload and play videos,
-   - builds the site and deploys it to a Cloudflare Pages project called `tallyframe`.
-4. In Cloudflare → Workers & Pages → tallyframe → Custom domains, add your domain.
-5. Before going live, read and edit the draft Terms and Privacy pages (see `legal/README.md`).
+3. Push to `main`, or rerun the workflow from the Actions tab. After the tests pass, the deploy job:
+   - reads the settings from the Railway `api` service and stops with a clear error if any are missing,
+   - pushes the worker's settings to a Modal secret called `tallyframe` and deploys the GPU worker,
+   - deploys the API to Railway (migrations run before each release),
+   - builds the site and deploys it to the Cloudflare Pages project `tallyframe`.
 
 The first deploy takes longer because Modal builds the GPU image and downloads the models.
+
+### 5. Switching Stripe to live mode
+
+In live mode, create the Starter and Pro products and the webhook again (same URL and events), then replace `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_STARTER` and `STRIPE_PRICE_PRO` on the Railway `api` service and redeploy.
+
+## Changing the domain
+
+Update `PUBLIC_URL` on Railway, add the new domain to the Pages project, update the Stripe webhook URL and the Resend domain, and run `deploy/r2_cors.py` with the R2 variables and an R2 token that has Admin Read & Write to update the bucket's CORS.
 
 ## What runs where
 
@@ -74,4 +77,4 @@ The first deploy takes longer because Modal builds the GPU image and downloads t
 
 ## Costs at rest
 
-With no traffic you pay for the always-on API and database on Railway, and for stored videos in R2 (free results are deleted after 7 days, paid after 30 or 90). GPU time is billed only while a count is processing.
+With no traffic you pay for the always-on API and database on Railway, and for stored videos in R2 (free results are deleted after 7 days, paid after 30 or 90). GPU time is billed only while a count is processing. Prices, plan limits and multipliers live in `api/tallyframe/plans.py`; minute packs and one-video payments are created on the fly and need no Stripe products.

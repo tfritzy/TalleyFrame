@@ -58,7 +58,7 @@ cd web && npm test && npm run typecheck
 
 ## Deploying
 
-See [LAUNCH.md](LAUNCH.md) for the accounts, secrets and first deploy.
+See [LAUNCH.md](LAUNCH.md) for the accounts, settings and first deploy.
 
 ## License
 

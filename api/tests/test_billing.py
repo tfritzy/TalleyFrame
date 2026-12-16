@@ -50,6 +50,19 @@ def test_subscription_updates_plan(client) -> None:
     assert _plan("sam@example.com")["plan"] == "free"
 
 
+def test_paused_subscription_drops_to_free(client) -> None:
+    sign_in(client)
+    _customer("sam@example.com")
+    billing.handle_event(_event("evt_p1", "customer.subscription.updated", _subscription()), jobs.mark_paid)
+    assert _plan("sam@example.com")["plan"] == "starter"
+    paused = {**_subscription(), "pause_collection": {"behavior": "void", "resumes_at": None}}
+    billing.handle_event(_event("evt_p2", "customer.subscription.updated", paused), jobs.mark_paid)
+    assert _plan("sam@example.com")["plan"] == "free"
+    resumed = {**_subscription(), "pause_collection": None}
+    billing.handle_event(_event("evt_p3", "customer.subscription.updated", resumed), jobs.mark_paid)
+    assert _plan("sam@example.com")["plan"] == "starter"
+
+
 def test_events_are_processed_once(client) -> None:
     sign_in(client)
     _customer("sam@example.com")
