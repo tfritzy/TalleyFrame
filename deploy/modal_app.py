@@ -20,6 +20,8 @@ app = modal.App(APP_NAME)
 
 
 def _requirements(name: str) -> list[str]:
+    if not modal.is_local():
+        return []
     packages: list[str] = []
     for line in (API_DIR / name).read_text().splitlines():
         line = line.strip()
@@ -50,7 +52,7 @@ worker_image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("ffmpeg", "libgl1", "libglib2.0-0")
     .pip_install(*_requirements("requirements-worker.txt"))
-    .env(RUNTIME_ENV)
+    .env({**RUNTIME_ENV, "MODAL_APP": APP_NAME})
     .add_local_python_source("tallyframe", copy=True)
     .run_function(_download_weights)
 )
