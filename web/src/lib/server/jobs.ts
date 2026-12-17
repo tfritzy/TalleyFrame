@@ -17,7 +17,7 @@ import {
   type Tracks,
 } from "@/lib/core/counting";
 import { GUEST_RETENTION_HOURS, PAY_PER_VIDEO, planFor, quote, type Detail } from "@/lib/core/plans";
-import { planTargets } from "@/lib/core/targets";
+import { planTargets, viewOf } from "@/lib/core/targets";
 import { countOf } from "@/lib/core/text";
 import { ownerOf, type Actor, type Owner, type UserActor } from "./actor";
 import { track } from "./analytics";
@@ -37,6 +37,7 @@ export const createCountInput = z.object({
   name: z.string().trim().max(120).optional(),
   targets: z.array(z.string().max(60)).min(1).max(20),
   detail: z.enum(["standard", "high"]).default("standard"),
+  view: z.enum(["side", "overhead"]).default("side"),
   regions: z.array(z.unknown()).max(20).default([]),
   trimStart: z.number().min(0).optional(),
   trimEnd: z.number().positive().nullable().optional(),
@@ -71,7 +72,7 @@ export const createCount = async (actor: Actor, raw: unknown): Promise<JobRow> =
   let plan;
   try {
     regions = parseRegions(input.regions);
-    plan = planTargets(input.targets);
+    plan = planTargets(input.targets, input.view);
   } catch (error) {
     throw badRequest(error instanceof Error ? error.message : "Check your settings.");
   }
@@ -597,6 +598,7 @@ export const countJson = async (row: JobRow, options: { urls?: boolean; locked?:
     targets: row.prompts,
     classes: row.classes,
     model: row.model,
+    view: viewOf(row.model, row.prompts),
     detail: row.detail,
     regions: regionsOf(row),
     durationSeconds: row.durationSeconds,

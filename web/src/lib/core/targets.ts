@@ -143,7 +143,9 @@ export const resolveTarget = (input: string): Target[] => {
   return [{ input, label: text, source: "custom" }];
 };
 
-export const planTargets = (inputs: string[]): TargetPlan => {
+export type CameraView = "side" | "overhead";
+
+export const planTargets = (inputs: string[], view: CameraView = "side"): TargetPlan => {
   const seen = new Set<string>();
   const targets: Target[] = [];
   for (const input of inputs) {
@@ -160,10 +162,13 @@ export const planTargets = (inputs: string[]): TargetPlan => {
   }
   return {
     targets,
-    model: allEveryday ? "everyday" : "open",
+    model: allEveryday && view === "side" ? "everyday" : "open",
     classes: targets.map((t) => t.label),
   };
 };
+
+export const viewOf = (model: string, inputs: string[]): CameraView =>
+  model === "open" && inputs.length > 0 && inputs.every((input) => resolveTarget(input).every((t) => t.source === "everyday")) ? "overhead" : "side";
 
 export const suggest = (query: string, limit = 8): string[] => {
   const text = normalize(query);

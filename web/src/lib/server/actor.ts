@@ -1,11 +1,12 @@
 import { cookies, headers } from "next/headers";
 import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
+import { APIError } from "better-auth/api";
 import { db } from "@/lib/db";
 import { user } from "@/lib/db/schema";
 import { isDeployed } from "@/lib/env";
 import { signValue, unsignValue } from "./sign";
-import { unauthorized } from "./errors";
+import { tooMany, unauthorized } from "./errors";
 
 export interface UserActor {
   kind: "user";
@@ -34,7 +35,14 @@ export const ownerOf = (actor: Actor): Owner =>
   actor.kind === "user" ? { userId: actor.userId, guestId: null } : { userId: null, guestId: actor.guestId };
 
 const fromApiKey = async (key: string): Promise<UserActor> => {
-  const result = await auth.api.verifyApiKey({ body: { key } });
+  let result: Awaited<ReturnType<typeof auth.api.verifyApiKey>>;
+  try {
+    result = await auth.api.verifyApiKey({ body: { key } });
+  } catch (error) {
+    if (error instanceof APIError && error.statusCode === 429) throw tooMany("Too many requests with this API key. Wait a minute and try again.");
+    throw error;
+  }
+  if (result.error?.code === "RATE_LIMITED") throw tooMany("Too many requests with this API key. Wait a minute and try again.");
   if (!result.valid || !result.key) throw unauthorized("That API key isn't valid.");
   const [row] = await db.select().from(user).where(eq(user.id, result.key.referenceId)).limit(1);
   if (!row) throw unauthorized("That API key isn't valid.");

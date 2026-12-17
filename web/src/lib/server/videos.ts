@@ -139,10 +139,12 @@ export const previewTimes = (duration: number, start = 0, end?: number | null): 
 };
 
 export const previewVideo = async (actor: Actor, id: string, raw: unknown) => {
-  const { targets } = z.object({ targets: z.array(z.string().max(60)).min(1).max(20) }).parse(raw);
+  const { targets, view } = z
+    .object({ targets: z.array(z.string().max(60)).min(1).max(20), view: z.enum(["side", "overhead"]).default("side") })
+    .parse(raw);
   const plan = (() => {
     try {
-      return planTargets(targets);
+      return planTargets(targets, view);
     } catch (error) {
       throw badRequest(error instanceof Error ? error.message : "Check what you want to count.");
     }

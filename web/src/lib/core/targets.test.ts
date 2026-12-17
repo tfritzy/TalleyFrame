@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planTargets, resolveTarget, suggest } from "./targets";
+import { planTargets, resolveTarget, suggest, viewOf } from "./targets";
 
 describe("targets", () => {
   it("maps common words onto the everyday model", () => {
@@ -29,5 +29,14 @@ describe("targets", () => {
   it("suggests labels as you type", () => {
     expect(suggest("bic")).toContain("bicycle");
     expect(suggest("peo")).toContain("person");
+  });
+
+  it("uses the open model for overhead cameras and keeps the labels", () => {
+    const plan = planTargets(["cars"], "overhead");
+    expect(plan.model).toBe("open");
+    expect(plan.classes).toEqual(["car"]);
+    expect(viewOf(plan.model, ["cars"])).toBe("overhead");
+    expect(viewOf("open", ["shopping cart"])).toBe("side");
+    expect(viewOf("everyday", ["car"])).toBe("side");
   });
 });

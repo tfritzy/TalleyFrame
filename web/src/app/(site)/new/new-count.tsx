@@ -6,6 +6,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react"
 import type { Region } from "@/lib/core/counting";
 import { PAY_PER_VIDEO, PLANS, formatCents, formatDuration, formatMinutes, quote, type Detail } from "@/lib/core/plans";
 import { countOf } from "@/lib/core/text";
+import type { CameraView } from "@/lib/core/targets";
 import { authClient } from "@/lib/auth-client";
 import { api, errorMessage, RequestError } from "@/lib/client/api";
 import { clearPendingFile, peekPendingFile } from "@/lib/client/pending";
@@ -101,6 +102,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   const [history, setHistory] = useState<Region[][]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail>("standard");
+  const [cameraView, setCameraView] = useState<CameraView>("side");
   const [trim, setTrim] = useState<{ start: number; end: number } | null>(null);
   const [recordedAt, setRecordedAt] = useState("");
   const [recordedFromFile, setRecordedFromFile] = useState(false);
@@ -212,6 +214,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
         setTargets(count.targets);
         setRegions(count.regions);
         setDetail(count.detail);
+        setCameraView(count.view);
         setName(count.name);
         touched.current = { recordedAt: true, name: true };
         setRecordedAt(toLocalInput(count.recordedAt));
@@ -255,17 +258,19 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
 
   const ready = video?.status === "ready";
   const targetKey = targets.join("|");
+  const previewKey = `${cameraView}:${targetKey}`;
   const readyVideoId = ready ? video.id : null;
 
   useEffect(() => {
     if (!readyVideoId || !targetKey) return;
-    const list = targetKey.split("|");
+    const [camera, ...rest] = previewKey.split(":");
+    const list = rest.join(":").split("|");
     const seq = ++previewSeq.current;
     const timer = setTimeout(async () => {
       setPreviewLoading(true);
       setPreviewError(null);
       try {
-        const result = await api<PreviewResult>(`/api/v1/videos/${readyVideoId}/preview`, { method: "POST", json: { targets: list } });
+        const result = await api<PreviewResult>(`/api/v1/videos/${readyVideoId}/preview`, { method: "POST", json: { targets: list, view: camera } });
         if (seq !== previewSeq.current) return;
         setPreview(result);
         setView((v) => (v.kind === "video" ? { kind: "frame", index: 0 } : { kind: "frame", index: Math.min(v.index, result.frames.length - 1) }));
@@ -276,7 +281,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
       }
     }, 700);
     return () => clearTimeout(timer);
-  }, [readyVideoId, targetKey]);
+  }, [readyVideoId, targetKey, previewKey]);
 
   const duration = mediaDuration ?? 0;
   const aspect = mediaAspect ?? 16 / 9;
@@ -336,6 +341,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     name: name.trim(),
     targets,
     detail,
+    cameraView,
     regions,
     trim,
     recordedAt: fromLocalInput(recordedAt),
@@ -358,6 +364,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
         name: name.trim() || undefined,
         targets,
         detail,
+        view: cameraView,
         regions,
         trimStart: trim.start,
         trimEnd: trim.end >= duration - 0.01 ? null : trim.end,
@@ -589,8 +596,9 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
               {ready && !previewLoading && previewError && <p className="text-amber-800">{previewError}</p>}
               {ready && !previewLoading && preview && totalFound === 0 && (
                 <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">
-                  We didn&apos;t find anything you picked in these frames. Check what to count, or try High accuracy if the objects are small or far
-                  from the camera.
+                  {cameraView === "side"
+                    ? "We didn't find anything you picked in these frames. If the camera looks straight down, turn on that option under What to count. If the objects are small or far away, try High accuracy."
+                    : "We didn't find anything you picked in these frames. Check what to count, or try High accuracy if the objects are small or far from the camera."}
                 </p>
               )}
             </div>
@@ -661,6 +669,21 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
                 }}
               />
               {targets.length === 0 && <p className="text-sm text-red-700">Pick at least one thing to count.</p>}
+              <label className="flex cursor-pointer gap-3 pt-1">
+                <input
+                  type="checkbox"
+                  checked={cameraView === "overhead"}
+                  onChange={(e) => {
+                    setCameraView(e.target.checked ? "overhead" : "side");
+                    setProblem(null);
+                  }}
+                  className="mt-1 h-4 w-4 accent-[var(--color-accent)]"
+                />
+                <span>
+                  <span className="block text-sm font-medium text-gray-900">The camera looks straight down</span>
+                  <span className="block text-sm text-gray-600">For drone and ceiling cameras. Things look different from above, so we use a model made for that.</span>
+                </span>
+              </label>
             </section>
 
             <fieldset className="space-y-2">

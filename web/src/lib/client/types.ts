@@ -47,6 +47,7 @@ export interface CountInfo {
   targets: string[];
   classes: string[];
   model: "everyday" | "open";
+  view: "side" | "overhead";
   detail: "standard" | "high";
   regions: Region[];
   durationSeconds: number | null;
