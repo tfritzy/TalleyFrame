@@ -103,6 +103,8 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
   const [history, setHistory] = useState<Region[][]>([]);
   const regionsEdited = useRef(false);
   const [lineWarning, setLineWarning] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
+  const [barHeight, setBarHeight] = useState(140);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail>("standard");
   const [cameraView, setCameraView] = useState<CameraView>("side");
@@ -310,6 +312,8 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
   const currentFrame = view.kind === "frame" ? preview?.frames[view.index] : undefined;
   const boxes: OverlayBox[] = (currentFrame?.boxes ?? []).map((b) => ({ x: b.b[0], y: b.b[1], w: b.b[2], h: b.b[3], label: b.label }));
   const totalFound = preview?.frames.reduce((n, f) => n + f.boxes.length, 0) ?? 0;
+  const foundBoxes = preview?.frames.flatMap((f) => f.boxes) ?? [];
+  const smallObjects = foundBoxes.length >= 3 && foundBoxes.filter((b) => b.b[3] < 0.05).length >= foundBoxes.length / 2;
 
   const sampleTracks = preview?.tracks ?? [];
   const movingCount = movingTracks(sampleTracks).length;
@@ -488,6 +492,14 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
 
   const hasMedia = localUrl !== null || video !== null;
 
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => setBarHeight(el.offsetHeight));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasMedia]);
+
   if (cellularFile) {
     return (
       <div className="mx-auto max-w-xl px-4 py-10 sm:py-16">
@@ -563,7 +575,7 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
   const canStart = ready && trim !== null && targets.length > 0 && !starting && (!needsPay || payAllowed);
 
   return (
-    <div className="pb-40 sm:pb-32">
+    <div style={{ paddingBottom: barHeight + 24 }}>
       <div className="mx-auto max-w-6xl px-4 pt-6 sm:pt-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
@@ -667,7 +679,7 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
             </div>
 
             {preview && preview.frames.length > 0 && (
-              <div className="-mx-4 overflow-x-auto px-4">
+              <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -734,38 +746,35 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
               {targets.length === 0 && <p className="text-sm text-red-700">Pick at least one thing to count.</p>}
             </section>
 
-            <fieldset className="space-y-2">
-              <legend className="mb-2 text-base font-semibold">Accuracy</legend>
-              {(
-                [
-                  { value: "standard", title: "Standard", text: "Right for most videos, including busy roads and sidewalks." },
-                  { value: "high", title: "High", text: "For small, distant or fast objects. Uses 3 times the minutes." },
-                ] as const
-              ).map((o) => (
-                <label
-                  key={o.value}
-                  className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${detail === o.value ? "border-accent bg-accent-soft" : "border-gray-200 bg-white hover:bg-gray-50"}`}
-                >
-                  <input
-                    type="radio"
-                    name="detail"
-                    value={o.value}
-                    checked={detail === o.value}
-                    onChange={() => {
-                      setDetail(o.value);
-                      setProblem(null);
-                    }}
-                    className="mt-1 accent-[var(--color-accent)]"
-                  />
-                  <span>
-                    <span className="block text-sm font-medium text-gray-900">{o.title}</span>
-                    <span className="block text-sm text-gray-600">{o.text}</span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
+            <section className="space-y-2">
+              <label
+                className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${detail === "high" ? "border-accent bg-accent-soft" : "border-gray-200 bg-white hover:bg-gray-50"}`}
+              >
+                <input
+                  type="checkbox"
+                  checked={detail === "high"}
+                  onChange={(e) => {
+                    setDetail(e.target.checked ? "high" : "standard");
+                    setProblem(null);
+                  }}
+                  className="mt-1 h-4 w-4 accent-[var(--color-accent)]"
+                />
+                <span>
+                  <span className="block text-sm font-medium text-gray-900">Small or distant objects</span>
+                  <span className="block text-sm text-gray-600">Looks closer at every frame. Uses 3 times the minutes.</span>
+                </span>
+              </label>
+              {smallObjects && detail !== "high" && (
+                <p className="text-sm text-gray-700">Most of what we found in the sample is small in the frame. This option will likely catch more of it.</p>
+              )}
+            </section>
 
-            <section className="space-y-4">
+            <details className="group rounded-lg border border-gray-200" open={recordedFromFile || undefined}>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-sm">
+                <span className="font-medium text-gray-900">Name and recording time</span>
+                <span className="text-gray-500 group-open:hidden">Optional</span>
+              </summary>
+              <div className="space-y-4 border-t border-gray-200 p-3">
               <div className="space-y-1.5">
                 <label htmlFor="recorded-at" className={labelClass}>
                   When did the recording start?
@@ -804,12 +813,13 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
                   }}
                 />
               </div>
-            </section>
+              </div>
+            </details>
           </div>
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+      <div ref={barRef} className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto max-w-6xl px-4 py-3">
           {uploadError && (
             <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">

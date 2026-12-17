@@ -12,6 +12,7 @@ import {
   headline,
   summaryText,
   suggestLine,
+  directionNames,
   crossingCount,
   movingTracks,
   type AreaRegion,
@@ -203,7 +204,7 @@ describe("intervals and clock time", () => {
 
   it("bins crossings per interval", () => {
     const { columns, rows } = intervalTable(results, regions, 120, 60);
-    expect(columns.map((c) => c.name)).toEqual(["Road Southbound", "Road Out"]);
+    expect(columns.map((c) => c.name)).toEqual(["Road Southbound", "Road Bottom to top"]);
     expect(rows.map((r) => r.values["l1:forward"])).toEqual([2, 1]);
   });
 
@@ -298,5 +299,20 @@ describe("suggestLine", () => {
     expect(out?.crossings).toBe(3);
     const line: LineRegion = { id: "x", name: "x", kind: "line", a: out!.a, b: out!.b };
     expect(crossingCount(line, tracks)).toBe(3);
+  });
+});
+
+describe("directionNames", () => {
+  it("names directions by where things go on screen", () => {
+    expect(directionNames(horizontal)).toEqual({ forward: "Top to bottom", backward: "Bottom to top" });
+    const vertical: LineRegion = { id: "v", name: "V", kind: "line", a: { x: 0.5, y: 0.9 }, b: { x: 0.5, y: 0.1 } };
+    expect(directionNames(vertical)).toEqual({ forward: "Left to right", backward: "Right to left" });
+  });
+
+  it("keeps names people typed", () => {
+    expect(directionNames({ ...horizontal, forwardName: "Northbound", backwardName: " " })).toEqual({
+      forward: "Northbound",
+      backward: "Bottom to top",
+    });
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import type { AreaRegion, LineRegion, Point, Region } from "@/lib/core/counting";
+import { directionNames, type AreaRegion, type LineRegion, type Point, type Region } from "@/lib/core/counting";
 import { regionColor } from "./region-colors";
 
 type Drag =
@@ -133,8 +133,9 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
     const arrow = 14 * unit;
     const selected = selectedId === r.id;
     const c = counts?.[r.id];
-    const fwd = `${r.forwardName ?? "In"}${c ? ` ${c.forward ?? 0}` : ""}`;
-    const back = `${r.backwardName ?? "Out"}${c ? ` ${c.backward ?? 0}` : ""}`;
+    const names = directionNames(r);
+    const fwd = `${names.forward}${c ? ` ${c.forward ?? 0}` : ""}`;
+    const back = `${names.backward}${c ? ` ${c.backward ?? 0}` : ""}`;
     const fwdAt = { x: mid.x + nx * (off + arrow), y: mid.y + ny * (off + arrow) };
     const backAt = { x: mid.x - nx * (off + arrow), y: mid.y - ny * (off + arrow) };
     return (
@@ -255,7 +256,7 @@ export const newLine = (regions: Region[]): LineRegion => {
   const n = regions.filter((r) => r.kind === "line").length;
   const id = `line-${Date.now().toString(36)}`;
   const offset = (n % 4) * 0.08;
-  return { id, kind: "line", name: `Line ${n + 1}`, a: { x: 0.15, y: 0.55 + offset - 0.12 }, b: { x: 0.85, y: 0.55 + offset - 0.12 }, forwardName: "In", backwardName: "Out" };
+  return { id, kind: "line", name: `Line ${n + 1}`, a: { x: 0.15, y: 0.55 + offset - 0.12 }, b: { x: 0.85, y: 0.55 + offset - 0.12 } };
 };
 
 export const newArea = (regions: Region[]): AreaRegion => {

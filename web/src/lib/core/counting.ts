@@ -94,6 +94,23 @@ const MAX_REGIONS = 20;
 const MAX_AREA_POINTS = 32;
 const MAX_NAME = 40;
 
+export const directionNames = (line: LineRegion): { forward: string; backward: string } => {
+  const nx = -(line.b.y - line.a.y);
+  const ny = line.b.x - line.a.x;
+  const auto =
+    Math.abs(nx) >= Math.abs(ny)
+      ? nx >= 0
+        ? { forward: "Left to right", backward: "Right to left" }
+        : { forward: "Right to left", backward: "Left to right" }
+      : ny >= 0
+        ? { forward: "Top to bottom", backward: "Bottom to top" }
+        : { forward: "Bottom to top", backward: "Top to bottom" };
+  return {
+    forward: line.forwardName?.trim() || auto.forward,
+    backward: line.backwardName?.trim() || auto.backward,
+  };
+};
+
 export const center = (track: Track, i: number): Point => ({
   x: track.b[i * 4] + track.b[i * 4 + 2] / 2,
   y: track.b[i * 4 + 1] + track.b[i * 4 + 3] / 2,
@@ -415,16 +432,15 @@ export const parseRegions = (raw: unknown): Region[] => {
       const a = parsePoint(r.a);
       const b = parsePoint(r.b);
       if (length(a, b) < 0.01) throw new Error(`${name} is too short.`);
-      const dir = (v: unknown, fallback: string) =>
-        typeof v === "string" && v.trim() ? v.trim().slice(0, 24) : fallback;
+      const dir = (v: unknown): string | undefined => (typeof v === "string" && v.trim() ? v.trim().slice(0, 24) : undefined);
       return {
         id,
         name,
         kind: "line",
         a,
         b,
-        forwardName: dir(r.forwardName, "In"),
-        backwardName: dir(r.backwardName, "Out"),
+        forwardName: dir(r.forwardName),
+        backwardName: dir(r.backwardName),
       };
     }
     if (r.kind === "area") {
@@ -451,8 +467,8 @@ const EVENT_LABELS: Record<EventKind, string> = {
 };
 
 export const eventLabel = (kind: EventKind, region?: Region): string => {
-  if (region?.kind === "line" && kind === "forward") return region.forwardName ?? "In";
-  if (region?.kind === "line" && kind === "backward") return region.backwardName ?? "Out";
+  if (region?.kind === "line" && kind === "forward") return directionNames(region).forward;
+  if (region?.kind === "line" && kind === "backward") return directionNames(region).backward;
   return EVENT_LABELS[kind];
 };
 
@@ -511,8 +527,8 @@ export const columnsFor = (regions: Region[]): Column[] => {
   const cols: Column[] = [];
   for (const r of regions) {
     if (r.kind === "line") {
-      cols.push({ key: `${r.id}:forward`, name: `${r.name} ${r.forwardName ?? "In"}`, regionId: r.id, kind: "forward" });
-      cols.push({ key: `${r.id}:backward`, name: `${r.name} ${r.backwardName ?? "Out"}`, regionId: r.id, kind: "backward" });
+      cols.push({ key: `${r.id}:forward`, name: `${r.name} ${directionNames(r).forward}`, regionId: r.id, kind: "forward" });
+      cols.push({ key: `${r.id}:backward`, name: `${r.name} ${directionNames(r).backward}`, regionId: r.id, kind: "backward" });
     } else {
       cols.push({ key: `${r.id}:entered`, name: `${r.name} entered`, regionId: r.id, kind: "entered" });
     }

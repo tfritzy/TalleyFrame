@@ -1,6 +1,6 @@
 "use client";
 
-import type { Region } from "@/lib/core/counting";
+import { directionNames, type Region } from "@/lib/core/counting";
 import { regionColor } from "./region-colors";
 import { inputClass } from "./ui";
 
@@ -58,7 +58,8 @@ export const RegionList = ({ regions, selectedId, onSelect, onChange }: Props) =
                       <span className="text-gray-700">Arrow direction</span>
                       <input
                         className={`${inputClass} mt-1`}
-                        value={r.forwardName ?? "In"}
+                        value={r.forwardName ?? ""}
+                        placeholder={directionNames({ ...r, forwardName: undefined }).forward}
                         maxLength={24}
                         onChange={(e) => update(r.id, { forwardName: e.target.value })}
                       />
@@ -75,7 +76,8 @@ export const RegionList = ({ regions, selectedId, onSelect, onChange }: Props) =
                       <span className="text-gray-700">Other direction</span>
                       <input
                         className={`${inputClass} mt-1`}
-                        value={r.backwardName ?? "Out"}
+                        value={r.backwardName ?? ""}
+                        placeholder={directionNames({ ...r, backwardName: undefined }).backward}
                         maxLength={24}
                         onChange={(e) => update(r.id, { backwardName: e.target.value })}
                       />
