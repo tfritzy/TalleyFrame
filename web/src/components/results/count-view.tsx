@@ -334,6 +334,7 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
               style={count.status === "running" ? { width: `${Math.max(4, Math.round(overallProgress(count) * 100))}%` } : undefined}
             />
           </div>
+          {timeLeft(count) && <p className="mt-2 text-sm text-gray-800">{timeLeft(count)}</p>}
           <p className="mt-3 text-sm text-gray-600">
             You can close this page.
             {count.notify ? " We'll email you when your results are ready." : ""}
@@ -415,4 +416,15 @@ const overallProgress = (count: CountInfo): number => {
   };
   const [from, to] = weights[count.step ?? ""] ?? [0, 0.05];
   return from + (to - from) * Math.min(1, Math.max(0, count.progress));
+};
+
+const timeLeft = (count: CountInfo): string | null => {
+  if (count.status !== "running" || !count.startedAt) return null;
+  const done = overallProgress(count);
+  if (done < 0.15) return null;
+  const elapsed = (Date.now() - new Date(count.startedAt).getTime()) / 1000;
+  const left = (elapsed * (1 - done)) / done;
+  if (left < 60) return "Less than a minute left";
+  const minutes = Math.round(left / 60);
+  return `About ${minutes} ${minutes === 1 ? "minute" : "minutes"} left`;
 };

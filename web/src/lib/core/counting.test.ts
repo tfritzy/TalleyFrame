@@ -9,6 +9,7 @@ import {
   lineCrossings,
   parseRegions,
   pointInPolygon,
+  headline,
   summaryText,
   type AreaRegion,
   type LineRegion,
@@ -225,5 +226,33 @@ describe("parseRegions", () => {
   it("clamps points and fills in names", () => {
     const [r] = parseRegions([{ kind: "line", a: { x: -1, y: 0.5 }, b: { x: 2, y: 0.5 } }]);
     expect(r).toMatchObject({ id: "r1", name: "Line 1", a: { x: 0, y: 0.5 }, b: { x: 1, y: 0.5 } });
+  });
+});
+
+describe("headline", () => {
+  const tracks: Tracks = {
+    version: 1,
+    width: 100,
+    height: 100,
+    duration: 10,
+    sampleFps: 10,
+    labels: ["car", "person"],
+    tracks: [
+      { id: 1, label: 0, t: [0, 1, 2, 3], b: [0.1, 0.1, 0.2, 0.2, 0.1, 0.3, 0.2, 0.4, 0.1, 0.6, 0.2, 0.7, 0.1, 0.8, 0.2, 0.9] },
+      { id: 2, label: 1, t: [0, 1, 2], b: [0.6, 0.1, 0.7, 0.2, 0.6, 0.15, 0.7, 0.25, 0.6, 0.2, 0.7, 0.3] },
+    ],
+  };
+  const line: LineRegion = { id: "l", name: "Gate", kind: "line", a: { x: 0, y: 0.5 }, b: { x: 1, y: 0.5 } };
+
+  it("leads with what crossed the line, not everything seen", () => {
+    const top = headline(computeCounts(tracks, [line]));
+    expect(top.counted).toBe(1);
+    expect(top.tiles[0]).toEqual({ key: "l", label: "Crossed Gate", value: 1 });
+    expect(top.tiles).toHaveLength(1);
+  });
+
+  it("shows everything seen when there are no lines", () => {
+    const top = headline(computeCounts(tracks, []));
+    expect(top.tiles.map((t) => [t.label, t.value])).toEqual([["Total seen", 2], ["Cars", 1], ["People", 1]]);
   });
 });

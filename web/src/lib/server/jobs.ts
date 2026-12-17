@@ -287,11 +287,11 @@ const summarize = async (row: JobRow): Promise<CountSummary | null> => {
 export const appUrl = (path: string): string => `${env().PUBLIC_URL}${path}`;
 
 const summaryLines = (summary: CountSummary): string[] => {
-  const lines = [summaryText(summary)];
-  for (const r of summary.regions.slice(0, 6)) {
-    if (r.kind === "line") lines.push(`${r.name}: ${r.forward} in, ${r.backward} out.`);
-    else lines.push(`${r.name}: ${r.entered} entered, up to ${r.peak} at once.`);
-  }
+  if (summary.regions.length === 0) return [summaryText(summary)];
+  const lines = summary.regions.slice(0, 6).map((r) =>
+    r.kind === "line" ? `${r.name}: ${r.forward} in, ${r.backward} out.` : `${r.name}: ${r.entered} entered, up to ${r.peak} at once.`,
+  );
+  if (summary.total > 0) lines.push(`Seen anywhere in the video: ${summaryText(summary).replace(/^Found /, "")}`);
   return lines;
 };
 

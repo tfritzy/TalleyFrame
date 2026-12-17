@@ -1,4 +1,4 @@
-import { countOf } from "./text";
+import { capitalize, countOf, plural } from "./text";
 
 export interface Point {
   x: number;
@@ -536,6 +536,42 @@ export const toSummary = (results: CountResults): CountSummary => ({
   regions: results.regions,
   events: results.events.length,
 });
+
+export interface Headline {
+  counted: number;
+  tiles: { key: string; label: string; value: number }[];
+}
+
+const regionVerb = (r: RegionResult): string => (r.kind === "line" ? `Crossed ${r.name}` : `In ${r.name}`);
+
+export const headline = (results: Pick<CountResults, "totals" | "total" | "regions">): Headline => {
+  const byCount = (entries: [string, number][]) => entries.filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  if (results.regions.length === 0) {
+    const labels = byCount(Object.entries(results.totals));
+    return {
+      counted: results.total,
+      tiles: [
+        { key: "total", label: "Total seen", value: results.total },
+        ...(labels.length > 1 ? labels.map(([l, n]) => ({ key: l, label: capitalize(plural(l)), value: n })) : []),
+      ],
+    };
+  }
+  const counted = results.regions.reduce((s, r) => s + r.total, 0);
+  if (results.regions.length > 1) {
+    return { counted, tiles: results.regions.map((r) => ({ key: r.id, label: regionVerb(r), value: r.total })) };
+  }
+  const r = results.regions[0];
+  const labels = byCount(
+    Object.entries(r.byLabel).map(([l, v]): [string, number] => [l, typeof v === "number" ? v : v.forward + v.backward]),
+  );
+  return {
+    counted,
+    tiles: [
+      { key: r.id, label: regionVerb(r), value: r.total },
+      ...(labels.length > 1 ? labels.map(([l, n]) => ({ key: l, label: capitalize(plural(l)), value: n })) : []),
+    ],
+  };
+};
 
 export const summaryText = (results: Pick<CountResults, "totals">): string => {
   const parts = Object.entries(results.totals)

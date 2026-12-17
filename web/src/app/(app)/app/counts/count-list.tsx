@@ -21,6 +21,11 @@ const STATUS: Record<CountStatus, { label: string; tone: string }> = {
 const totalsLine = (c: CountInfo): string => {
   if (c.status !== "done") return c.targets.map((t) => capitalize(plural(t))).join(", ");
   if (c.locked) return "Confirm your email to see results";
+  const regions = c.summary?.regions ?? [];
+  if (regions.length > 0) {
+    const parts = regions.slice(0, 3).map((r) => `${r.name}: ${r.total.toLocaleString("en-US")}`);
+    return regions.length > 3 ? `${parts.join(", ")} and ${regions.length - 3} more` : parts.join(", ");
+  }
   const totals = Object.entries(c.summary?.totals ?? {})
     .filter(([, n]) => n > 0)
     .sort((a, b) => b[1] - a[1])

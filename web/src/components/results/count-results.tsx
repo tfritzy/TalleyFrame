@@ -5,6 +5,7 @@ import {
   busiestWindow,
   clockTime,
   computeCounts,
+  headline,
   eventLabel,
   intervalTable,
   videoTime,
@@ -94,6 +95,8 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
     .sort((a, b) => b[1] - a[1])
     .map(([l]) => l);
   const allLabels = [...new Set([...labels, ...count.classes])];
+  const top = headline(results);
+  const seenText = labels.map((l) => countOf(results.totals[l], l)).join(", ");
   const table = intervalTable(results, regions, duration, bin, labelFilter === "all" ? undefined : labelFilter);
   const regionById = new Map(regions.map((r) => [r.id, r]));
   const unitWord = labelFilter === "all" ? (allLabels.length === 1 ? plural(allLabels[0]) : "objects") : plural(labelFilter);
@@ -189,24 +192,26 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
         <h2 id="totals-heading" className="sr-only">
           Totals
         </h2>
-        {results.total === 0 && (
+        {top.counted === 0 && (
           <p className="mb-4 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">
             Nothing was counted. {regions.length > 0 ? "Check that your lines cross the path objects take, or " : ""}
             try counting again with High accuracy if the objects are small or far away.
           </p>
         )}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          <div className="rounded-lg border border-gray-200 p-4">
-            <p className="text-sm text-gray-600">{regions.length > 0 ? "Total counted" : "Total seen"}</p>
-            <p className="tabular mt-1 text-3xl font-semibold">{results.total.toLocaleString("en-US")}</p>
-          </div>
-          {labels.map((l) => (
-            <div key={l} className="rounded-lg border border-gray-200 p-4">
-              <p className="text-sm text-gray-600">{capitalize(plural(l))}</p>
-              <p className="tabular mt-1 text-3xl font-semibold">{(results.totals[l] ?? 0).toLocaleString("en-US")}</p>
+          {top.tiles.map((tile) => (
+            <div key={tile.key} className="rounded-lg border border-gray-200 p-4">
+              <p className="truncate text-sm text-gray-600">{tile.label}</p>
+              <p className="tabular mt-1 text-3xl font-semibold">{tile.value.toLocaleString("en-US")}</p>
             </div>
           ))}
         </div>
+        {regions.length > 0 && results.total > 0 && (
+          <p className="mt-3 text-sm text-gray-600">
+            {results.total === 1 ? "1 object was" : `${results.total.toLocaleString("en-US")} objects were`} seen anywhere in the
+            video, counted or not: {seenText}.
+          </p>
+        )}
 
         {results.regions.length > 0 && (
           <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200">
