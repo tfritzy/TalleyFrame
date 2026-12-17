@@ -1,0 +1,158 @@
+[
+  {
+    "id": "road-cars",
+    "pexels": 13867923,
+    "page": "https://www.pexels.com/video/cars-on-road-13867923/",
+    "scene": "drone, top-down",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus"
+    ],
+    "lines": [
+      {
+        "name": "road",
+        "a": {
+          "x": 0.3,
+          "y": 0.45
+        },
+        "b": {
+          "x": 0.6,
+          "y": 0.45
+        }
+      }
+    ],
+    "truth": {
+      "road": {
+        "car": 3
+      }
+    }
+  },
+  {
+    "id": "suburban-bus",
+    "pexels": 32982714,
+    "page": "https://www.pexels.com/video/bus-passing-through-serene-suburban-area-32982714/",
+    "scene": "street, side view",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "bus",
+      "person"
+    ],
+    "lines": [
+      {
+        "name": "road",
+        "a": {
+          "x": 0.35,
+          "y": 0.4
+        },
+        "b": {
+          "x": 0.35,
+          "y": 0.7
+        }
+      }
+    ],
+    "truth": {
+      "road": {
+        "bus": 1
+      }
+    },
+    "security": true
+  },
+  {
+    "id": "mk-4272-traffic-light",
+    "mixkit": 4272,
+    "scene": "street",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "person"
+    ],
+    "security": true,
+    "lines": [
+      {
+        "name": "line",
+        "a": {
+          "x": 0.65,
+          "y": 0.56
+        },
+        "b": {
+          "x": 0.65,
+          "y": 0.79
+        }
+      }
+    ],
+    "truth": {
+      "line": {
+        "person": 5
+      }
+    }
+  },
+  {
+    "id": "mk-4169-building-walkers",
+    "mixkit": 4169,
+    "scene": "walkway",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "person"
+    ],
+    "security": true,
+    "lines": [
+      {
+        "name": "line",
+        "a": {
+          "x": 0.45,
+          "y": 0.58
+        },
+        "b": {
+          "x": 0.45,
+          "y": 0.95
+        }
+      }
+    ],
+    "truth": {
+      "line": {
+        "person": 9
+      }
+    }
+  },
+  {
+    "id": "px-36149368-chongqing-street",
+    "pexels": 36149368,
+    "scene": "street, high angle",
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "person"
+    ],
+    "start": 0,
+    "end": 20,
+    "security": true,
+    "lines": [
+      {
+        "name": "line",
+        "a": {
+          "x": 0.6,
+          "y": 0.28
+        },
+        "b": {
+          "x": 0.6,
+          "y": 0.66
+        }
+      }
+    ],
+    "truth": {
+      "line": {
+        "person": 1
+      }
+    }
+  }
+]
