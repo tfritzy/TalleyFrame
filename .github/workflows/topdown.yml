@@ -1,0 +1,63 @@
+name: Top-down model
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: What to run on the GPU
+        type: choice
+        options: [label, train, evaluate]
+        default: label
+      only:
+        description: Comma-separated item id prefixes (blank for all)
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: topdown
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    environment: qa
+    timeout-minutes: 300
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      RAILWAY_CLI: "@railway/cli@5.84.0"
+      OUT: ${{ github.workspace }}/topdown-out
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pip install modal
+      - name: Read settings from Railway
+        run: |
+          npx -y "$RAILWAY_CLI" variable list --service api --json > "$RUNNER_TEMP/railway.json"
+          python .github/scripts/railway_env.py "$RUNNER_TEMP/railway.json"
+          rm "$RUNNER_TEMP/railway.json"
+      - name: Fetch earlier results
+        run: |
+          mkdir -p "$OUT"
+          git fetch origin topdown-data || true
+          if git rev-parse -q --verify origin/topdown-data >/dev/null; then git --work-tree="$OUT" checkout origin/topdown-data -- . && git reset -q; fi
+          ls -la "$OUT"
+      - name: Run on Modal
+        working-directory: topdown
+        run: modal run "modal_topdown.py::${{ inputs.stage }}" --manifest manifest.json --out "$OUT" --only "${{ inputs.only }}" 2>&1 | tee "$OUT/${{ inputs.stage }}-log.txt"
+      - name: Publish results
+        if: always()
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/results"
+          cd "$RUNNER_TEMP/results"
+          if git rev-parse -q --verify origin/topdown-data >/dev/null; then git checkout -q -B topdown-data origin/topdown-data; else git checkout -q --orphan topdown-data && git rm -rqf . || true; fi
+          find "$OUT" -maxdepth 1 -type f -size -90M -exec cp {} . \;
+          tail -n 40 "${{ inputs.stage }}-log.txt" >> "$GITHUB_STEP_SUMMARY" || true
+          git add -A
+          git -c user.name=tallyframe-topdown -c user.email=noreply@anthropic.com commit -qm "Top-down ${{ inputs.stage }} results for ${GITHUB_SHA::7}" || exit 0
+          git push -q origin topdown-data
