@@ -366,6 +366,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     });
     draft.current = { id: count.id, signature };
     deletableDraft.current = false;
+    window.history.replaceState(window.history.state, "", `/new?draft=${count.id}`);
     if (old && old !== count.id) api(`/api/v1/counts/${old}`, { method: "DELETE" }).catch(() => undefined);
     return count.id;
   };
@@ -434,6 +435,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     setRecordedFromFile(false);
     setName("");
     if (draftId) router.replace("/new");
+    else window.history.replaceState(window.history.state, "", "/new");
   };
 
   const hasMedia = localUrl !== null || video !== null;
