@@ -47,9 +47,22 @@ jobs:
           git fetch origin topdown-data || true
           if git rev-parse -q --verify origin/topdown-data >/dev/null; then git --work-tree="$OUT" checkout origin/topdown-data -- . && git reset -q; fi
           ls -la "$OUT"
+      - name: Download counting clips
+        if: inputs.stage == 'evaluate'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+          pip install pillow opencv-python-headless numpy
+          python bench/prepare.py topdown/count_clips.json "$GITHUB_WORKSPACE/count" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run on Modal
         working-directory: topdown
         run: modal run "modal_topdown.py::${{ inputs.stage }}" --manifest manifest.json --out "$OUT" --only "${{ inputs.only }}" 2>&1 | tee "$OUT/${{ inputs.stage }}-log.txt"
+      - name: Score counts
+        if: inputs.stage == 'evaluate'
+        run: |
+          for w in stock tuned; do
+            [ -d "$GITHUB_WORKSPACE/count/tracks-$w" ] || continue
+            npx -y tsx bench/score.ts "$GITHUB_WORKSPACE/count/clips.json" "$GITHUB_WORKSPACE/count/tracks-$w" "$OUT/count-$w.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - name: Publish results
         if: always()
         run: |
