@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export interface ChartBin {
   label: string;
@@ -26,7 +26,15 @@ const niceMax = (value: number): number => {
 
 export const IntervalChart = ({ bins, unit, height = 220, title }: Props) => {
   const [hover, setHover] = useState<number | null>(null);
-  const W = 640;
+  const figureRef = useRef<HTMLElement>(null);
+  const [W, setW] = useState(640);
+  useEffect(() => {
+    const el = figureRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => setW(Math.max(280, Math.round(entry.contentRect.width))));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const H = height;
   const left = 36;
   const bottom = 26;
@@ -37,16 +45,18 @@ export const IntervalChart = ({ bins, unit, height = 220, title }: Props) => {
   const ticks = [0, max / 2, max];
   const slot = plotW / Math.max(1, bins.length);
   const gap = Math.min(2, slot * 0.2);
-  const barW = Math.max(1, slot - gap);
-  const labelEvery = Math.max(1, Math.ceil(bins.length / 8));
+  const barW = Math.max(1, Math.min(56, slot - gap));
+  const labelEvery = Math.max(1, Math.ceil(bins.length / Math.max(2, Math.floor(plotW / 90))));
   const y = (v: number) => top + plotH - (v / max) * plotH;
   const active = hover !== null ? bins[hover] : null;
 
   return (
-    <figure className="relative">
+    <figure ref={figureRef} className="relative">
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="block h-auto w-full select-none"
+        width={W}
+        height={H}
+        className="block w-full select-none"
         role="img"
         aria-label={title}
         onPointerLeave={() => setHover(null)}
@@ -60,7 +70,7 @@ export const IntervalChart = ({ bins, unit, height = 220, title }: Props) => {
           </g>
         ))}
         {bins.map((b, i) => {
-          const x = left + i * slot + gap / 2;
+          const x = left + i * slot + (slot - barW) / 2;
           const h = Math.max(b.total > 0 ? 1 : 0, (b.total / max) * plotH);
           const r = Math.min(4, barW / 2, h);
           const yTop = top + plotH - h;
