@@ -1,0 +1,133 @@
+[
+  {
+    "id": "night-intersection",
+    "pexels": 31392609,
+    "page": "https://www.pexels.com/video/nighttime-street-view-with-passing-cars-31392609/",
+    "scene": "security camera, night",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "person"
+    ]
+  },
+  {
+    "id": "road-cars",
+    "pexels": 13867923,
+    "page": "https://www.pexels.com/video/cars-on-road-13867923/",
+    "scene": "street",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus"
+    ]
+  },
+  {
+    "id": "high-angle-road",
+    "pexels": 5977704,
+    "page": "https://www.pexels.com/video/high-angle-shot-of-police-car-passing-by-the-road-5977704/",
+    "scene": "security camera, high angle",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "person"
+    ]
+  },
+  {
+    "id": "bw-night-street",
+    "pexels": 34152113,
+    "page": "https://www.pexels.com/video/black-and-white-nighttime-urban-street-scene-34152113/",
+    "scene": "security camera, night",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "person"
+    ]
+  },
+  {
+    "id": "rooftop-parking",
+    "pexels": 39745977,
+    "page": "https://www.pexels.com/video/monochrome-urban-rooftop-parking-scene-39745977/",
+    "scene": "parking lot",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "person"
+    ]
+  },
+  {
+    "id": "subway-escalator",
+    "pexels": 3700915,
+    "page": "https://www.pexels.com/video/escalator-in-a-subway-3700915/",
+    "scene": "walkway",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "person"
+    ]
+  },
+  {
+    "id": "car-park-entrance",
+    "pexels": 32803390,
+    "page": "https://www.pexels.com/video/modern-urban-car-park-entrance-scene-32803390/",
+    "scene": "parking lot",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "person"
+    ]
+  },
+  {
+    "id": "suburban-bus",
+    "pexels": 32982714,
+    "page": "https://www.pexels.com/video/bus-passing-through-serene-suburban-area-32982714/",
+    "scene": "street, side view",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "bus",
+      "person"
+    ]
+  },
+  {
+    "id": "rain-street",
+    "pexels": 36291548,
+    "page": "https://www.pexels.com/video/urban-street-with-reflective-puddle-scene-36291548/",
+    "scene": "street, rain",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "person"
+    ]
+  },
+  {
+    "id": "night-aerial",
+    "pexels": 31720450,
+    "page": "https://www.pexels.com/video/night-aerial-view-of-a-city-street-31720450/",
+    "scene": "drone, night",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car"
+    ]
+  },
+  {
+    "id": "lot-aerial",
+    "pexels": 28399920,
+    "page": "https://www.pexels.com/video/a-plane-flying-over-a-parking-lot-with-cars-28399920/",
+    "scene": "drone, parking lot",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car"
+    ]
+  }
+]

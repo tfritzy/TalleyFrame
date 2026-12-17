@@ -66,3 +66,28 @@ def benchmark(url: str, seconds: int = 120) -> None:
     import json
 
     print(json.dumps(bench.remote(url, seconds), indent=2))
+
+
+@app.function(gpu=GPU, cpu=4.0, memory=8192, timeout=60 * 60)
+def accuracy_clip(clip: dict, data: bytes) -> dict:
+    from tallyframe_worker.accuracy import run_clip
+
+    return run_clip(clip, data)
+
+
+@app.local_entrypoint()
+def accuracy(clips: str, videos: str, out: str) -> None:
+    import json
+    from pathlib import Path
+
+    items = [c for c in json.loads(Path(clips).read_text()) if (Path(videos) / f"{c['id']}.mp4").exists()]
+    folder = Path(out)
+    folder.mkdir(parents=True, exist_ok=True)
+    args = [(c, (Path(videos) / f"{c['id']}.mp4").read_bytes()) for c in items]
+    for result in accuracy_clip.starmap(args, return_exceptions=True):
+        if isinstance(result, BaseException):
+            print(f"failed: {result}")
+            continue
+        for model, data in result["models"].items():
+            (folder / f"{result['id']}-{model}.json").write_text(json.dumps(data["tracks"]))
+            print(result["id"], model, len(data["tracks"]["tracks"]), "tracks", data["seconds"], "s")
