@@ -54,6 +54,11 @@ jobs:
           cp "$WORK"/sheets/*.jpg sheets/ 2>/dev/null || true
           cp "$WORK"/tracks/*.json tracks/ 2>/dev/null || true
           cp "$WORK"/motion.json motion.json 2>/dev/null || true
+          mkdir -p videos
+          for f in "$WORK"/videos/*.mp4; do
+            [ -e "$f" ] || continue
+            ffmpeg -hide_banner -loglevel error -y -i "$f" -an -vf "scale=-2:'min(540,ih)'" -c:v libx264 -preset veryfast -crf 30 "videos/$(basename "$f")"
+          done
           git -C "$GITHUB_WORKSPACE" show HEAD:bench/clips.json > clips.json
           npx -y tsx "$GITHUB_WORKSPACE/bench/score.ts" clips.json tracks report.md | tee -a "$GITHUB_STEP_SUMMARY"
           git add -A

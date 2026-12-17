@@ -13,10 +13,10 @@ interface Clip {
 
 const [clipsPath, tracksDir, reportPath] = process.argv.slice(2);
 const clips = JSON.parse(readFileSync(clipsPath, "utf8")) as Clip[];
-const ORDER = ["everyday", "open", "open-high", "open-high-low"];
+const ORDER = ["everyday", "open", "open-high", "open-high-low", "aerial", "aerial-high"];
 const found = new Set(
   (existsSync(tracksDir) ? readdirSync(tracksDir) : [])
-    .map((f) => /^.+?-(everyday|open|open-high|open-high-low)\.json$/.exec(f)?.[1])
+    .map((f) => /^.+?-(everyday|open|open-high|open-high-low|aerial|aerial-high)\.json$/.exec(f)?.[1])
     .filter((m): m is string => Boolean(m)),
 );
 const models = ORDER.filter((m) => found.has(m));
