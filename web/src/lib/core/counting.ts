@@ -1,0 +1,546 @@
+import { countOf } from "./text";
+
+export interface Point {
+  x: number;
+  y: number;
+}
+
+export interface LineRegion {
+  id: string;
+  name: string;
+  kind: "line";
+  a: Point;
+  b: Point;
+  forwardName?: string;
+  backwardName?: string;
+}
+
+export interface AreaRegion {
+  id: string;
+  name: string;
+  kind: "area";
+  points: Point[];
+}
+
+export type Region = LineRegion | AreaRegion;
+
+export interface Track {
+  id: number;
+  label: number;
+  t: number[];
+  b: number[];
+}
+
+export interface Tracks {
+  version: 1;
+  width: number;
+  height: number;
+  duration: number;
+  sampleFps: number;
+  labels: string[];
+  tracks: Track[];
+}
+
+export type EventKind = "seen" | "forward" | "backward" | "entered" | "left";
+
+export interface CountEvent {
+  t: number;
+  trackId: number;
+  label: string;
+  regionId: string | null;
+  kind: EventKind;
+}
+
+export interface DirectionCounts {
+  forward: number;
+  backward: number;
+}
+
+export interface LineResult {
+  id: string;
+  name: string;
+  kind: "line";
+  total: number;
+  forward: number;
+  backward: number;
+  byLabel: Record<string, DirectionCounts>;
+}
+
+export interface AreaResult {
+  id: string;
+  name: string;
+  kind: "area";
+  total: number;
+  entered: number;
+  byLabel: Record<string, number>;
+  peak: number;
+  peakAt: number;
+  averageDwellSeconds: number;
+}
+
+export type RegionResult = LineResult | AreaResult;
+
+export interface CountResults {
+  totals: Record<string, number>;
+  total: number;
+  regions: RegionResult[];
+  events: CountEvent[];
+}
+
+export const MIN_TRACK_POINTS = 3;
+const LINE_DEAD_ZONE = 0.004;
+const MIN_SECONDS_BETWEEN_CROSSINGS = 0.5;
+const MAX_REGIONS = 20;
+const MAX_AREA_POINTS = 32;
+const MAX_NAME = 40;
+
+export const center = (track: Track, i: number): Point => ({
+  x: track.b[i * 4] + track.b[i * 4 + 2] / 2,
+  y: track.b[i * 4 + 1] + track.b[i * 4 + 3] / 2,
+});
+
+const cross = (a: Point, b: Point, p: Point): number => (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+
+const length = (a: Point, b: Point): number => Math.hypot(b.x - a.x, b.y - a.y);
+
+const signedDistance = (line: LineRegion, p: Point): number => {
+  const len = length(line.a, line.b);
+  return len === 0 ? 0 : cross(line.a, line.b, p) / len;
+};
+
+const segmentParam = (line: LineRegion, p: Point, q: Point): number | null => {
+  const r = { x: line.b.x - line.a.x, y: line.b.y - line.a.y };
+  const s = { x: q.x - p.x, y: q.y - p.y };
+  const denom = r.x * s.y - r.y * s.x;
+  if (Math.abs(denom) < 1e-12) return null;
+  const u = ((p.x - line.a.x) * s.y - (p.y - line.a.y) * s.x) / denom;
+  const v = ((p.x - line.a.x) * r.y - (p.y - line.a.y) * r.x) / denom;
+  if (u < -0.02 || u > 1.02 || v < -1e-9 || v > 1 + 1e-9) return null;
+  return v;
+};
+
+export const pointInPolygon = (p: Point, polygon: Point[]): boolean => {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const a = polygon[i];
+    const b = polygon[j];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+};
+
+export const lineCrossings = (line: LineRegion, track: Track): { t: number; direction: "forward" | "backward" }[] => {
+  const out: { t: number; direction: "forward" | "backward" }[] = [];
+  let lastSide = 0;
+  let lastPoint: Point | null = null;
+  let lastTime = 0;
+  let lastCounted = -Infinity;
+  const n = track.t.length;
+  for (let i = 0; i < n; i++) {
+    const p = center(track, i);
+    const d = signedDistance(line, p);
+    const side = d > LINE_DEAD_ZONE ? 1 : d < -LINE_DEAD_ZONE ? -1 : 0;
+    if (side === 0) continue;
+    if (lastSide !== 0 && side !== lastSide && lastPoint) {
+      const v = segmentParam(line, lastPoint, p);
+      if (v !== null) {
+        const t = lastTime + (track.t[i] - lastTime) * v;
+        if (t - lastCounted >= MIN_SECONDS_BETWEEN_CROSSINGS) {
+          out.push({ t, direction: side > 0 ? "forward" : "backward" });
+          lastCounted = t;
+        }
+      }
+    }
+    lastSide = side;
+    lastPoint = p;
+    lastTime = track.t[i];
+  }
+  return out;
+};
+
+interface AreaVisit {
+  enter: number;
+  exit: number;
+  enteredFromOutside: boolean;
+}
+
+export const areaVisits = (area: AreaRegion, track: Track): AreaVisit[] => {
+  const visits: AreaVisit[] = [];
+  let current: AreaVisit | null = null;
+  let insideRun = 0;
+  let outsideRun = 0;
+  let seenOutside = false;
+  let pendingEnter = 0;
+  const n = track.t.length;
+  for (let i = 0; i < n; i++) {
+    const inside = pointInPolygon(center(track, i), area.points);
+    if (inside) {
+      outsideRun = 0;
+      if (insideRun === 0) pendingEnter = track.t[i];
+      insideRun++;
+      if (!current && insideRun >= 2) {
+        current = { enter: pendingEnter, exit: track.t[i], enteredFromOutside: seenOutside };
+        visits.push(current);
+      }
+      if (current) current.exit = track.t[i];
+    } else {
+      insideRun = 0;
+      outsideRun++;
+      if (outsideRun >= 2) {
+        seenOutside = true;
+        current = null;
+      } else if (!current) {
+        seenOutside = true;
+      }
+    }
+  }
+  return visits;
+};
+
+const usable = (track: Track): boolean => track.t.length >= MIN_TRACK_POINTS;
+
+export const computeCounts = (tracks: Tracks, regions: Region[]): CountResults => {
+  const events: CountEvent[] = [];
+  const totals: Record<string, number> = {};
+  for (const label of tracks.labels) totals[label] = 0;
+  const live = tracks.tracks.filter(usable);
+  for (const track of live) {
+    const label = tracks.labels[track.label] ?? "object";
+    totals[label] = (totals[label] ?? 0) + 1;
+    events.push({ t: track.t[0], trackId: track.id, label, regionId: null, kind: "seen" });
+  }
+  const results: RegionResult[] = [];
+  for (const region of regions) {
+    if (region.kind === "line") {
+      const byLabel: Record<string, DirectionCounts> = {};
+      let forward = 0;
+      let backward = 0;
+      for (const track of live) {
+        const label = tracks.labels[track.label] ?? "object";
+        for (const c of lineCrossings(region, track)) {
+          byLabel[label] ??= { forward: 0, backward: 0 };
+          byLabel[label][c.direction]++;
+          if (c.direction === "forward") forward++;
+          else backward++;
+          events.push({ t: c.t, trackId: track.id, label, regionId: region.id, kind: c.direction });
+        }
+      }
+      results.push({ id: region.id, name: region.name, kind: "line", total: forward + backward, forward, backward, byLabel });
+    } else {
+      const byLabel: Record<string, number> = {};
+      const changes: { t: number; delta: number }[] = [];
+      let total = 0;
+      let entered = 0;
+      let dwell = 0;
+      let visitsCount = 0;
+      for (const track of live) {
+        const label = tracks.labels[track.label] ?? "object";
+        const visits = areaVisits(region, track);
+        if (visits.length === 0) continue;
+        total++;
+        byLabel[label] = (byLabel[label] ?? 0) + 1;
+        for (const v of visits) {
+          visitsCount++;
+          dwell += v.exit - v.enter;
+          changes.push({ t: v.enter, delta: 1 }, { t: v.exit, delta: -1 });
+          if (v.enteredFromOutside) {
+            entered++;
+            events.push({ t: v.enter, trackId: track.id, label, regionId: region.id, kind: "entered" });
+          }
+        }
+      }
+      changes.sort((a, b) => a.t - b.t || b.delta - a.delta);
+      let occupancy = 0;
+      let peak = 0;
+      let peakAt = 0;
+      for (const c of changes) {
+        occupancy += c.delta;
+        if (occupancy > peak) {
+          peak = occupancy;
+          peakAt = c.t;
+        }
+      }
+      results.push({
+        id: region.id,
+        name: region.name,
+        kind: "area",
+        total,
+        entered,
+        byLabel,
+        peak,
+        peakAt,
+        averageDwellSeconds: visitsCount ? dwell / visitsCount : 0,
+      });
+    }
+  }
+  events.sort((a, b) => a.t - b.t || a.trackId - b.trackId);
+  const total = Object.values(totals).reduce((s, v) => s + v, 0);
+  return { totals, total, regions: results, events };
+};
+
+export interface Bin {
+  start: number;
+  count: number;
+}
+
+export const binEvents = (events: CountEvent[], duration: number, binSeconds: number): Bin[] => {
+  const n = Math.max(1, Math.ceil(duration / binSeconds));
+  const bins: Bin[] = Array.from({ length: n }, (_, i) => ({ start: i * binSeconds, count: 0 }));
+  for (const e of events) {
+    const i = Math.min(n - 1, Math.max(0, Math.floor(e.t / binSeconds)));
+    bins[i].count++;
+  }
+  return bins;
+};
+
+export const pickBinSeconds = (duration: number): number => {
+  const options = [5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600];
+  for (const s of options) if (duration / s <= 60) return s;
+  return 3600;
+};
+
+const clamp01 = (v: unknown): number => {
+  const n = typeof v === "number" ? v : Number.NaN;
+  if (!Number.isFinite(n)) throw new Error("Points must be numbers between 0 and 1.");
+  return Math.min(1, Math.max(0, n));
+};
+
+const parsePoint = (raw: unknown): Point => {
+  if (!raw || typeof raw !== "object") throw new Error("Each point needs x and y.");
+  const p = raw as Record<string, unknown>;
+  return { x: clamp01(p.x), y: clamp01(p.y) };
+};
+
+export const parseRegions = (raw: unknown): Region[] => {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw)) throw new Error("Regions must be a list.");
+  if (raw.length > MAX_REGIONS) throw new Error(`You can add up to ${MAX_REGIONS} lines and areas.`);
+  const ids = new Set<string>();
+  return raw.map((item, index) => {
+    if (!item || typeof item !== "object") throw new Error("Each region must be an object.");
+    const r = item as Record<string, unknown>;
+    const id = typeof r.id === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(r.id) ? r.id : `r${index + 1}`;
+    if (ids.has(id)) throw new Error("Region ids must be unique.");
+    ids.add(id);
+    const fallback = r.kind === "area" ? `Area ${index + 1}` : `Line ${index + 1}`;
+    const name = typeof r.name === "string" && r.name.trim() ? r.name.trim().slice(0, MAX_NAME) : fallback;
+    if (r.kind === "line") {
+      const a = parsePoint(r.a);
+      const b = parsePoint(r.b);
+      if (length(a, b) < 0.01) throw new Error(`${name} is too short.`);
+      const dir = (v: unknown, fallback: string) =>
+        typeof v === "string" && v.trim() ? v.trim().slice(0, 24) : fallback;
+      return {
+        id,
+        name,
+        kind: "line",
+        a,
+        b,
+        forwardName: dir(r.forwardName, "In"),
+        backwardName: dir(r.backwardName, "Out"),
+      };
+    }
+    if (r.kind === "area") {
+      if (!Array.isArray(r.points) || r.points.length < 3) throw new Error(`${name} needs at least 3 points.`);
+      if (r.points.length > MAX_AREA_POINTS) throw new Error(`${name} can have up to ${MAX_AREA_POINTS} points.`);
+      return { id, name, kind: "area", points: r.points.map(parsePoint) };
+    }
+    throw new Error("Each region must be a line or an area.");
+  });
+};
+
+const csvCell = (value: string | number): string => {
+  const text = String(value);
+  const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+};
+
+const EVENT_LABELS: Record<EventKind, string> = {
+  seen: "first seen",
+  forward: "crossed in",
+  backward: "crossed out",
+  entered: "entered",
+  left: "left",
+};
+
+export const eventLabel = (kind: EventKind, region?: Region): string => {
+  if (region?.kind === "line" && kind === "forward") return region.forwardName ?? "In";
+  if (region?.kind === "line" && kind === "backward") return region.backwardName ?? "Out";
+  return EVENT_LABELS[kind];
+};
+
+export interface ClockOptions {
+  start?: Date | null;
+  timeZone?: string;
+}
+
+export const clockTime = (seconds: number, options: ClockOptions, withSeconds = true): string | null => {
+  if (!options.start) return null;
+  const at = new Date(options.start.getTime() + seconds * 1000);
+  return at.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    second: withSeconds ? "2-digit" : undefined,
+    timeZone: options.timeZone,
+  });
+};
+
+export const videoTime = (seconds: number): string => {
+  const total = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = total % 60;
+  return h > 0
+    ? `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`
+    : `${m}:${String(sec).padStart(2, "0")}`;
+};
+
+const isoAt = (seconds: number, start: Date): string => new Date(start.getTime() + seconds * 1000).toISOString();
+
+export const eventsCsv = (results: CountResults, regions: Region[], options: ClockOptions = {}): string => {
+  const byId = new Map(regions.map((r) => [r.id, r]));
+  const header = ["video_time", "seconds"];
+  if (options.start) header.push("clock_time", "timestamp_utc");
+  header.push("object", "object_id", "line_or_area", "event");
+  const rows = [header];
+  for (const e of results.events) {
+    const region = e.regionId ? byId.get(e.regionId) : undefined;
+    const row = [videoTime(e.t), e.t.toFixed(2)];
+    if (options.start) row.push(clockTime(e.t, options) ?? "", isoAt(e.t, options.start));
+    row.push(e.label, String(e.trackId), region ? region.name : "whole frame", eventLabel(e.kind, region));
+    rows.push(row);
+  }
+  return rows.map((r) => r.map(csvCell).join(",")).join("\n") + "\n";
+};
+
+export interface Column {
+  key: string;
+  name: string;
+  regionId: string | null;
+  kind: EventKind;
+}
+
+export const columnsFor = (regions: Region[]): Column[] => {
+  const cols: Column[] = [];
+  for (const r of regions) {
+    if (r.kind === "line") {
+      cols.push({ key: `${r.id}:forward`, name: `${r.name} ${r.forwardName ?? "In"}`, regionId: r.id, kind: "forward" });
+      cols.push({ key: `${r.id}:backward`, name: `${r.name} ${r.backwardName ?? "Out"}`, regionId: r.id, kind: "backward" });
+    } else {
+      cols.push({ key: `${r.id}:entered`, name: `${r.name} entered`, regionId: r.id, kind: "entered" });
+    }
+  }
+  if (cols.length === 0) cols.push({ key: "seen", name: "Objects seen", regionId: null, kind: "seen" });
+  return cols;
+};
+
+export interface IntervalRow {
+  start: number;
+  end: number;
+  values: Record<string, number>;
+  total: number;
+}
+
+export const intervalTable = (
+  results: CountResults,
+  regions: Region[],
+  duration: number,
+  binSeconds: number,
+  label?: string,
+): { columns: Column[]; rows: IntervalRow[] } => {
+  const columns = columnsFor(regions);
+  const n = Math.max(1, Math.ceil(duration / binSeconds - 1e-9));
+  const rows: IntervalRow[] = Array.from({ length: n }, (_, i) => ({
+    start: i * binSeconds,
+    end: Math.min(duration, (i + 1) * binSeconds),
+    values: Object.fromEntries(columns.map((c) => [c.key, 0])),
+    total: 0,
+  }));
+  const keyOf = (e: CountEvent) => (e.regionId ? `${e.regionId}:${e.kind}` : e.kind === "seen" ? "seen" : "");
+  for (const e of results.events) {
+    if (label && e.label !== label) continue;
+    const key = keyOf(e);
+    if (!(key in rows[0].values)) continue;
+    const i = Math.min(n - 1, Math.max(0, Math.floor(e.t / binSeconds)));
+    rows[i].values[key]++;
+    rows[i].total++;
+  }
+  return { columns, rows };
+};
+
+export const intervalCsv = (
+  results: CountResults,
+  regions: Region[],
+  duration: number,
+  binSeconds: number,
+  options: ClockOptions = {},
+): string => {
+  const { columns, rows } = intervalTable(results, regions, duration, binSeconds);
+  const labels = Object.keys(results.totals).filter((l) => results.totals[l] > 0);
+  const split = labels.length > 1;
+  const header = options.start ? ["start", "end"] : ["start_video_time", "end_video_time"];
+  for (const c of columns) {
+    header.push(c.name);
+    if (split) for (const l of labels) header.push(`${c.name} - ${l}`);
+  }
+  const perLabel = split
+    ? Object.fromEntries(labels.map((l) => [l, intervalTable(results, regions, duration, binSeconds, l).rows]))
+    : {};
+  const out = [header];
+  rows.forEach((row, i) => {
+    const line = options.start
+      ? [clockTime(row.start, options, false) ?? "", clockTime(row.end, options, false) ?? ""]
+      : [videoTime(row.start), videoTime(row.end)];
+    for (const c of columns) {
+      line.push(String(row.values[c.key]));
+      if (split) for (const l of labels) line.push(String(perLabel[l][i].values[c.key]));
+    }
+    out.push(line);
+  });
+  return out.map((r) => r.map(csvCell).join(",")).join("\n") + "\n";
+};
+
+export const busiestWindow = (
+  results: CountResults,
+  regions: Region[],
+  duration: number,
+  windowSeconds: number,
+): { start: number; count: number } | null => {
+  if (duration < windowSeconds) return null;
+  const counted = new Set(columnsFor(regions).map((c) => c.key));
+  const times = results.events
+    .filter((e) => counted.has(e.regionId ? `${e.regionId}:${e.kind}` : e.kind))
+    .map((e) => e.t)
+    .sort((a, b) => a - b);
+  if (times.length === 0) return null;
+  const step = windowSeconds >= 3600 ? 900 : 60;
+  let best = { start: 0, count: -1 };
+  for (let start = 0; start + windowSeconds <= duration + 1e-6; start += step) {
+    let count = 0;
+    for (const t of times) if (t >= start && t < start + windowSeconds) count++;
+    if (count > best.count) best = { start, count };
+  }
+  return best.count > 0 ? best : null;
+};
+
+export interface CountSummary {
+  totals: Record<string, number>;
+  total: number;
+  regions: RegionResult[];
+  events: number;
+}
+
+export const toSummary = (results: CountResults): CountSummary => ({
+  totals: results.totals,
+  total: results.total,
+  regions: results.regions,
+  events: results.events.length,
+});
+
+export const summaryText = (results: Pick<CountResults, "totals">): string => {
+  const parts = Object.entries(results.totals)
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1])
+    .map(([label, n]) => countOf(n, label));
+  return parts.length ? `Found ${parts.join(", ")}.` : "No matching objects were found.";
+};

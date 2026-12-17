@@ -1,0 +1,229 @@
+import { describe, expect, it } from "vitest";
+import {
+  areaVisits,
+  busiestWindow,
+  computeCounts,
+  intervalCsv,
+  intervalTable,
+  eventsCsv,
+  lineCrossings,
+  parseRegions,
+  pointInPolygon,
+  summaryText,
+  type AreaRegion,
+  type LineRegion,
+  type Track,
+  type Tracks,
+} from "./counting";
+
+const track = (id: number, label: number, points: [number, number, number][]): Track => ({
+  id,
+  label,
+  t: points.map((p) => p[0]),
+  b: points.flatMap(([, x, y]) => [x - 0.02, y - 0.02, 0.04, 0.04]),
+});
+
+const horizontal: LineRegion = { id: "l1", name: "Road", kind: "line", a: { x: 0.1, y: 0.5 }, b: { x: 0.9, y: 0.5 } };
+
+const box: AreaRegion = {
+  id: "a1",
+  name: "Lot",
+  kind: "area",
+  points: [
+    { x: 0.2, y: 0.2 },
+    { x: 0.4, y: 0.2 },
+    { x: 0.4, y: 0.4 },
+    { x: 0.2, y: 0.4 },
+  ],
+};
+
+describe("lineCrossings", () => {
+  it("counts a downward crossing as forward with an interpolated time", () => {
+    const t = track(1, 0, [
+      [0, 0.5, 0.3],
+      [1, 0.5, 0.45],
+      [2, 0.5, 0.55],
+      [3, 0.5, 0.7],
+    ]);
+    const out = lineCrossings(horizontal, t);
+    expect(out).toHaveLength(1);
+    expect(out[0].direction).toBe("forward");
+    expect(out[0].t).toBeCloseTo(1.5, 5);
+  });
+
+  it("counts an upward crossing as backward", () => {
+    const t = track(1, 0, [
+      [0, 0.5, 0.7],
+      [1, 0.5, 0.6],
+      [2, 0.5, 0.4],
+    ]);
+    expect(lineCrossings(horizontal, t).map((c) => c.direction)).toEqual(["backward"]);
+  });
+
+  it("ignores movement past the end of the line", () => {
+    const t = track(1, 0, [
+      [0, 0.95, 0.3],
+      [1, 0.95, 0.7],
+      [2, 0.95, 0.8],
+    ]);
+    expect(lineCrossings(horizontal, t)).toHaveLength(0);
+  });
+
+  it("does not double count jitter on the line", () => {
+    const t = track(1, 0, [
+      [0, 0.5, 0.4],
+      [0.1, 0.5, 0.502],
+      [0.2, 0.5, 0.498],
+      [0.3, 0.5, 0.503],
+      [0.4, 0.5, 0.6],
+    ]);
+    expect(lineCrossings(horizontal, t)).toHaveLength(1);
+  });
+
+  it("counts a real return trip", () => {
+    const t = track(1, 0, [
+      [0, 0.5, 0.3],
+      [1, 0.5, 0.7],
+      [3, 0.5, 0.7],
+      [4, 0.5, 0.3],
+    ]);
+    expect(lineCrossings(horizontal, t).map((c) => c.direction)).toEqual(["forward", "backward"]);
+  });
+});
+
+describe("areas", () => {
+  it("detects points inside a polygon", () => {
+    expect(pointInPolygon({ x: 0.3, y: 0.3 }, box.points)).toBe(true);
+    expect(pointInPolygon({ x: 0.5, y: 0.3 }, box.points)).toBe(false);
+  });
+
+  it("records an entry from outside and the dwell time", () => {
+    const t = track(1, 0, [
+      [0, 0.1, 0.3],
+      [1, 0.15, 0.3],
+      [2, 0.3, 0.3],
+      [3, 0.3, 0.3],
+      [4, 0.3, 0.3],
+      [5, 0.6, 0.3],
+      [6, 0.7, 0.3],
+    ]);
+    const visits = areaVisits(box, t);
+    expect(visits).toHaveLength(1);
+    expect(visits[0]).toMatchObject({ enter: 2, exit: 4, enteredFromOutside: true });
+  });
+
+  it("does not count an object that was already inside as entering", () => {
+    const t = track(1, 0, [
+      [0, 0.3, 0.3],
+      [1, 0.3, 0.3],
+      [2, 0.3, 0.3],
+    ]);
+    expect(areaVisits(box, t)[0].enteredFromOutside).toBe(false);
+  });
+});
+
+describe("computeCounts", () => {
+  const tracks: Tracks = {
+    version: 1,
+    width: 1280,
+    height: 720,
+    duration: 10,
+    sampleFps: 10,
+    labels: ["car", "person"],
+    tracks: [
+      track(1, 0, [
+        [0, 0.5, 0.3],
+        [1, 0.5, 0.45],
+        [2, 0.5, 0.55],
+        [3, 0.5, 0.7],
+      ]),
+      track(2, 0, [
+        [4, 0.3, 0.8],
+        [5, 0.3, 0.6],
+        [6, 0.3, 0.3],
+        [7, 0.3, 0.3],
+        [8, 0.3, 0.3],
+      ]),
+      track(3, 1, [
+        [1, 0.7, 0.1],
+        [2, 0.7, 0.1],
+        [3, 0.7, 0.1],
+      ]),
+      track(4, 1, [
+        [1, 0.1, 0.1],
+        [2, 0.1, 0.1],
+      ]),
+    ],
+  };
+
+  it("totals unique objects and counts each line and area", () => {
+    const results = computeCounts(tracks, [horizontal, box]);
+    expect(results.totals).toEqual({ car: 2, person: 1 });
+    expect(results.total).toBe(3);
+    const line = results.regions[0];
+    expect(line.kind === "line" && [line.forward, line.backward]).toEqual([1, 1]);
+    const area = results.regions[1];
+    expect(area.kind === "area" && [area.total, area.entered, area.peak]).toEqual([1, 1, 1]);
+    expect(results.events.filter((e) => e.regionId === "l1")).toHaveLength(2);
+    expect(summaryText(results)).toBe("Found 2 cars, 1 person.");
+  });
+
+  it("writes a CSV with one row per event and escapes formulas", () => {
+    const regions = parseRegions([{ ...horizontal, name: "=Main st" }]);
+    const csv = eventsCsv(computeCounts(tracks, regions), regions);
+    const lines = csv.trim().split("\n");
+    expect(lines[0]).toBe("video_time,seconds,object,object_id,line_or_area,event");
+    expect(csv).toContain("'=Main st");
+  });
+});
+
+describe("intervals and clock time", () => {
+  const tracks: Tracks = {
+    version: 1,
+    width: 100,
+    height: 100,
+    duration: 120,
+    sampleFps: 10,
+    labels: ["car"],
+    tracks: [0, 10, 70].map((start, i) =>
+      track(i + 1, 0, [
+        [start, 0.5, 0.3],
+        [start + 1, 0.5, 0.45],
+        [start + 2, 0.5, 0.55],
+        [start + 3, 0.5, 0.7],
+      ]),
+    ),
+  };
+  const regions = parseRegions([{ ...horizontal, forwardName: "Southbound" }]);
+  const results = computeCounts(tracks, regions);
+
+  it("bins crossings per interval", () => {
+    const { columns, rows } = intervalTable(results, regions, 120, 60);
+    expect(columns.map((c) => c.name)).toEqual(["Road Southbound", "Road Out"]);
+    expect(rows.map((r) => r.values["l1:forward"])).toEqual([2, 1]);
+  });
+
+  it("writes real clock times when the start time is known", () => {
+    const start = new Date("2026-03-02T13:00:00Z");
+    const csv = intervalCsv(results, regions, 120, 60, { start, timeZone: "America/Chicago" });
+    expect(csv.split("\n")[1]).toBe("7:00 AM,7:01 AM,2,0");
+    expect(eventsCsv(results, regions, { start, timeZone: "UTC" })).toContain("1:00:01 PM");
+  });
+
+  it("finds the busiest window", () => {
+    expect(busiestWindow(results, regions, 120, 60)).toEqual({ start: 0, count: 2 });
+  });
+});
+
+describe("parseRegions", () => {
+  it("rejects short lines and bad shapes", () => {
+    expect(() => parseRegions([{ kind: "line", a: { x: 0.1, y: 0.1 }, b: { x: 0.1, y: 0.1 } }])).toThrow();
+    expect(() => parseRegions([{ kind: "area", points: [{ x: 0, y: 0 }] }])).toThrow();
+    expect(() => parseRegions([{ kind: "circle" }])).toThrow();
+  });
+
+  it("clamps points and fills in names", () => {
+    const [r] = parseRegions([{ kind: "line", a: { x: -1, y: 0.5 }, b: { x: 2, y: 0.5 } }]);
+    expect(r).toMatchObject({ id: "r1", name: "Line 1", a: { x: 0, y: 0.5 }, b: { x: 1, y: 0.5 } });
+  });
+});

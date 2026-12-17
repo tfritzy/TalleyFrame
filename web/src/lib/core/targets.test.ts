@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { planTargets, resolveTarget, suggest } from "./targets";
+
+describe("targets", () => {
+  it("maps common words onto the everyday model", () => {
+    const plan = planTargets(["People", "bikes", "cars"]);
+    expect(plan.model).toBe("everyday");
+    expect(plan.classes).toEqual(["person", "bicycle", "car"]);
+  });
+
+  it("expands groups and removes duplicates", () => {
+    expect(planTargets(["vehicles", "car"]).classes).toEqual(["car", "truck", "bus", "motorcycle", "bicycle"]);
+  });
+
+  it("uses the open model for anything outside the everyday list", () => {
+    const plan = planTargets(["cars", "shopping carts"]);
+    expect(plan.model).toBe("open");
+    expect(resolveTarget("shopping carts")[0].source).not.toBe("everyday");
+  });
+
+  it("keeps a description it does not recognise", () => {
+    expect(resolveTarget("red delivery vans with ladders")[0]).toMatchObject({ source: "custom" });
+  });
+
+  it("rejects an empty list", () => {
+    expect(() => planTargets(["  "])).toThrow();
+  });
+
+  it("suggests labels as you type", () => {
+    expect(suggest("bic")).toContain("bicycle");
+    expect(suggest("peo")).toContain("person");
+  });
+});

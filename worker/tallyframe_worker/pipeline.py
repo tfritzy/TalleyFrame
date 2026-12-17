@@ -1,0 +1,310 @@
+from __future__ import annotations
+
+import gzip
+import json
+import math
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+import urllib.request
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable
+
+import cv2
+
+WEIGHTS_DIR = Path(os.environ.get("TALLYFRAME_WEIGHTS", "/weights"))
+EVERYDAY_WEIGHTS = "yolo11m.pt"
+OPEN_WEIGHTS = "yoloe-11l-seg.pt"
+
+DETAIL = {
+    "standard": {"sample_fps": 10.0, "imgsz": 640},
+    "high": {"sample_fps": 30.0, "imgsz": 1280},
+}
+
+Report = Callable[[str, float], None]
+
+
+class UserFacingError(Exception):
+    pass
+
+
+@dataclass
+class TrackBuilder:
+    label: int
+    t: list[float] = field(default_factory=list)
+    b: list[float] = field(default_factory=list)
+
+
+def weights_path(name: str) -> str:
+    local = WEIGHTS_DIR / name
+    return str(local) if local.exists() else name
+
+
+_models: dict[str, object] = {}
+
+
+def use_local_weights() -> None:
+    if WEIGHTS_DIR.exists():
+        from ultralytics import settings
+
+        if settings.get("weights_dir") != str(WEIGHTS_DIR):
+            settings.update({"weights_dir": str(WEIGHTS_DIR)})
+
+
+def load_model(model: str, classes: list[str]):
+    from ultralytics import YOLO, YOLOE
+
+    use_local_weights()
+    if model == "everyday":
+        if "everyday" not in _models:
+            _models["everyday"] = YOLO(weights_path(EVERYDAY_WEIGHTS))
+        m = _models["everyday"]
+        names = {v: k for k, v in m.names.items()}
+        indices = [names[c] for c in classes if c in names]
+        if not indices:
+            raise UserFacingError("None of the chosen things can be counted with this model.")
+        return m, indices, [m.names[i] for i in indices]
+    m = YOLOE(weights_path(OPEN_WEIGHTS))
+    m.set_classes(classes, m.get_text_pe(classes))
+    return m, None, list(classes)
+
+
+def download(url: str, dest: Path, report: Report | None = None) -> None:
+    request = urllib.request.Request(url, headers={"User-Agent": "tallyframe-worker"})
+    with urllib.request.urlopen(request, timeout=60) as response, open(dest, "wb") as out:
+        total = int(response.headers.get("Content-Length") or 0)
+        done = 0
+        last = 0.0
+        while True:
+            chunk = response.read(8 * 1024 * 1024)
+            if not chunk:
+                break
+            out.write(chunk)
+            done += len(chunk)
+            now = time.monotonic()
+            if report and total and now - last > 2:
+                report("downloading", done / total)
+                last = now
+
+
+def upload(url: str, path: Path, content_type: str) -> None:
+    if url.startswith("file://"):
+        target = Path(url[7:])
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+        return
+    data = path.read_bytes()
+    request = urllib.request.Request(url, data=data, method="PUT", headers={"Content-Type": content_type})
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(request, timeout=300) as response:
+                if 200 <= response.status < 300:
+                    return
+        except Exception:
+            if attempt == 3:
+                raise
+            time.sleep(2 * (attempt + 1))
+
+
+def run_ffmpeg(args: list[str]) -> None:
+    result = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args], capture_output=True, text=True)
+    if result.returncode != 0:
+        raise RuntimeError(result.stderr.strip().splitlines()[-1] if result.stderr.strip() else "ffmpeg failed")
+
+
+def open_video(path: Path):
+    cap = cv2.VideoCapture(str(path))
+    if not cap.isOpened():
+        raise UserFacingError("We couldn't read this video file. Try exporting it as MP4 (H.264) and uploading again.")
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    if not math.isfinite(fps) or fps <= 1 or fps > 240:
+        fps = 30.0
+    frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+    return cap, fps, frames
+
+
+def make_preview(source: Path, out: Path, start: float, end: float | None, fps: float) -> None:
+    args = ["-ss", f"{start:.3f}"]
+    if end is not None:
+        args += ["-to", f"{end:.3f}"]
+    args += [
+        "-i",
+        str(source),
+        "-vf",
+        "scale='if(gt(ih,iw),min(720,iw),-2)':'if(gt(ih,iw),-2,min(720,ih))',format=yuv420p",
+        "-r",
+        f"{min(fps, 30):.3f}",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "26",
+        "-an",
+        "-movflags",
+        "+faststart",
+        str(out),
+    ]
+    run_ffmpeg(args)
+
+
+def make_poster(preview: Path, out: Path) -> None:
+    run_ffmpeg(["-ss", "0.5", "-i", str(preview), "-frames:v", "1", "-vf", "scale=640:-2", "-q:v", "4", str(out)])
+
+
+def detect(
+    path: Path,
+    model: str,
+    classes: list[str],
+    detail: str,
+    start: float,
+    end: float | None,
+    report: Report,
+) -> dict:
+    settings = DETAIL.get(detail, DETAIL["standard"])
+    m, indices, labels = load_model(model, classes)
+    label_index = {name: i for i, name in enumerate(labels)}
+    cap, fps, frame_count = open_video(path)
+    stride = max(1, round(fps / settings["sample_fps"]))
+    if start > 0:
+        cap.set(cv2.CAP_PROP_POS_MSEC, start * 1000)
+    total_frames = frame_count - int(start * fps) if frame_count else 0
+    if end is not None:
+        total_frames = int((end - start) * fps)
+    tracks: dict[int, TrackBuilder] = {}
+    width = height = 0
+    i = 0
+    last_report = 0.0
+    while True:
+        if i % stride != 0:
+            if not cap.grab():
+                break
+            i += 1
+            continue
+        ok, frame = cap.read()
+        if not ok:
+            break
+        t = i / fps
+        if end is not None and start + t > end:
+            break
+        height, width = frame.shape[:2]
+        results = m.track(
+            frame,
+            persist=True,
+            tracker="bytetrack.yaml",
+            imgsz=settings["imgsz"],
+            conf=0.25,
+            classes=indices,
+            verbose=False,
+        )
+        r = results[0]
+        if r.boxes is not None and r.boxes.id is not None:
+            ids = r.boxes.id.int().tolist()
+            cls = r.boxes.cls.int().tolist()
+            xyxy = r.boxes.xyxyn.tolist()
+            for tid, c, (x1, y1, x2, y2) in zip(ids, cls, xyxy):
+                name = r.names[c]
+                if name not in label_index:
+                    continue
+                tb = tracks.get(tid)
+                if tb is None:
+                    tb = tracks[tid] = TrackBuilder(label=label_index[name])
+                tb.t.append(round(t, 3))
+                tb.b.extend([round(x1, 4), round(y1, 4), round(x2 - x1, 4), round(y2 - y1, 4)])
+        i += 1
+        now = time.monotonic()
+        if total_frames > 0 and now - last_report > 3:
+            report("detecting", min(0.99, i / total_frames))
+            last_report = now
+    cap.release()
+    if hasattr(m, "predictor") and m.predictor is not None:
+        m.predictor = None
+    duration = i / fps
+    if width == 0:
+        raise UserFacingError("This video has no frames we could read in the chosen part.")
+    return {
+        "version": 1,
+        "width": width,
+        "height": height,
+        "duration": round(duration, 3),
+        "sampleFps": round(fps / stride, 3),
+        "labels": labels,
+        "tracks": [{"id": tid, "label": tb.label, "t": tb.t, "b": tb.b} for tid, tb in tracks.items()],
+    }
+
+
+def count(payload: dict, report: Report) -> dict:
+    started = time.monotonic()
+    work = Path(tempfile.mkdtemp(prefix="tallyframe-"))
+    try:
+        source = work / "source"
+        report("downloading", 0)
+        if payload["video_url"].startswith("file://"):
+            shutil.copyfile(payload["video_url"][7:], source)
+        else:
+            download(payload["video_url"], source, report)
+        start = float(payload.get("trim_start") or 0)
+        end = payload.get("trim_end")
+        end = float(end) if end is not None else None
+        report("detecting", 0)
+        tracks = detect(source, payload["model"], payload["classes"], payload.get("detail", "standard"), start, end, report)
+        detect_seconds = time.monotonic() - started
+        report("encoding", 0)
+        preview = work / "preview.mp4"
+        cap, fps, _ = open_video(source)
+        cap.release()
+        make_preview(source, preview, start, end, fps)
+        poster = work / "poster.jpg"
+        make_poster(preview, poster)
+        tracks_path = work / "tracks.json.gz"
+        with gzip.open(tracks_path, "wt", encoding="utf-8") as f:
+            json.dump(tracks, f, separators=(",", ":"))
+        report("saving", 0)
+        outputs = payload["outputs"]
+        upload(outputs["tracks"], tracks_path, "application/gzip")
+        upload(outputs["preview"], preview, "video/mp4")
+        upload(outputs["poster"], poster, "image/jpeg")
+        return {
+            "width": tracks["width"],
+            "height": tracks["height"],
+            "duration": tracks["duration"],
+            "objects": len(tracks["tracks"]),
+            "seconds": round(time.monotonic() - started, 2),
+            "detectSeconds": round(detect_seconds, 2),
+        }
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def preview_frames(payload: dict) -> dict:
+    from ultralytics import YOLO
+
+    work = Path(tempfile.mkdtemp(prefix="tallyframe-preview-"))
+    try:
+        m, indices, labels = load_model(payload["model"], payload["classes"])
+        frames = []
+        for n, (t, put_url) in enumerate(zip(payload["times"], payload["frame_urls"])):
+            image = work / f"frame{n}.jpg"
+            source = payload["video_url"]
+            if source.startswith("file://"):
+                source = source[7:]
+            run_ffmpeg(["-ss", f"{t:.3f}", "-i", source, "-frames:v", "1", "-vf", "scale='min(1280,iw)':-2", "-q:v", "3", str(image)])
+            if not image.exists():
+                continue
+            frame = cv2.imread(str(image))
+            h, w = frame.shape[:2]
+            r = m.predict(frame, imgsz=960, conf=0.25, classes=indices, verbose=False)[0]
+            boxes = []
+            if r.boxes is not None:
+                for c, s, (x1, y1, x2, y2) in zip(r.boxes.cls.int().tolist(), r.boxes.conf.tolist(), r.boxes.xyxyn.tolist()):
+                    boxes.append({"label": r.names[c], "score": round(s, 3), "b": [round(x1, 4), round(y1, 4), round(x2 - x1, 4), round(y2 - y1, 4)]})
+            upload(put_url, image, "image/jpeg")
+            frames.append({"t": t, "width": w, "height": h, "boxes": boxes})
+        if isinstance(m, YOLO) and getattr(m, "predictor", None) is not None:
+            m.predictor = None
+        return {"labels": labels, "frames": frames}
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
