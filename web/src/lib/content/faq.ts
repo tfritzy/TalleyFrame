@@ -1,0 +1,51 @@
+export interface Faq {
+  q: string;
+  a: string;
+}
+
+export const FAQS: Faq[] = [
+  {
+    q: "What can Tallyframe count?",
+    a: "Cars, trucks, buses, motorcycles, bikes, people, dogs, cats, birds, boats and about 70 other everyday things are counted with our standard model. You can also type something else, like a forklift or a shopping cart. That uses our open model, which is in beta, so check the preview frames before you start.",
+  },
+  {
+    q: "How accurate are the counts?",
+    a: "It depends on the video. Counts are most reliable on clear daytime video from a camera that is high and still, with objects that cross the line one at a time. Accuracy drops when objects are small, hidden behind each other, or in the dark. Every count comes with a playback that shows each box and crossing, so you can check any number yourself.",
+  },
+  {
+    q: "What is the difference between Standard and High accuracy?",
+    a: "Standard looks at 10 frames a second at normal resolution, which suits most traffic and people counts. High looks at every frame at twice the resolution, which helps with small or fast objects far from the camera. High uses three times as many minutes.",
+  },
+  {
+    q: "How is a minute of video counted?",
+    a: "We count the length of the part of the video you choose, rounded up to the next tenth of a minute. A 10-minute video uses 10 minutes on Standard or 30 on High. You can trim a video to count only part of it.",
+  },
+  {
+    q: "What happens if a count fails?",
+    a: "Your minutes are returned or your payment is refunded automatically, and we email you with what went wrong and what to try.",
+  },
+  {
+    q: "Do I need an account?",
+    a: "You can upload a video and set up your count without one. You need a free account to start the count, so we can save your results and email you when they're ready.",
+  },
+  {
+    q: "How long do you keep my videos and results?",
+    a: "With an account, we keep your uploaded video and the playback for 30 days, and your counts and results until you delete them. Videos uploaded without an account are deleted after 24 hours. You can delete any count or your whole account at any time.",
+  },
+  {
+    q: "Can I change the lines after a count finishes?",
+    a: "Yes. Move, add or remove lines and areas on the results page and the counts update right away, at no extra cost.",
+  },
+  {
+    q: "Which video files work?",
+    a: "MP4, MOV, MKV, AVI, WebM and most other common formats, up to 8 GB. Phone video works well.",
+  },
+  {
+    q: "Can I use the API?",
+    a: "Yes. Every account can create API keys and upload videos, start counts and download results from its own code. Usage is billed the same way as in the app.",
+  },
+  {
+    q: "Is my video private?",
+    a: "Yes. Your video and results are only visible to you unless you turn on a share link, which you can turn off at any time. We don't use your video to train models.",
+  },
+];

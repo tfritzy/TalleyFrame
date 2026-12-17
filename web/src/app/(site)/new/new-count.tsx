@@ -1,0 +1,810 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import type { Region } from "@/lib/core/counting";
+import { PAY_PER_VIDEO, PLANS, formatCents, formatDuration, formatMinutes, quote, type Detail } from "@/lib/core/plans";
+import { countOf } from "@/lib/core/text";
+import { authClient } from "@/lib/auth-client";
+import { api, errorMessage, RequestError } from "@/lib/client/api";
+import { clearPendingFile, peekPendingFile } from "@/lib/client/pending";
+import type { BillingInfo, CountInfo, PreviewResult, VideoInfo } from "@/lib/client/types";
+import { startUpload, type UploadHandle } from "@/lib/client/upload";
+import { AuthForm, type AuthMode } from "@/components/auth/auth-form";
+import { Dialog } from "@/components/dialog";
+import { Dropzone, GoodCountTips } from "@/components/dropzone";
+import { RegionEditor, newArea, newLine, type OverlayBox } from "@/components/region-editor";
+import { RegionList } from "@/components/region-list";
+import { TargetPicker } from "@/components/target-picker";
+import { TrimSlider } from "@/components/trim-slider";
+import { buttonClass, inputClass, labelClass } from "@/components/ui";
+
+interface Props {
+  providers: string[];
+  draftId: string | null;
+  retry: boolean;
+}
+
+type View = { kind: "video" } | { kind: "frame"; index: number };
+
+interface StartProblem {
+  code: string;
+  message: string;
+}
+
+const LARGE_CELLULAR_BYTES = 500 * 1024 * 1024;
+
+const connectionType = (): string | null => {
+  if (typeof navigator === "undefined") return null;
+  const c: unknown = Reflect.get(navigator, "connection");
+  if (c && typeof c === "object" && "type" in c && typeof c.type === "string") return c.type;
+  return null;
+};
+
+const formatBytes = (bytes: number): string => {
+  if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
+  if (bytes >= 1024 ** 2) return `${Math.round(bytes / 1024 ** 2)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+};
+
+const toLocalInput = (iso: string | null): string => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+};
+
+const fromLocalInput = (value: string): string | null => {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+};
+
+const baseName = (filename: string): string => filename.replace(/\.[^.]+$/, "").replace(/_+/g, " ").trim().slice(0, 120);
+
+const summarizeBoxes = (labels: string[]): string => {
+  if (labels.length === 0) return "Nothing found";
+  const counts = new Map<string, number>();
+  for (const l of labels) counts.set(l, (counts.get(l) ?? 0) + 1);
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([label, n]) => countOf(n, label))
+    .join(", ");
+};
+
+export const NewCount = ({ providers, draftId, retry }: Props) => {
+  const router = useRouter();
+  const session = authClient.useSession();
+  const signedIn = Boolean(session.data?.user);
+
+  const [initial] = useState(() => {
+    const f = peekPendingFile();
+    if (!f) return null;
+    const cellular = f.size > LARGE_CELLULAR_BYTES && connectionType() === "cellular";
+    return { file: f, cellular, url: cellular ? null : URL.createObjectURL(f) };
+  });
+  const [file, setFile] = useState<File | null>(initial && !initial.cellular ? initial.file : null);
+  const [localUrl, setLocalUrl] = useState<string | null>(initial?.url ?? null);
+  const [cellularFile, setCellularFile] = useState<File | null>(initial?.cellular ? initial.file : null);
+  const [video, setVideo] = useState<VideoInfo | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const upload = useRef<UploadHandle | null>(null);
+  const startedInitial = useRef(false);
+
+  const [mediaDuration, setMediaDuration] = useState<number | null>(null);
+  const [mediaAspect, setMediaAspect] = useState<number | null>(null);
+  const [targets, setTargets] = useState<string[]>(["car", "person"]);
+  const [regions, setRegions] = useState<Region[]>(() => [newLine([])]);
+  const [history, setHistory] = useState<Region[][]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<Detail>("standard");
+  const [trim, setTrim] = useState<{ start: number; end: number } | null>(null);
+  const [recordedAt, setRecordedAt] = useState("");
+  const [recordedFromFile, setRecordedFromFile] = useState(false);
+  const [name, setName] = useState(() => (initial && !initial.cellular ? baseName(initial.file.name) : ""));
+  const touched = useRef({ recordedAt: false, name: false });
+
+  const [preview, setPreview] = useState<PreviewResult | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const previewSeq = useRef(0);
+  const [view, setView] = useState<View>({ kind: "video" });
+  const videoEl = useRef<HTMLVideoElement>(null);
+
+  const [starting, setStarting] = useState(false);
+  const [problem, setProblem] = useState<StartProblem | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode>("sign-up");
+  const [pendingBilling, setPendingBilling] = useState<"plan" | "pay">("plan");
+  const draft = useRef<{ id: string; signature: string } | null>(null);
+  const adopt = useRef<string | null>(null);
+  const deletableDraft = useRef(false);
+  const retried = useRef(false);
+  const [resent, setResent] = useState(false);
+
+  const applyVideo = useCallback((v: VideoInfo) => {
+    setVideo(v);
+    if (v.status !== "ready") return;
+    if (v.durationSeconds) {
+      const d = v.durationSeconds;
+      setMediaDuration(d);
+      setTrim((t) => t ?? { start: 0, end: d });
+    }
+    if (v.width && v.height) setMediaAspect(v.width / v.height);
+    if (!touched.current.recordedAt && v.recordedAt) {
+      setRecordedAt(toLocalInput(v.recordedAt));
+      setRecordedFromFile(true);
+    }
+  }, []);
+
+  const sendFile = useCallback(
+    (f: File) => {
+      const handle = startUpload(f, setProgress);
+      upload.current = handle;
+      handle.done
+        .then((v) => {
+          if (upload.current !== handle) return;
+          if (v.status === "failed") {
+            setUploadError(v.error ?? "We couldn't read this video. Try exporting it as MP4.");
+            return;
+          }
+          applyVideo(v);
+        })
+        .catch((error: unknown) => {
+          if (upload.current !== handle) return;
+          if (error instanceof DOMException && error.name === "AbortError") return;
+          setUploadError(errorMessage(error));
+        });
+    },
+    [applyVideo],
+  );
+
+  const beginUpload = (f: File, force = false) => {
+    if (!force && f.size > LARGE_CELLULAR_BYTES && connectionType() === "cellular") {
+      setCellularFile(f);
+      return;
+    }
+    setCellularFile(null);
+    setFile(f);
+    setLocalUrl(URL.createObjectURL(f));
+    setVideo(null);
+    setPreview(null);
+    setView({ kind: "video" });
+    setTrim(null);
+    setMediaDuration(null);
+    setMediaAspect(null);
+    setUploadError(null);
+    setProgress(0);
+    if (!touched.current.name) setName(baseName(f.name));
+    sendFile(f);
+  };
+
+  useEffect(() => {
+    if (startedInitial.current || !initial || initial.cellular) return;
+    startedInitial.current = true;
+    clearPendingFile();
+    sendFile(initial.file);
+  }, [initial, sendFile]);
+
+  useEffect(() => {
+    if (!draftId) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { count } = await api<{ count: CountInfo }>(`/api/v1/counts/${draftId}`);
+        if (cancelled || !count.videoId) return;
+        if (count.status !== "draft" && count.status !== "awaiting_payment" && count.status !== "failed") {
+          router.replace(`/app/counts/${count.id}`);
+          return;
+        }
+        const reusable = count.status === "draft";
+        deletableDraft.current = reusable;
+        adopt.current = reusable ? count.id : null;
+        const { video: v } = await api<{ video: VideoInfo }>(`/api/v1/videos/${count.videoId}`);
+        if (cancelled) return;
+        draft.current = null;
+        setVideo(v);
+        setLocalUrl(v.sourceUrl);
+        if (v.width && v.height) setMediaAspect(v.width / v.height);
+        setTargets(count.targets);
+        setRegions(count.regions);
+        setDetail(count.detail);
+        setName(count.name);
+        touched.current = { recordedAt: true, name: true };
+        setRecordedAt(toLocalInput(count.recordedAt));
+        const duration = v.durationSeconds ?? count.durationSeconds ?? 0;
+        setMediaDuration(duration);
+        setTrim({ start: count.trimStart, end: count.trimEnd ?? duration });
+      } catch (error) {
+        if (!cancelled) setUploadError(errorMessage(error));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [draftId, router]);
+
+  const [billingState, setBilling] = useState<BillingInfo | null>(null);
+  const billing = signedIn ? billingState : null;
+  useEffect(() => {
+    if (!signedIn) return;
+    let cancelled = false;
+    api<BillingInfo>("/api/v1/billing").then(
+      (b) => {
+        if (!cancelled) setBilling(b);
+      },
+      () => undefined,
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [signedIn]);
+
+  useEffect(() => {
+    const uploading = file !== null && video === null && uploadError === null;
+    if (!uploading) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [file, video, uploadError]);
+
+  const ready = video?.status === "ready";
+  const targetKey = targets.join("|");
+  const readyVideoId = ready ? video.id : null;
+
+  useEffect(() => {
+    if (!readyVideoId || !targetKey) return;
+    const list = targetKey.split("|");
+    const seq = ++previewSeq.current;
+    const timer = setTimeout(async () => {
+      setPreviewLoading(true);
+      setPreviewError(null);
+      try {
+        const result = await api<PreviewResult>(`/api/v1/videos/${readyVideoId}/preview`, { method: "POST", json: { targets: list } });
+        if (seq !== previewSeq.current) return;
+        setPreview(result);
+        setView((v) => (v.kind === "video" ? { kind: "frame", index: 0 } : { kind: "frame", index: Math.min(v.index, result.frames.length - 1) }));
+      } catch (error) {
+        if (seq === previewSeq.current) setPreviewError(errorMessage(error));
+      } finally {
+        if (seq === previewSeq.current) setPreviewLoading(false);
+      }
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [readyVideoId, targetKey]);
+
+  const duration = mediaDuration ?? 0;
+  const aspect = mediaAspect ?? 16 / 9;
+  const span = trim ? Math.max(0, trim.end - trim.start) : duration;
+  const currentFrame = view.kind === "frame" ? preview?.frames[view.index] : undefined;
+  const boxes: OverlayBox[] = (currentFrame?.boxes ?? []).map((b) => ({ x: b.b[0], y: b.b[1], w: b.b[2], h: b.b[3], label: b.label }));
+  const totalFound = preview?.frames.reduce((n, f) => n + f.boxes.length, 0) ?? 0;
+
+  const changeRegions = (next: Region[], commit: Region[] | null) => {
+    if (commit) setHistory((h) => [...h.slice(-49), commit]);
+    setRegions(next);
+  };
+  const editRegions = (next: Region[]) => {
+    setHistory((h) => [...h.slice(-49), regions]);
+    setRegions(next);
+  };
+  const undo = () => {
+    if (history.length === 0) return;
+    setRegions(history[history.length - 1]);
+    setHistory(history.slice(0, -1));
+  };
+  const addLine = () => {
+    const line = newLine(regions);
+    editRegions([...regions, line]);
+    setSelectedId(line.id);
+  };
+  const addArea = () => {
+    const area = newArea(regions);
+    editRegions([...regions, area]);
+    setSelectedId(area.id);
+  };
+  const removeSelected = () => {
+    if (!selectedId) return;
+    editRegions(regions.filter((r) => r.id !== selectedId));
+    setSelectedId(null);
+  };
+
+  const onTrim = (start: number, end: number, moved: "start" | "end") => {
+    setTrim({ start, end });
+    setProblem(null);
+    setView({ kind: "video" });
+    const el = videoEl.current;
+    if (el) el.currentTime = moved === "start" ? start : end;
+  };
+
+  const plan = billing ? PLANS[billing.plan] : PLANS.free;
+  const remaining = billing ? billing.remainingMinutes + billing.extraMinutes : PLANS.free.monthlyMinutes;
+  const q = quote(Math.max(1, span), detail);
+  const tooLong = span > plan.maxVideoSeconds + 0.5;
+  const notEnough = q.billableMinutes > remaining + 1e-9;
+  const needsPay = tooLong || notEnough;
+  const payAllowed = span <= PAY_PER_VIDEO.maxVideoSeconds + 0.5;
+  const onFree = plan.id === "free";
+
+  const signature = JSON.stringify({
+    videoId: video?.id,
+    name: name.trim(),
+    targets,
+    detail,
+    regions,
+    trim,
+    recordedAt: fromLocalInput(recordedAt),
+  });
+
+  useEffect(() => {
+    if (!adopt.current || !trim || !video) return;
+    draft.current = { id: adopt.current, signature };
+    adopt.current = null;
+  }, [signature, trim, video]);
+
+  const ensureDraft = async (): Promise<string> => {
+    if (draft.current && draft.current.signature === signature) return draft.current.id;
+    if (!video || !trim) throw new Error("Wait for the video to finish uploading.");
+    const old = draft.current?.id ?? (draftId && deletableDraft.current ? draftId : null);
+    const { count } = await api<{ count: CountInfo }>("/api/v1/counts", {
+      method: "POST",
+      json: {
+        videoId: video.id,
+        name: name.trim() || undefined,
+        targets,
+        detail,
+        regions,
+        trimStart: trim.start,
+        trimEnd: trim.end >= duration - 0.01 ? null : trim.end,
+        recordedAt: fromLocalInput(recordedAt),
+      },
+    });
+    draft.current = { id: count.id, signature };
+    deletableDraft.current = false;
+    if (old && old !== count.id) api(`/api/v1/counts/${old}`, { method: "DELETE" }).catch(() => undefined);
+    return count.id;
+  };
+
+  const start = async (choice: "plan" | "pay") => {
+    setProblem(null);
+    setStarting(true);
+    try {
+      const id = await ensureDraft();
+      if (!signedIn) {
+        setPendingBilling(choice);
+        setAuthOpen(true);
+        setStarting(false);
+        return;
+      }
+      const result = await api<{ count: CountInfo; checkoutUrl: string | null }>(`/api/v1/counts/${id}/start`, {
+        method: "POST",
+        json: { billing: choice },
+      });
+      if (result.checkoutUrl) {
+        window.location.assign(result.checkoutUrl);
+        return;
+      }
+      router.push(`/app/counts/${id}`);
+    } catch (error) {
+      setStarting(false);
+      if (error instanceof RequestError) {
+        setProblem({ code: error.code, message: error.message });
+        if (error.status === 402 && signedIn) api<BillingInfo>("/api/v1/billing").then(setBilling, () => undefined);
+      } else {
+        setProblem({ code: "error", message: errorMessage(error) });
+      }
+    }
+  };
+
+  const retryStart = useEffectEvent(() => {
+    if (retried.current || !draft.current) return;
+    retried.current = true;
+    start(needsPay ? "pay" : "plan");
+  });
+
+  useEffect(() => {
+    if (retry && ready && billing) retryStart();
+  }, [retry, ready, billing, signature]);
+
+  const resendVerification = async () => {
+    const email = session.data?.user.email;
+    if (!email) return;
+    await authClient.sendVerificationEmail({ email, callbackURL: "/new" });
+    setResent(true);
+  };
+
+  const reset = () => {
+    upload.current?.cancel();
+    upload.current = null;
+    if (localUrl && file) URL.revokeObjectURL(localUrl);
+    setFile(null);
+    setLocalUrl(null);
+    setVideo(null);
+    setPreview(null);
+    setUploadError(null);
+    setProblem(null);
+    draft.current = null;
+    touched.current = { recordedAt: false, name: false };
+    setRecordedAt("");
+    setRecordedFromFile(false);
+    setName("");
+    if (draftId) router.replace("/new");
+  };
+
+  const hasMedia = localUrl !== null || video !== null;
+
+  if (cellularFile) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-10 sm:py-16">
+        <h1 className="text-2xl font-semibold tracking-tight">Upload over mobile data?</h1>
+        <p className="mt-3 text-gray-700">
+          {cellularFile.name} is {formatBytes(cellularFile.size)}. You look like you&apos;re on a mobile connection, so this could use a lot of
+          data and take a while. Wi-Fi is faster.
+        </p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <button type="button" className={buttonClass("primary", "lg")} onClick={() => beginUpload(cellularFile, true)}>
+            Upload anyway
+          </button>
+          <button type="button" className={buttonClass("secondary", "lg")} onClick={() => setCellularFile(null)}>
+            Choose another video
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!hasMedia && !draftId) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Count a video</h1>
+        <p className="mt-2 text-gray-700">Choose a video to get started. You&apos;ll pick what to count and see a preview before anything runs.</p>
+        <div className="mt-6 space-y-4">
+          <Dropzone onFile={(f) => beginUpload(f)} />
+          <GoodCountTips />
+        </div>
+      </div>
+    );
+  }
+
+  const uploading = !ready && !uploadError;
+  const percent = Math.round(progress * 100);
+
+  const summaryLine = (() => {
+    if (!ready || !trim) return uploading ? `Uploading ${percent}%` : "";
+    const length = `${formatDuration(span)} of video`;
+    if (needsPay) {
+      if (!payAllowed) return `${length}. Counts can be up to 2 hours long. Choose a shorter part.`;
+      return `${length} · ${formatCents(q.payPerVideoCents)}`;
+    }
+    if (onFree) return `${length} · Free, uses ${formatMinutes(q.billableMinutes)} of your ${formatMinutes(remaining)}`;
+    return `${length} · Uses ${formatMinutes(q.billableMinutes)} of your ${formatMinutes(remaining)}`;
+  })();
+
+  const limitNote = (() => {
+    if (!ready || !trim || !needsPay) return null;
+    if (tooLong && onFree) return "Free counts cover up to 1 minute of video.";
+    if (tooLong) return `Your ${plan.name} plan counts up to ${formatDuration(plan.maxVideoSeconds)} of video at a time.`;
+    if (onFree) return `You have ${formatMinutes(remaining)} of free counting left this month.`;
+    return `You have ${formatMinutes(remaining)} left this period.`;
+  })();
+
+  const mainChoice: "plan" | "pay" = needsPay ? "pay" : "plan";
+  const mainLabel = !ready
+    ? uploadError
+      ? "Upload failed"
+      : `Uploading… ${percent}%`
+    : starting
+      ? "Starting…"
+      : needsPay
+        ? `Pay ${formatCents(q.payPerVideoCents)} and start`
+        : "Start count";
+  const canStart = ready && trim !== null && targets.length > 0 && !starting && (!needsPay || payAllowed);
+
+  return (
+    <div className="pb-40 sm:pb-32">
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:pt-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-semibold tracking-tight">Set up your count</h1>
+            <p className="mt-1 truncate text-sm text-gray-600">
+              {file ? `${file.name} · ${formatBytes(file.size)}` : video ? video.filename : ""}
+              {duration > 0 ? ` · ${formatDuration(duration)}` : ""}
+            </p>
+          </div>
+          <button type="button" className={buttonClass("ghost", "sm")} onClick={reset}>
+            Use a different video
+          </button>
+        </div>
+
+        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
+          <section aria-labelledby="where-heading" className="min-w-0 space-y-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="where-heading" className="text-base font-semibold">
+                Where to count
+              </h2>
+              <p className="text-sm text-gray-600">{regions.length === 0 ? "Counting everything in view" : `${regions.length} ${regions.length === 1 ? "line or area" : "lines and areas"}`}</p>
+            </div>
+
+            <div className="overflow-hidden rounded-lg border border-gray-200 bg-gray-900">
+              <RegionEditor aspect={aspect} regions={regions} onChange={changeRegions} selectedId={selectedId} onSelect={setSelectedId} boxes={boxes}>
+                {currentFrame ? (
+                  <img src={currentFrame.url} alt="A frame from your video with the objects we found boxed" className="h-full w-full object-contain" />
+                ) : localUrl ? (
+                  <video
+                    ref={videoEl}
+                    src={`${localUrl}#t=0.1`}
+                    className="h-full w-full object-contain"
+                    muted
+                    playsInline
+                    preload="metadata"
+                    onLoadedMetadata={(e) => {
+                      const el = e.currentTarget;
+                      if (el.videoWidth && el.videoHeight && !mediaAspect) setMediaAspect(el.videoWidth / el.videoHeight);
+                      if (Number.isFinite(el.duration) && !mediaDuration) setMediaDuration(el.duration);
+                    }}
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-sm text-gray-300">Loading video…</div>
+                )}
+              </RegionEditor>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" className={buttonClass("secondary", "sm")} onClick={addLine}>
+                <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
+                  <path d="M2 12L14 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                </svg>
+                Add line
+              </button>
+              <button type="button" className={buttonClass("secondary", "sm")} onClick={addArea}>
+                <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true" fill="none">
+                  <path d="M3 4l9-1 1 9-10 1z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                </svg>
+                Add area
+              </button>
+              <button type="button" className={buttonClass("ghost", "sm")} onClick={undo} disabled={history.length === 0}>
+                Undo
+              </button>
+              {selectedId && (
+                <button type="button" className={buttonClass("ghost", "sm", "text-red-700 hover:bg-red-50")} onClick={removeSelected}>
+                  Delete
+                </button>
+              )}
+            </div>
+            <p className="text-sm text-gray-600">
+              Drag the ends of a line so it crosses the road, path or doorway. Everything that crosses it is counted, in each direction. Use an
+              area to count what goes into a space, like a parking lot.
+            </p>
+
+            <div aria-live="polite" className="text-sm">
+              {!ready && !uploadError && <p className="text-gray-600">You can set things up while the video uploads ({percent}%).</p>}
+              {ready && previewLoading && <p className="text-gray-600">Checking a few frames for what you picked…</p>}
+              {ready && !previewLoading && previewError && <p className="text-amber-800">{previewError}</p>}
+              {ready && !previewLoading && preview && totalFound === 0 && (
+                <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">
+                  We didn&apos;t find anything you picked in these frames. Check what to count, or try High accuracy if the objects are small or far
+                  from the camera.
+                </p>
+              )}
+            </div>
+
+            {preview && preview.frames.length > 0 && (
+              <div className="-mx-4 overflow-x-auto px-4">
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setView({ kind: "video" })}
+                    aria-pressed={view.kind === "video"}
+                    className={`w-28 shrink-0 rounded-md border p-1 text-left text-xs ${view.kind === "video" ? "border-accent ring-2 ring-accent/30" : "border-gray-200"}`}
+                  >
+                    <div className="flex aspect-video items-center justify-center rounded bg-gray-100 text-gray-500">
+                      <svg viewBox="0 0 16 16" className="h-5 w-5" aria-hidden="true">
+                        <path d="M5 3l8 5-8 5z" fill="currentColor" />
+                      </svg>
+                    </div>
+                    <span className="mt-1 block px-0.5 text-gray-700">Video</span>
+                  </button>
+                  {preview.frames.map((f, i) => (
+                    <button
+                      key={f.t}
+                      type="button"
+                      onClick={() => setView({ kind: "frame", index: i })}
+                      aria-pressed={view.kind === "frame" && view.index === i}
+                      className={`w-28 shrink-0 rounded-md border p-1 text-left text-xs ${view.kind === "frame" && view.index === i ? "border-accent ring-2 ring-accent/30" : "border-gray-200"}`}
+                    >
+                      <img src={f.url} alt="" className="aspect-video w-full rounded bg-gray-100 object-cover" />
+                      <span className="mt-1 block px-0.5 text-gray-500">{formatDuration(f.t)}</span>
+                      <span className="block truncate px-0.5 text-gray-800">{summarizeBoxes(f.boxes.map((b) => b.label))}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <RegionList regions={regions} selectedId={selectedId} onSelect={setSelectedId} onChange={editRegions} />
+
+            {duration > 0 && trim && (
+              <div className="space-y-2 pt-2">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 className="text-base font-semibold">Part of the video to count</h2>
+                  <p className="tabular text-sm text-gray-700">
+                    {formatDuration(trim.start)} to {formatDuration(trim.end)}
+                  </p>
+                </div>
+                <TrimSlider duration={duration} start={trim.start} end={trim.end} onChange={onTrim} />
+                {(trim.start > 0 || trim.end < duration - 0.01) && (
+                  <button type="button" className="text-sm text-accent hover:underline" onClick={() => setTrim({ start: 0, end: duration })}>
+                    Count the whole video
+                  </button>
+                )}
+              </div>
+            )}
+          </section>
+
+          <div className="space-y-7">
+            <section aria-labelledby="what-heading" className="space-y-3">
+              <h2 id="what-heading" className="text-base font-semibold">
+                What to count
+              </h2>
+              <TargetPicker
+                value={targets}
+                onChange={(v) => {
+                  setTargets(v);
+                  setProblem(null);
+                }}
+              />
+              {targets.length === 0 && <p className="text-sm text-red-700">Pick at least one thing to count.</p>}
+            </section>
+
+            <fieldset className="space-y-2">
+              <legend className="mb-2 text-base font-semibold">Accuracy</legend>
+              {(
+                [
+                  { value: "standard", title: "Standard", text: "Right for most videos, including busy roads and sidewalks." },
+                  { value: "high", title: "High", text: "For small, distant or fast objects. Uses 3 times the minutes." },
+                ] as const
+              ).map((o) => (
+                <label
+                  key={o.value}
+                  className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${detail === o.value ? "border-accent bg-accent-soft" : "border-gray-200 bg-white hover:bg-gray-50"}`}
+                >
+                  <input
+                    type="radio"
+                    name="detail"
+                    value={o.value}
+                    checked={detail === o.value}
+                    onChange={() => {
+                      setDetail(o.value);
+                      setProblem(null);
+                    }}
+                    className="mt-1 accent-[var(--color-accent)]"
+                  />
+                  <span>
+                    <span className="block text-sm font-medium text-gray-900">{o.title}</span>
+                    <span className="block text-sm text-gray-600">{o.text}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+
+            <section className="space-y-4">
+              <div className="space-y-1.5">
+                <label htmlFor="recorded-at" className={labelClass}>
+                  When did the recording start?
+                </label>
+                <input
+                  id="recorded-at"
+                  type="datetime-local"
+                  step={1}
+                  className={inputClass}
+                  value={recordedAt}
+                  onChange={(e) => {
+                    touched.current.recordedAt = true;
+                    setRecordedFromFile(false);
+                    setRecordedAt(e.target.value);
+                  }}
+                />
+                <p className="text-sm text-gray-600">
+                  {recordedFromFile
+                    ? "Filled in from the video file. Check that it's right."
+                    : "Optional. Add it to see results by time of day, like busiest hour."}
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="count-name" className={labelClass}>
+                  Name
+                </label>
+                <input
+                  id="count-name"
+                  className={inputClass}
+                  value={name}
+                  maxLength={120}
+                  placeholder="Main St at 5th Ave"
+                  onChange={(e) => {
+                    touched.current.name = true;
+                    setName(e.target.value);
+                  }}
+                />
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
+        <div className="mx-auto max-w-6xl px-4 py-3">
+          {uploadError && (
+            <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
+              <span>{uploadError}</span>
+              {file && (
+                <button type="button" className="font-medium underline" onClick={() => beginUpload(file, true)}>
+                  Try again
+                </button>
+              )}
+            </div>
+          )}
+          {problem && (
+            <div role="alert" className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <p>{problem.message}</p>
+              {problem.code === "verify_email" && (
+                <button type="button" className="mt-1 font-medium underline" onClick={resendVerification} disabled={resent}>
+                  {resent ? "Email sent. Check your inbox." : "Send the email again"}
+                </button>
+              )}
+            </div>
+          )}
+          {limitNote && (
+            <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-700">
+              <span>{limitNote}</span>
+              {tooLong && trim && (
+                <button
+                  type="button"
+                  className="font-medium text-accent hover:underline"
+                  onClick={() => onTrim(trim.start, Math.min(duration, trim.start + plan.maxVideoSeconds), "end")}
+                >
+                  Count {formatDuration(trim.start)} to {formatDuration(Math.min(duration, trim.start + plan.maxVideoSeconds))} instead
+                </button>
+              )}
+              <Link href={signedIn ? "/app/billing" : "/pricing"} className="font-medium text-accent hover:underline">
+                See plans
+              </Link>
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0 text-sm">
+              {uploading && (
+                <div className="mb-1 h-1.5 w-32 overflow-hidden rounded-full bg-gray-200 sm:w-48" aria-hidden="true">
+                  <div className="h-full bg-accent transition-[width]" style={{ width: `${percent}%` }} />
+                </div>
+              )}
+              <p className="truncate text-gray-800">{summaryLine}</p>
+              {detail === "high" && ready && <p className="text-xs text-gray-500">High accuracy uses 3 times the minutes.</p>}
+            </div>
+            <button type="button" className={buttonClass("primary", "lg", "shrink-0")} disabled={!canStart} onClick={() => start(mainChoice)}>
+              {mainLabel}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <Dialog
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        title={authMode === "sign-up" ? "Create a free account to start" : "Sign in to start your count"}
+        description="Your video and settings are saved. We'll email you when the count is done."
+      >
+        <AuthForm
+          mode={authMode}
+          providers={providers}
+          next={`/continue?billing=${pendingBilling}`}
+          onModeChange={setAuthMode}
+        />
+      </Dialog>
+    </div>
+  );
+};

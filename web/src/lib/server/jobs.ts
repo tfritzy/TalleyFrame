@@ -588,6 +588,7 @@ export const countJson = async (row: JobRow, options: { urls?: boolean; locked?:
   const mediaAvailable = !row.mediaDeletedAt;
   return {
     id: row.id,
+    videoId: row.videoId,
     name: row.name,
     status: row.status,
     step: row.step,

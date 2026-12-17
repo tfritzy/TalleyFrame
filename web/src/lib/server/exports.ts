@@ -37,7 +37,7 @@ export const exportCsv = (kind: "events" | "intervals") =>
     if (!tracks) throw notFound("These results are no longer available.");
     const regions = parseRegions(row.regions);
     const results = computeCounts(tracks, regions);
-    const options = { start: row.recordedAt, timeZone: validZone(search.get("tz")) };
+    const options = { start: row.recordedAt ? new Date(row.recordedAt.getTime() + (row.trimStart ?? 0) * 1000) : null, timeZone: validZone(search.get("tz")) };
     const duration = row.durationSeconds ?? tracks.duration;
     const requestedBin = Number(search.get("bin"));
     const bin = [60, 300, 900, 1800, 3600].includes(requestedBin) ? requestedBin : pickBinSeconds(duration);
