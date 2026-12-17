@@ -84,6 +84,14 @@ def load_model(model: str, classes: list[str]):
     return m, None, list(classes)
 
 
+def model_label_index(labels: list[str]) -> dict[str, int]:
+    index = {name: i for i, name in enumerate(labels)}
+    for name in labels:
+        if name in AERIAL_NAMES:
+            index.setdefault(AERIAL_NAMES[name], index[name])
+    return index
+
+
 def download(url: str, dest: Path, report: Report | None = None) -> None:
     request = urllib.request.Request(url, headers={"User-Agent": "tallyframe-worker"})
     with urllib.request.urlopen(request, timeout=60) as response, open(dest, "wb") as out:
@@ -179,10 +187,7 @@ def detect(
 ) -> dict:
     settings = DETAIL.get(detail, DETAIL["standard"])
     m, indices, labels = load_model(model, classes)
-    label_index = {name: i for i, name in enumerate(labels)}
-    if model == "aerial":
-        for name in labels:
-            label_index.setdefault(AERIAL_NAMES[name], label_index[name])
+    label_index = model_label_index(labels)
     cap, fps, frame_count = open_video(path)
     stride = max(1, round(fps / settings["sample_fps"]))
     if start > 0:
@@ -357,10 +362,7 @@ def sample_tracks(video_url: str, m, indices, labels: list[str], motion: dict, w
     )
     if not clip.exists():
         return []
-    label_index = {name: i for i, name in enumerate(labels)}
-    if model == "aerial":
-        for name in labels:
-            label_index.setdefault(AERIAL_NAMES[name], label_index[name])
+    label_index = model_label_index(labels)
     m.predictor = None
     cap = cv2.VideoCapture(str(clip))
     tracks: dict[int, TrackBuilder] = {}
