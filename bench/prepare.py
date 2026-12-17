@@ -8,16 +8,34 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+from still import camera_motion
+
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 COLORS = ["#e11d48", "#2563eb", "#16a34a", "#d97706"]
 
 
+def sources(clip: dict) -> list[str]:
+    if "mixkit" in clip:
+        n = clip["mixkit"]
+        return [f"https://assets.mixkit.co/videos/{n}/{n}-{size}.mp4" for size in (1080, 720, 360)]
+    if "file" in clip:
+        return [clip["file"]]
+    return [f"https://www.pexels.com/download/video/{clip['pexels']}/"]
+
+
 def download(clip: dict, dest: Path) -> None:
-    url = clip.get("file") or f"https://www.pexels.com/download/video/{clip['pexels']}/"
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=300) as response, open(dest, "wb") as out:
-        while chunk := response.read(8 * 1024 * 1024):
-            out.write(chunk)
+    error: Exception | None = None
+    for url in sources(clip):
+        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(request, timeout=300) as response, open(dest, "wb") as out:
+                while chunk := response.read(8 * 1024 * 1024):
+                    out.write(chunk)
+            return
+        except Exception as e:
+            dest.unlink(missing_ok=True)
+            error = e
+    raise RuntimeError(f"download failed: {error}")
 
 
 def trim(raw: Path, dest: Path, clip: dict) -> None:
@@ -57,6 +75,7 @@ def main() -> None:
     (work / "raw").mkdir(parents=True, exist_ok=True)
     (work / "videos").mkdir(exist_ok=True)
     (work / "sheets").mkdir(exist_ok=True)
+    motion: dict[str, dict] = {}
     for clip in clips:
         if only and clip["id"] not in only:
             continue
@@ -66,10 +85,17 @@ def main() -> None:
             if not raw.exists():
                 download(clip, raw)
             trim(raw, video, clip)
-            sheet(video, work / "sheets" / f"{clip['id']}.jpg", clip, clip.get("sheetEvery", 1.5))
-            print("ok", clip["id"])
+            sheet(video, work / "sheets" / f"{clip['id']}.jpg", clip, clip.get("sheetEvery", 1.0))
+            check = camera_motion(video)
+            motion[clip["id"]] = check
+            if not check["still"]:
+                video.unlink()
+                print("skipped", clip["id"], check["reason"], check)
+                continue
+            print("ok", clip["id"], check)
         except Exception as error:
             print("failed", clip["id"], error)
+    (work / "motion.json").write_text(json.dumps(motion, indent=2))
 
 
 if __name__ == "__main__":

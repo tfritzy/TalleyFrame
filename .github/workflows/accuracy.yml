@@ -7,7 +7,7 @@ on:
         description: Comma-separated clip ids (blank for all)
         default: ""
       detect:
-        description: Run both models on a GPU
+        description: Run the models on a GPU
         type: boolean
         default: true
 
@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: 24
       - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
-      - run: pip install modal pillow
+      - run: pip install modal pillow opencv-python-headless numpy
       - name: Download and trim clips
         run: python bench/prepare.py bench/clips.json "$WORK" "${{ inputs.only }}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Read settings from Railway
@@ -40,7 +40,7 @@ jobs:
           npx -y "$RAILWAY_CLI" variable list --service api --json > "$RUNNER_TEMP/railway.json"
           python .github/scripts/railway_env.py "$RUNNER_TEMP/railway.json"
           rm "$RUNNER_TEMP/railway.json"
-      - name: Run both models
+      - name: Run the models
         if: inputs.detect
         working-directory: worker
         run: MODAL_APP="tallyframe-bench" modal run modal_app.py::accuracy --clips ../bench/clips.json --videos "$WORK/videos" --out "$WORK/tracks"
@@ -53,6 +53,7 @@ jobs:
           mkdir -p sheets tracks
           cp "$WORK"/sheets/*.jpg sheets/ 2>/dev/null || true
           cp "$WORK"/tracks/*.json tracks/ 2>/dev/null || true
+          cp "$WORK"/motion.json motion.json 2>/dev/null || true
           git -C "$GITHUB_WORKSPACE" show HEAD:bench/clips.json > clips.json
           npx -y tsx "$GITHUB_WORKSPACE/bench/score.ts" clips.json tracks report.md | tee -a "$GITHUB_STEP_SUMMARY"
           git add -A

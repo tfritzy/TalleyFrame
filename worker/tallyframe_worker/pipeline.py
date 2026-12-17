@@ -163,6 +163,7 @@ def detect(
     start: float,
     end: float | None,
     report: Report,
+    conf: float = 0.25,
 ) -> dict:
     settings = DETAIL.get(detail, DETAIL["standard"])
     m, indices, labels = load_model(model, classes)
@@ -196,7 +197,7 @@ def detect(
             persist=True,
             tracker="bytetrack.yaml",
             imgsz=settings["imgsz"],
-            conf=0.25,
+            conf=conf,
             classes=indices,
             verbose=False,
         )

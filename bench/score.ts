@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { computeCounts, type LineRegion, type Tracks } from "../web/src/lib/core/counting";
 
@@ -13,12 +13,19 @@ interface Clip {
 
 const [clipsPath, tracksDir, reportPath] = process.argv.slice(2);
 const clips = JSON.parse(readFileSync(clipsPath, "utf8")) as Clip[];
-const models = ["everyday", "open"];
+const ORDER = ["everyday", "open", "open-high", "open-high-low"];
+const found = new Set(
+  (existsSync(tracksDir) ? readdirSync(tracksDir) : [])
+    .map((f) => /^.+?-(everyday|open|open-high|open-high-low)\.json$/.exec(f)?.[1])
+    .filter((m): m is string => Boolean(m)),
+);
+const models = ORDER.filter((m) => found.has(m));
 const totals: Record<string, { error: number; truth: number; clips: number }> = {};
 const rows: string[] = ["| Clip | Scene | Truth | " + models.join(" | ") + " |", "|---|---|---|" + models.map(() => "---").join("|") + "|"];
 
 for (const clip of clips) {
   if (!clip.truth || !clip.lines?.length) continue;
+  if (!models.some((m) => existsSync(join(tracksDir, `${clip.id}-${m}.json`)))) continue;
   const truth = Object.values(clip.truth).reduce((s, c) => s + Object.values(c).reduce((a, b) => a + b, 0), 0);
   const cells: string[] = [];
   for (const model of models) {
