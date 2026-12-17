@@ -2,10 +2,11 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { apiKey } from "@better-auth/api-key";
+import { emailOTP } from "better-auth/plugins";
 import { db } from "@/lib/db";
 import * as schema from "@/lib/db/schema";
 import { env } from "@/lib/env";
-import { sendPasswordResetEmail, sendVerificationEmail } from "@/lib/email";
+import { sendPasswordResetEmail, sendSignInCodeEmail, sendVerificationEmail } from "@/lib/email";
 
 const socialProviders = () => {
   const e = env();
@@ -90,6 +91,16 @@ export const auth = betterAuth({
     },
   },
   plugins: [
+    emailOTP({
+      otpLength: 6,
+      expiresIn: 600,
+      allowedAttempts: 5,
+      storeOTP: "hashed",
+      rateLimit: { window: 600, max: 5 },
+      sendVerificationOTP: async ({ email, otp, type }) => {
+        if (type === "sign-in") await sendSignInCodeEmail(email, otp);
+      },
+    }),
     apiKey({
       defaultPrefix: "tf_",
       requireName: true,

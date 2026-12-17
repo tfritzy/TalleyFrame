@@ -65,7 +65,7 @@ const fromLocalInput = (value: string): string | null => {
 const baseName = (filename: string): string => filename.replace(/\.[^.]+$/, "").replace(/_+/g, " ").trim().slice(0, 120);
 
 const summarizeBoxes = (labels: string[]): string => {
-  if (labels.length === 0) return "Nothing found";
+  if (labels.length === 0) return "None found";
   const counts = new Map<string, number>();
   for (const l of labels) counts.set(l, (counts.get(l) ?? 0) + 1);
   return [...counts.entries()]

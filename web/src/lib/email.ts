@@ -50,6 +50,16 @@ export const sendVerificationEmail = async (to: string, url: string): Promise<vo
   });
 };
 
+export const sendSignInCodeEmail = async (to: string, code: string): Promise<void> => {
+  const lines = [`Your Tallyframe sign-in code is ${code}.`, "Enter it on the page where you asked for it. It works for 10 minutes. If you didn't ask for it, you can ignore this email."];
+  await sendEmail({
+    to,
+    subject: `${code} is your Tallyframe code`,
+    text: `${lines.join("\n\n")}\n`,
+    html: layout(lines),
+  });
+};
+
 export const sendPasswordResetEmail = async (to: string, url: string): Promise<void> => {
   const lines = [
     "Someone asked to reset the password for your Tallyframe account.",
