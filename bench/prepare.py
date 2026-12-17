@@ -78,15 +78,33 @@ def zip_video(clip: dict, dest: Path) -> None:
         raise RuntimeError(f"no raw video for camera {clip['camera']}")
     parts = dest.parent / f"{clip['id']}-parts"
     parts.mkdir(exist_ok=True)
-    listing = []
-    for i, name in enumerate(chosen):
+    sources = []
+    for name in chosen:
         subprocess.run(["unzip", "-o", "-j", "-q", str(archive), name, "-d", str(parts)], check=True)
-        source = parts / Path(name).name
+        sources.append(parts / Path(name).name)
+        print("   using", name)
+    join(sources, parts, dest)
+
+
+def parts_video(clip: dict, dest: Path) -> None:
+    parts = dest.parent / f"{clip['id']}-parts"
+    parts.mkdir(exist_ok=True)
+    sources = []
+    for i, url in enumerate(clip["parts"]):
+        source = parts / f"src{i:02d}{Path(url).suffix}"
+        fetch([url], source)
+        sources.append(source)
+        print("   using", Path(url).name)
+    join(sources, parts, dest)
+
+
+def join(sources: list[Path], parts: Path, dest: Path) -> None:
+    listing = []
+    for i, source in enumerate(sources):
         part = parts / f"{i:02d}.mp4"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(source), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", str(part)], check=True)
         source.unlink()
         listing.append(f"file '{part.name}'")
-        print("   using", name)
     (parts / "list.txt").write_text("\n".join(listing) + "\n")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(parts / "list.txt"), "-c", "copy", str(dest)], check=True)
     shutil.rmtree(parts)
@@ -160,6 +178,8 @@ def main() -> None:
             if not raw.exists():
                 if "zip" in clip:
                     zip_video(clip, raw)
+                elif "parts" in clip:
+                    parts_video(clip, raw)
                 else:
                     download(clip, raw)
             trim(raw, video, clip)
