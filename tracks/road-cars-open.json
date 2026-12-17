@@ -1,0 +1,1 @@
+{"version": 1, "width": 1280, "height": 720, "duration": 16.25, "sampleFps": 9.99, "labels": ["car", "truck", "bus"], "tracks": [{"id": 3, "label": 2, "t": [2.202], "b": [0.4655, 0.4996, 0.0232, 0.087]}]}
