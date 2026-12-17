@@ -4,664 +4,944 @@
    "kind": "uav",
    "name": "2018-03-13.17-30-58.17-40-14.uav1.mp4",
    "offset": 27031788544,
-   "size": 808295442
+   "size": 808295442,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.10-41-45.10-51-05.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.10-41-45.10-51-05.uav1.mp4",
    "offset": 808296960,
-   "size": 673427486
+   "size": 673427486,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.10-46-42.10-56-03.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.10-46-42.10-56-03.uav1.mp4",
    "offset": 1481725440,
-   "size": 1331693389
+   "size": 1331693389,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.10-51-06.10-57-27.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.10-51-06.10-57-27.uav1.mp4",
    "offset": 2813419520,
-   "size": 483106942
+   "size": 483106942,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.10-56-04.11-01-10.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.10-56-04.11-01-10.uav1.mp4",
    "offset": 3296527360,
-   "size": 743555864
+   "size": 743555864,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.10-59-22.11-08-43.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.10-59-22.11-08-43.uav1.mp4",
    "offset": 4040083968,
-   "size": 864754927
+   "size": 864754927,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.11-04-10.11-13-31.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.11-04-10.11-13-31.uav1.mp4",
    "offset": 4904839680,
-   "size": 1335775529
+   "size": 1335775529,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.11-08-44.11-11-44.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.11-08-44.11-11-44.uav1.mp4",
    "offset": 6240615936,
-   "size": 296653825
+   "size": 296653825,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.11-12-59.11-20-17.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.11-12-59.11-20-17.uav1.mp4",
    "offset": 6537270784,
-   "size": 591893931
+   "size": 591893931,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.11-13-32.11-22-20.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.11-13-32.11-22-20.uav1.mp4",
    "offset": 7129165312,
-   "size": 1104557498
+   "size": 1104557498,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.16-56-12.17-03-41.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.16-56-12.17-03-41.uav1.mp4",
    "offset": 8233723392,
-   "size": 758395863
+   "size": 758395863,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.17-00-06.17-04-44.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.17-00-06.17-04-44.uav1.mp4",
    "offset": 8992119808,
-   "size": 361160299
+   "size": 361160299,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.17-07-29.17-17-54.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.17-07-29.17-17-54.uav1.mp4",
    "offset": 9353281024,
-   "size": 1201398830
+   "size": 1201398830,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.17-08-25.17-16-34.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.17-08-25.17-16-34.uav1.mp4",
    "offset": 10554680832,
-   "size": 761828725
+   "size": 761828725,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.17-18-00.17-24-05.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.17-18-00.17-24-05.uav1.mp4",
    "offset": 11316510208,
-   "size": 559520490
+   "size": 559520490,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.17-20-30.17-21-05.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.17-20-30.17-21-05.uav1.mp4",
    "offset": 11876031488,
-   "size": 52445056
+   "size": 52445056,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.17-21-26.17-31-09.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.17-21-26.17-31-09.uav1.mp4",
    "offset": 11928477184,
-   "size": 774318250
+   "size": 774318250,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.17-24-15.17-24-56.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.17-24-15.17-24-56.uav1.mp4",
    "offset": 12702796288,
-   "size": 102582113
+   "size": 102582113,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.17-30-01.17-37-56.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.17-30-01.17-37-56.uav1.mp4",
    "offset": 12805379072,
-   "size": 688845567
+   "size": 688845567,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-07.17-34-57.17-34-58.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-07.17-34-57.17-34-58.uav1.mp4",
    "offset": 13494225408,
-   "size": 2605860
+   "size": 2605860,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-09.10-11-39.10-21-38.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-09.10-11-39.10-21-38.uav1.mp4",
    "offset": 13496832000,
-   "size": 1103972320
+   "size": 1103972320,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-09.10-17-15.10-23-05.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-09.10-17-15.10-23-05.uav1.mp4",
    "offset": 14600804864,
-   "size": 803341196
+   "size": 803341196,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-11.11-26-20.11-31-58.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-11.11-26-20.11-31-58.uav1.mp4",
    "offset": 15404146688,
-   "size": 651866694
+   "size": 651866694,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-11.11-26-40.11-32-17.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-11.11-26-40.11-32-17.uav1.mp4",
    "offset": 16056014336,
-   "size": 394168027
+   "size": 394168027,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-11.11-49-45.12-00-05.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-11.11-49-45.12-00-05.uav1.mp4",
    "offset": 16450183168,
-   "size": 1083240549
+   "size": 1083240549,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-11.13-53-44.13-59-09.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-11.13-53-44.13-59-09.uav1.mp4",
    "offset": 17533424640,
-   "size": 373227552
+   "size": 373227552,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-11.13-55-12.13-58-11.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-11.13-55-12.13-58-11.uav1.mp4",
    "offset": 17906653184,
-   "size": 232436259
+   "size": 232436259,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-11.14-00-20.14-10-27.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-11.14-00-20.14-10-27.uav1.mp4",
    "offset": 18139090432,
-   "size": 818097848
+   "size": 818097848,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-11.14-10-34.14-12-48.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-11.14-10-34.14-12-48.uav1.mp4",
    "offset": 18957189120,
-   "size": 147296877
+   "size": 147296877,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-11.16-22-06.16-26-36.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-11.16-22-06.16-26-36.uav1.mp4",
    "offset": 19104486912,
-   "size": 324907560
+   "size": 324907560,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-11.17-20-00.17-22-59.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-11.17-20-00.17-22-59.uav1.mp4",
    "offset": 19429395456,
-   "size": 196520282
+   "size": 196520282,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-12.10-09-25.10-09-54.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-12.10-09-25.10-09-54.uav1.mp4",
    "offset": 19625916416,
-   "size": 48489875
+   "size": 48489875,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-12.10-11-29.10-22-11.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-12.10-11-29.10-22-11.uav1.mp4",
    "offset": 19674406912,
-   "size": 1145204249
+   "size": 1145204249,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-12.10-22-19.10-22-49.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-12.10-22-19.10-22-49.uav1.mp4",
    "offset": 20819612160,
-   "size": 51918208
+   "size": 51918208,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-12.10-41-28.10-52-07.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-12.10-41-28.10-52-07.uav1.mp4",
    "offset": 20871531008,
-   "size": 1078568820
+   "size": 1078568820,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-12.10-52-14.10-54-40.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-12.10-52-14.10-54-40.uav1.mp4",
    "offset": 21950100480,
-   "size": 219358600
+   "size": 219358600,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-12.10-59-33.11-10-12.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-12.10-59-33.11-10-12.uav1.mp4",
    "offset": 22169459712,
-   "size": 1036399869
+   "size": 1036399869,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-12.11-10-20.11-14-28.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-12.11-10-20.11-14-28.uav1.mp4",
    "offset": 23205860352,
-   "size": 347983841
+   "size": 347983841,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-13.16-00-14.16-03-38.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-13.16-00-14.16-03-38.uav1.mp4",
    "offset": 23553844736,
-   "size": 269849685
+   "size": 269849685,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-13.16-05-09.16-15-55.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-13.16-05-09.16-15-55.uav1.mp4",
    "offset": 23823695360,
-   "size": 862555390
+   "size": 862555390,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-13.16-16-03.16-21-55.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-13.16-16-03.16-21-55.uav1.mp4",
    "offset": 24686251520,
-   "size": 485218041
+   "size": 485218041,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-13.17-05-26.17-16-28.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-13.17-05-26.17-16-28.uav1.mp4",
    "offset": 25171470336,
-   "size": 967764501
+   "size": 967764501,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-13.17-16-34.17-18-19.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-13.17-16-34.17-18-19.uav1.mp4",
    "offset": 26139235840,
-   "size": 149331493
+   "size": 149331493,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-13.17-19-42.17-21-22.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-13.17-19-42.17-21-22.uav1.mp4",
    "offset": 26288568320,
-   "size": 173593402
+   "size": 173593402,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "uav:2018-03-13.17-22-53.17-29-38.uav1.mp4": {
    "kind": "uav",
    "name": "2018-03-13.17-22-53.17-29-38.uav1.mp4",
    "offset": 26462162432,
-   "size": 569625449
+   "size": 569625449,
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.17-15-00.17-20-00.school.G299.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-15-00.17-20-00.school.G299.r13.avi"
+   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-15-00.17-20-00.school.G299.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-13.17-20-00.17-25-00.school.G299.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-13/17/2018-03-13.17-20-00.17-25-00.school.G299.r13.avi"
+   "key": "drops-123-r13/2018-03-13/17/2018-03-13.17-20-00.17-25-00.school.G299.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.10-50-00.10-55-00.school.G299.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-50-00.10-55-00.school.G299.r13.avi"
+   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-50-00.10-55-00.school.G299.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.17-20-00.17-25-00.school.G299.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-20-00.17-25-00.school.G299.r13.avi"
+   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-20-00.17-25-00.school.G299.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.16-30-04.16-35-04.school.G300.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/16/2018-03-11.16-30-04.16-35-04.school.G300.r13.avi"
+   "key": "drops-123-r13/2018-03-11/16/2018-03-11.16-30-04.16-35-04.school.G300.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.11-35-06.11-40-06.school.G300.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/11/2018-03-07.11-35-06.11-40-06.school.G300.r13.avi"
+   "key": "drops-123-r13/2018-03-07/11/2018-03-07.11-35-06.11-40-06.school.G300.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-12.10-10-05.10-15-05.school.G300.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-12/10/2018-03-12.10-10-05.10-15-05.school.G300.r13.avi"
+   "key": "drops-123-r13/2018-03-12/10/2018-03-12.10-10-05.10-15-05.school.G300.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.11-00-06.11-05-06.school.G300.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/11/2018-03-07.11-00-06.11-05-06.school.G300.r13.avi"
+   "key": "drops-123-r13/2018-03-07/11/2018-03-07.11-00-06.11-05-06.school.G300.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.17-15-07.17-20-07.hospital.G301.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-15-07.17-20-07.hospital.G301.r13.avi"
+   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-15-07.17-20-07.hospital.G301.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-15.15-15-07.15-20-07.hospital.G301.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-15/15/2018-03-15.15-15-07.15-20-07.hospital.G301.r13.avi"
+   "key": "drops-123-r13/2018-03-15/15/2018-03-15.15-15-07.15-20-07.hospital.G301.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-12.11-05-00.11-10-00.hospital.G301.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-12/11/2018-03-12.11-05-00.11-10-00.hospital.G301.r13.avi"
+   "key": "drops-123-r13/2018-03-12/11/2018-03-12.11-05-00.11-10-00.hospital.G301.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.10-55-07.11-00-07.hospital.G301.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/11/2018-03-07.10-55-07.11-00-07.hospital.G301.r13.avi"
+   "key": "drops-123-r13/2018-03-07/11/2018-03-07.10-55-07.11-00-07.hospital.G301.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.16-15-01.16-20-01.admin.G326.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/16/2018-03-11.16-15-01.16-20-01.admin.G326.r13.avi"
+   "key": "drops-123-r13/2018-03-11/16/2018-03-11.16-15-01.16-20-01.admin.G326.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.16-55-01.17-00-01.admin.G326.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/17/2018-03-07.16-55-01.17-00-01.admin.G326.r13.avi"
+   "key": "drops-123-r13/2018-03-07/17/2018-03-07.16-55-01.17-00-01.admin.G326.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.11-20-00.11-25-00.admin.G326.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/11/2018-03-07.11-20-00.11-25-00.admin.G326.r13.avi"
+   "key": "drops-123-r13/2018-03-07/11/2018-03-07.11-20-00.11-25-00.admin.G326.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-13.17-10-01.17-15-01.admin.G326.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-13/17/2018-03-13.17-10-01.17-15-01.admin.G326.r13.avi"
+   "key": "drops-123-r13/2018-03-13/17/2018-03-13.17-10-01.17-15-01.admin.G326.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.17-35-01.17-40-01.school.G328.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-35-01.17-40-01.school.G328.r13.avi"
+   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-35-01.17-40-01.school.G328.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.09-40-00.09-45-00.school.G328.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/09/2018-03-07.09-40-00.09-45-00.school.G328.r13.avi"
+   "key": "drops-123-r13/2018-03-07/09/2018-03-07.09-40-00.09-45-00.school.G328.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-15.15-10-01.15-15-01.school.G328.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-15/15/2018-03-15.15-10-01.15-15-01.school.G328.r13.avi"
+   "key": "drops-123-r13/2018-03-15/15/2018-03-15.15-10-01.15-15-01.school.G328.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-12.10-15-01.10-20-01.school.G328.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-12/10/2018-03-12.10-15-01.10-20-01.school.G328.r13.avi"
+   "key": "drops-123-r13/2018-03-12/10/2018-03-12.10-15-01.10-20-01.school.G328.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.11-35-01.11-40-01.admin.G329.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/11/2018-03-07.11-35-01.11-40-01.admin.G329.r13.avi"
+   "key": "drops-123-r13/2018-03-07/11/2018-03-07.11-35-01.11-40-01.admin.G329.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.14-05-01.14-10-01.admin.G329.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/14/2018-03-11.14-05-01.14-10-01.admin.G329.r13.avi"
+   "key": "drops-123-r13/2018-03-11/14/2018-03-11.14-05-01.14-10-01.admin.G329.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.11-45-00.11-49-59.admin.G329.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/11/2018-03-11.11-45-00.11-49-59.admin.G329.r13.avi"
+   "key": "drops-123-r13/2018-03-11/11/2018-03-11.11-45-00.11-49-59.admin.G329.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.16-20-01.16-25-01.admin.G329.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/16/2018-03-11.16-20-01.16-25-01.admin.G329.r13.avi"
+   "key": "drops-123-r13/2018-03-11/16/2018-03-11.16-20-01.16-25-01.admin.G329.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.11-15-00.11-20-00.school.G330.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/11/2018-03-07.11-15-00.11-20-00.school.G330.r13.avi"
+   "key": "drops-123-r13/2018-03-07/11/2018-03-07.11-15-00.11-20-00.school.G330.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-12.10-40-00.10-45-00.school.G330.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-12/10/2018-03-12.10-40-00.10-45-00.school.G330.r13.avi"
+   "key": "drops-123-r13/2018-03-12/10/2018-03-12.10-40-00.10-45-00.school.G330.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-05.10-35-00.10-39-59.school.G330.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-05/10/2018-03-05.10-35-00.10-39-59.school.G330.r13.avi"
+   "key": "drops-123-r13/2018-03-05/10/2018-03-05.10-35-00.10-39-59.school.G330.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.10-15-00.10-20-00.school.G330.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-15-00.10-20-00.school.G330.r13.avi"
+   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-15-00.10-20-00.school.G330.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.17-25-00.17-30-00.bus.G331.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/17/2018-03-11.17-25-00.17-30-00.bus.G331.r13.avi"
+   "key": "drops-123-r13/2018-03-11/17/2018-03-11.17-25-00.17-30-00.bus.G331.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-13.15-55-00.16-00-00.bus.G331.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-13/16/2018-03-13.15-55-00.16-00-00.bus.G331.r13.avi"
+   "key": "drops-123-r13/2018-03-13/16/2018-03-13.15-55-00.16-00-00.bus.G331.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.23-55-00.00-00-00.bus.G331.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/00/2018-03-11.23-55-00.00-00-00.bus.G331.r13.avi"
+   "key": "drops-123-r13/2018-03-11/00/2018-03-11.23-55-00.00-00-00.bus.G331.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.10-30-00.10-35-00.bus.G331.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-30-00.10-35-00.bus.G331.r13.avi"
+   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-30-00.10-35-00.bus.G331.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.11-20-06.11-25-05.school.G336.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/11/2018-03-07.11-20-06.11-25-05.school.G336.r13.avi"
+   "key": "drops-123-r13/2018-03-07/11/2018-03-07.11-20-06.11-25-05.school.G336.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-13.16-20-03.16-25-03.school.G336.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-13/16/2018-03-13.16-20-03.16-25-03.school.G336.r13.avi"
+   "key": "drops-123-r13/2018-03-13/16/2018-03-13.16-20-03.16-25-03.school.G336.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-09.10-40-00.10-45-00.school.G336.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-09/10/2018-03-09.10-40-00.10-45-00.school.G336.r13.avi"
+   "key": "drops-123-r13/2018-03-09/10/2018-03-09.10-40-00.10-45-00.school.G336.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-13.16-05-03.16-10-03.school.G336.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-13/16/2018-03-13.16-05-03.16-10-03.school.G336.r13.avi"
+   "key": "drops-123-r13/2018-03-13/16/2018-03-13.16-05-03.16-10-03.school.G336.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-12.10-15-03.10-20-02.school.G339.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-12/10/2018-03-12.10-15-03.10-20-02.school.G339.r13.avi"
+   "key": "drops-123-r13/2018-03-12/10/2018-03-12.10-15-03.10-20-02.school.G339.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.10-50-07.10-55-07.school.G339.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-50-07.10-55-07.school.G339.r13.avi"
+   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-50-07.10-55-07.school.G339.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-05.10-05-00.10-10-00.school.G339.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-05/10/2018-03-05.10-05-00.10-10-00.school.G339.r13.avi"
+   "key": "drops-123-r13/2018-03-05/10/2018-03-05.10-05-00.10-10-00.school.G339.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.17-15-06.17-20-06.school.G339.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-15-06.17-20-06.school.G339.r13.avi"
+   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-15-06.17-20-06.school.G339.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.17-15-08.17-20-08.bus.G340.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/17/2018-03-11.17-15-08.17-20-08.bus.G340.r13.avi"
+   "key": "drops-123-r13/2018-03-11/17/2018-03-11.17-15-08.17-20-08.bus.G340.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.11-40-08.11-45-08.bus.G340.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/11/2018-03-11.11-40-08.11-45-08.bus.G340.r13.avi"
+   "key": "drops-123-r13/2018-03-11/11/2018-03-11.11-40-08.11-45-08.bus.G340.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-05.10-30-00.10-35-00.bus.G340.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-05/10/2018-03-05.10-30-00.10-35-00.bus.G340.r13.avi"
+   "key": "drops-123-r13/2018-03-05/10/2018-03-05.10-30-00.10-35-00.bus.G340.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-12.10-40-00.10-45-00.bus.G340.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-12/10/2018-03-12.10-40-00.10-45-00.bus.G340.r13.avi"
+   "key": "drops-123-r13/2018-03-12/10/2018-03-12.10-40-00.10-45-00.bus.G340.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.10-25-04.10-30-04.hospital.G341.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-25-04.10-30-04.hospital.G341.r13.avi"
+   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-25-04.10-30-04.hospital.G341.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.11-40-08.11-45-08.hospital.G341.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/11/2018-03-11.11-40-08.11-45-08.hospital.G341.r13.avi"
+   "key": "drops-123-r13/2018-03-11/11/2018-03-11.11-40-08.11-45-08.hospital.G341.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.17-25-05.17-30-05.hospital.G341.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-25-05.17-30-05.hospital.G341.r13.avi"
+   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-25-05.17-30-05.hospital.G341.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.17-10-09.17-15-09.hospital.G341.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/17/2018-03-11.17-10-09.17-15-09.hospital.G341.r13.avi"
+   "key": "drops-123-r13/2018-03-11/17/2018-03-11.17-10-09.17-15-09.hospital.G341.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.10-50-01.10-55-01.school.G419.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-50-01.10-55-01.school.G419.r13.avi"
+   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-50-01.10-55-01.school.G419.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-05.11-35-00.11-40-01.school.G419.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-05/11/2018-03-05.11-35-00.11-40-01.school.G419.r13.avi"
+   "key": "drops-123-r13/2018-03-05/11/2018-03-05.11-35-00.11-40-01.school.G419.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.17-20-01.17-25-00.school.G419.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-20-01.17-25-00.school.G419.r13.avi"
+   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-20-01.17-25-00.school.G419.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-15.15-40-01.15-45-01.school.G419.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-15/15/2018-03-15.15-40-01.15-45-01.school.G419.r13.avi"
+   "key": "drops-123-r13/2018-03-15/15/2018-03-15.15-40-01.15-45-01.school.G419.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-12.11-00-00.11-04-59.school.G420.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-12/11/2018-03-12.11-00-00.11-04-59.school.G420.r13.avi"
+   "key": "drops-123-r13/2018-03-12/11/2018-03-12.11-00-00.11-04-59.school.G420.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-09.10-10-01.10-15-01.school.G420.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-09/10/2018-03-09.10-10-01.10-15-01.school.G420.r13.avi"
+   "key": "drops-123-r13/2018-03-09/10/2018-03-09.10-10-01.10-15-01.school.G420.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.10-55-00.11-00-00.school.G420.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/11/2018-03-07.10-55-00.11-00-00.school.G420.r13.avi"
+   "key": "drops-123-r13/2018-03-07/11/2018-03-07.10-55-00.11-00-00.school.G420.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-13.16-30-01.16-35-01.school.G420.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-13/16/2018-03-13.16-30-01.16-35-01.school.G420.r13.avi"
+   "key": "drops-123-r13/2018-03-13/16/2018-03-13.16-30-01.16-35-01.school.G420.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.17-10-00.17-15-00.school.G423.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/17/2018-03-11.17-10-00.17-15-00.school.G423.r13.avi"
+   "key": "drops-123-r13/2018-03-11/17/2018-03-11.17-10-00.17-15-00.school.G423.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-12.10-05-01.10-10-01.school.G423.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-12/10/2018-03-12.10-05-01.10-10-01.school.G423.r13.avi"
+   "key": "drops-123-r13/2018-03-12/10/2018-03-12.10-05-01.10-10-01.school.G423.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-05.10-20-01.10-25-01.school.G423.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-05/10/2018-03-05.10-20-01.10-25-01.school.G423.r13.avi"
+   "key": "drops-123-r13/2018-03-05/10/2018-03-05.10-20-01.10-25-01.school.G423.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-09.10-15-00.10-20-00.school.G423.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-09/10/2018-03-09.10-15-00.10-20-00.school.G423.r13.avi"
+   "key": "drops-123-r13/2018-03-09/10/2018-03-09.10-15-00.10-20-00.school.G423.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-05.14-05-00.14-10-00.bus.G505.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-05/14/2018-03-05.14-05-00.14-10-00.bus.G505.r13.avi"
+   "key": "drops-123-r13/2018-03-05/14/2018-03-05.14-05-00.14-10-00.bus.G505.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.11-55-01.12-00-01.bus.G505.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/12/2018-03-11.11-55-01.12-00-01.bus.G505.r13.avi"
+   "key": "drops-123-r13/2018-03-11/12/2018-03-11.11-55-01.12-00-01.bus.G505.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-05.10-25-01.10-30-01.bus.G505.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-05/10/2018-03-05.10-25-01.10-30-01.bus.G505.r13.avi"
+   "key": "drops-123-r13/2018-03-05/10/2018-03-05.10-25-01.10-30-01.bus.G505.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.10-15-01.10-20-01.bus.G505.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-15-01.10-20-01.bus.G505.r13.avi"
+   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-15-01.10-20-01.bus.G505.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-13.16-15-00.16-20-00.bus.G506.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-13/16/2018-03-13.16-15-00.16-20-00.bus.G506.r13.avi"
+   "key": "drops-123-r13/2018-03-13/16/2018-03-13.16-15-00.16-20-00.bus.G506.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-05.11-40-00.11-45-00.bus.G506.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-05/11/2018-03-05.11-40-00.11-45-00.bus.G506.r13.avi"
+   "key": "drops-123-r13/2018-03-05/11/2018-03-05.11-40-00.11-45-00.bus.G506.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.17-30-00.17-35-00.bus.G506.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-30-00.17-35-00.bus.G506.r13.avi"
+   "key": "drops-123-r13/2018-03-07/17/2018-03-07.17-30-00.17-35-00.bus.G506.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-13.16-00-00.16-05-00.bus.G506.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-13/16/2018-03-13.16-00-00.16-05-00.bus.G506.r13.avi"
+   "key": "drops-123-r13/2018-03-13/16/2018-03-13.16-00-00.16-05-00.bus.G506.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.16-40-01.16-45-00.bus.G508.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/16/2018-03-11.16-40-01.16-45-00.bus.G508.r13.avi"
+   "key": "drops-123-r13/2018-03-11/16/2018-03-11.16-40-01.16-45-00.bus.G508.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.11-25-00.11-30-00.bus.G508.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/11/2018-03-11.11-25-00.11-30-00.bus.G508.r13.avi"
+   "key": "drops-123-r13/2018-03-11/11/2018-03-11.11-25-00.11-30-00.bus.G508.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-13.17-05-00.17-10-00.bus.G508.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-13/17/2018-03-13.17-05-00.17-10-00.bus.G508.r13.avi"
+   "key": "drops-123-r13/2018-03-13/17/2018-03-13.17-05-00.17-10-00.bus.G508.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-13.17-35-00.17-40-00.bus.G508.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-13/17/2018-03-13.17-35-00.17-40-00.bus.G508.r13.avi"
+   "key": "drops-123-r13/2018-03-13/17/2018-03-13.17-35-00.17-40-00.bus.G508.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-13.16-30-00.16-35-00.bus.G509.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-13/16/2018-03-13.16-30-00.16-35-00.bus.G509.r13.avi"
+   "key": "drops-123-r13/2018-03-13/16/2018-03-13.16-30-00.16-35-00.bus.G509.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.09-45-01.09-50-01.bus.G509.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/09/2018-03-07.09-45-01.09-50-01.bus.G509.r13.avi"
+   "key": "drops-123-r13/2018-03-07/09/2018-03-07.09-45-01.09-50-01.bus.G509.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-05.11-25-01.11-30-01.bus.G509.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-05/11/2018-03-05.11-25-01.11-30-01.bus.G509.r13.avi"
+   "key": "drops-123-r13/2018-03-05/11/2018-03-05.11-25-01.11-30-01.bus.G509.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.10-45-01.10-50-01.bus.G509.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-45-01.10-50-01.bus.G509.r13.avi"
+   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-45-01.10-50-01.bus.G509.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.09-30-01.09-35-01.school.G421.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/09/2018-03-07.09-30-01.09-35-01.school.G421.r13.avi"
+   "key": "drops-123-r13/2018-03-07/09/2018-03-07.09-30-01.09-35-01.school.G421.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-07.10-10-01.10-15-01.school.G421.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-10-01.10-15-01.school.G421.r13.avi"
+   "key": "drops-123-r13/2018-03-07/10/2018-03-07.10-10-01.10-15-01.school.G421.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-05.11-45-00.11-50-00.school.G424.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-05/11/2018-03-05.11-45-00.11-50-00.school.G424.r13.avi"
+   "key": "drops-123-r13/2018-03-05/11/2018-03-05.11-45-00.11-50-00.school.G424.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-11.14-05-02.14-10-01.school.G424.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-11/14/2018-03-11.14-05-02.14-10-01.school.G424.r13.avi"
+   "key": "drops-123-r13/2018-03-11/14/2018-03-11.14-05-02.14-10-01.school.G424.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-12.10-50-00.10-55-00.hospital.G436.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-12/10/2018-03-12.10-50-00.10-55-00.hospital.G436.r13.avi"
+   "key": "drops-123-r13/2018-03-12/10/2018-03-12.10-50-00.10-55-00.hospital.G436.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "cam:2018-03-13.16-30-02.16-35-02.hospital.G436.r13.avi": {
    "kind": "cam",
-   "key": "drops-123-r13/2018-03-13/16/2018-03-13.16-30-02.16-35-02.hospital.G436.r13.avi"
+   "key": "drops-123-r13/2018-03-13/16/2018-03-13.16-30-02.16-35-02.hospital.G436.r13.avi",
+   "license": "CC BY 4.0",
+   "credit": "MEVA dataset, Kitware and IARPA (mevadata.org)"
   },
   "oam:69210ec4ea6ea70d0301df8a.tif": {
    "kind": "oam",
    "key": "69210ec4ea6ea70d0301df89/0/69210ec4ea6ea70d0301df8a.tif",
-   "title": "Sienna Point, Bend, OR"
+   "title": "Sienna Point, Bend, OR",
+   "license": "CC BY 4.0",
+   "credit": "Sienna Point, Bend, OR, via OpenAerialMap"
   },
   "oam:69b6b81ed23b32c8c4cb7024.tif": {
    "kind": "oam",
    "key": "69b6b81ed23b32c8c4cb7023/0/69b6b81ed23b32c8c4cb7024.tif",
-   "title": "Athletes in Action Campus"
+   "title": "Athletes in Action Campus",
+   "license": "CC BY 4.0",
+   "credit": "Athletes in Action Campus, via OpenAerialMap"
   },
   "oam:69b6b820d23b32c8c4cb7037.tif": {
    "kind": "oam",
    "key": "69b6b820d23b32c8c4cb7036/0/69b6b820d23b32c8c4cb7037.tif",
-   "title": "South Monroe Street"
+   "title": "South Monroe Street",
+   "license": "CC BY 4.0",
+   "credit": "South Monroe Street, via OpenAerialMap"
   },
   "oam:6a8750b7510aa7ee517f3ab9.tif": {
    "kind": "oam",
    "key": "6a8750b7510aa7ee517f3ab8/0/6a8750b7510aa7ee517f3ab9.tif",
-   "title": "Northglenn Strip Mall"
+   "title": "Northglenn Strip Mall",
+   "license": "CC BY 4.0",
+   "credit": "Northglenn Strip Mall, via OpenAerialMap"
   },
   "oam:6aea86f4b38218010959708c.tif": {
    "kind": "oam",
    "key": "6aea86f4b382180109597089/1/6aea86f4b38218010959708c.tif",
-   "title": "Brgy. Mapulang Lupa, Valenzuela"
+   "title": "Brgy. Mapulang Lupa, Valenzuela",
+   "license": "CC BY 4.0",
+   "credit": "Brgy. Mapulang Lupa, Valenzuela, via OpenAerialMap"
   },
   "oam:6aeae13cb3821801095a85b1.tif": {
    "kind": "oam",
    "key": "6aeae13cb3821801095a85b0/0/6aeae13cb3821801095a85b1.tif",
-   "title": "Texas_Sorie_Town"
+   "title": "Texas_Sorie_Town",
+   "license": "CC BY 4.0",
+   "credit": "Texas_Sorie_Town, via OpenAerialMap"
   },
   "oam:6a875323510aa7ee517f4082.tif": {
    "kind": "oam",
    "key": "6a875323510aa7ee517f4081/0/6a875323510aa7ee517f4082.tif",
-   "title": "Talon Ridge Middle School"
+   "title": "Talon Ridge Middle School",
+   "license": "CC BY 4.0",
+   "credit": "Talon Ridge Middle School, via OpenAerialMap"
   },
   "oam:6a6d2904fb2f86a653053632.tif": {
    "kind": "oam",
    "key": "6a6d2904fb2f86a653053631/0/6a6d2904fb2f86a653053632.tif",
-   "title": "Park - Sheridan & 169"
+   "title": "Park - Sheridan & 169",
+   "license": "CC BY 4.0",
+   "credit": "Park - Sheridan & 169, via OpenAerialMap"
   },
   "oam:6a875a11510aa7ee517f4984.tif": {
    "kind": "oam",
    "key": "6a875a11510aa7ee517f4983/0/6a875a11510aa7ee517f4984.tif",
-   "title": "Thornton Fire 78"
+   "title": "Thornton Fire 78",
+   "license": "CC BY 4.0",
+   "credit": "Thornton Fire 78, via OpenAerialMap"
   },
   "oam:6aa77ed80cae3ffd4298ec8a.tif": {
    "kind": "oam",
    "key": "6aa77ed80cae3ffd4298ec89/0/6aa77ed80cae3ffd4298ec8a.tif",
-   "title": "County Rd 11"
+   "title": "County Rd 11",
+   "license": "CC BY 4.0",
+   "credit": "County Rd 11, via OpenAerialMap"
   },
   "oam:6adc21fda1014d3152a8fe4e.tif": {
    "kind": "oam",
    "key": "6adc21fda1014d3152a8fe4d/0/6adc21fda1014d3152a8fe4e.tif",
-   "title": "Millhousen North"
+   "title": "Millhousen North",
+   "license": "CC BY 4.0",
+   "credit": "Millhousen North, via OpenAerialMap"
   },
   "oam:6a628abdabdbf06dbdf04a8b.tif": {
    "kind": "oam",
    "key": "6a628abdabdbf06dbdf04a8a/0/6a628abdabdbf06dbdf04a8b.tif",
-   "title": "Restaurant Depot Broomfield"
+   "title": "Restaurant Depot Broomfield",
+   "license": "CC BY 4.0",
+   "credit": "Restaurant Depot Broomfield, via OpenAerialMap"
   },
   "oam:6aea86f4b38218010959708a.tif": {
    "kind": "oam",
    "key": "6aea86f4b382180109597089/0/6aea86f4b38218010959708a.tif",
-   "title": "Bagong Nayon, Bagbaguin, Valenzuela"
+   "title": "Bagong Nayon, Bagbaguin, Valenzuela",
+   "license": "CC BY 4.0",
+   "credit": "Bagong Nayon, Bagbaguin, Valenzuela, via OpenAerialMap"
   }
  },
  "items": [

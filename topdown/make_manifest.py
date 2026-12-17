@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
+MEVA_CREDIT = "MEVA dataset, Kitware and IARPA (mevadata.org)"
+
 TRAIN_CAMS = ["G299", "G300", "G301", "G326", "G328", "G329", "G330", "G331", "G336", "G339", "G340", "G341", "G419", "G420", "G423", "G505", "G506", "G508", "G509"]
 TEST_CAMS = ["G421", "G424", "G436"]
 TEST_UAV_DATE = "2018-03-13"
@@ -69,7 +71,7 @@ def main(meva: Path, oam: Path, out: Path) -> None:
     for line in (meva / "uav-tar.txt").read_text().splitlines():
         off, size, _, name = line.split()
         name = name.split("/")[-1]
-        sources[f"uav:{name}"] = {"kind": "uav", "name": name, "offset": int(off), "size": int(size)}
+        sources[f"uav:{name}"] = {"kind": "uav", "name": name, "offset": int(off), "size": int(size), "license": "CC BY 4.0", "credit": MEVA_CREDIT}
     durations = dict(l.split() for l in (meva / "durations.txt").read_text().splitlines())
     for name, dur in sorted(durations.items()):
         dur = float(dur)
@@ -95,7 +97,7 @@ def main(meva: Path, oam: Path, out: Path) -> None:
         picks = rng.sample(files, 2 if test else 4)
         for k, _ in picks:
             sid = f"cam:{Path(k).name}"
-            sources[sid] = {"kind": "cam", "key": k}
+            sources[sid] = {"kind": "cam", "key": k, "license": "CC BY 4.0", "credit": MEVA_CREDIT}
             for t in ([40.0, 160.0, 280.0] if test else [20.0, 80.0, 140.0, 200.0, 260.0]):
                 stem = Path(k).name.replace(".r13.avi", "")
                 items.append({"id": f"cam-{stem}-{int(t):03d}", "source": sid, "t": t, "kind": "ground", "split": "test" if test else "train", "views": [{"id": "full", "crop": [0, 0, 1, 1], "size": [OUT_W, OUT_H]}]})
@@ -103,7 +105,7 @@ def main(meva: Path, oam: Path, out: Path) -> None:
     for table, split in ((OAM_TRAIN, "train"), (OAM_TEST, "test")):
         for key, (title, count) in table.items():
             sid = f"oam:{Path(key).name}"
-            sources[sid] = {"kind": "oam", "key": key, "title": title}
+            sources[sid] = {"kind": "oam", "key": key, "title": title, "license": "CC BY 4.0", "credit": f"{title}, via OpenAerialMap"}
             credits[title] = key
             for i, w in enumerate(oam_windows(oam / Path(key).name, count, rng)):
                 views = [{"id": "full", "crop": [0, 0, 1, 1], "size": [OUT_W, OUT_H]}]
