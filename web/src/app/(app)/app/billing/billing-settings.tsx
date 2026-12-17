@@ -8,11 +8,12 @@ import { buttonClass, cardClass } from "@/components/ui";
 
 interface Props {
   status: string | null;
+  sessionId: string | null;
 }
 
 const formatDay = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-export const BillingSettings = ({ status }: Props) => {
+export const BillingSettings = ({ status, sessionId }: Props) => {
   const [billing, setBilling] = useState<BillingInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -33,11 +34,19 @@ export const BillingSettings = ({ status }: Props) => {
         },
       );
     };
-    load();
+    if (sessionId) {
+      api("/api/v1/checkout/confirm", { method: "POST", json: { sessionId } })
+        .catch(() => undefined)
+        .finally(() => {
+          if (!cancelled) load();
+        });
+    } else {
+      load();
+    }
     return () => {
       cancelled = true;
     };
-  }, [status]);
+  }, [status, sessionId]);
 
   const go = async (key: string, body: unknown, path = "/api/v1/checkout") => {
     setBusy(key);

@@ -17,6 +17,7 @@ type Source = { kind: "own"; id: string } | { kind: "shared"; token: string };
 interface Props {
   source: Source;
   paid?: boolean;
+  sessionId?: string | null;
 }
 
 const STEP_TEXT: Record<string, string> = {
@@ -33,7 +34,7 @@ const formatDate = (iso: string): string =>
 
 const formatDay = (iso: string): string => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-export const CountView = ({ source, paid = false }: Props) => {
+export const CountView = ({ source, paid = false, sessionId = null }: Props) => {
   const router = useRouter();
   const session = authClient.useSession();
   const own = source.kind === "own";
@@ -59,6 +60,11 @@ export const CountView = ({ source, paid = false }: Props) => {
     if (res.count.status === "done") viewed.current = true;
     return res.count;
   }, [sourceKey]);
+
+  useEffect(() => {
+    if (!sessionId || !own) return;
+    api("/api/v1/checkout/confirm", { method: "POST", json: { sessionId } }).catch(() => undefined);
+  }, [sessionId, own]);
 
   const status = count?.status;
   useEffect(() => {

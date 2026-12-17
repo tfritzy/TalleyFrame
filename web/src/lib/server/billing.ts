@@ -84,7 +84,7 @@ export const subscriptionCheckout = async (actor: UserActor, plan: string, inter
     allow_promotion_codes: true,
     subscription_data: { metadata: { userId: actor.userId, plan, interval } },
     metadata: { kind: "subscription", userId: actor.userId, plan, interval },
-    success_url: url("/app/billing?status=subscribed"),
+    success_url: url("/app/billing?status=subscribed&session_id={CHECKOUT_SESSION_ID}"),
     cancel_url: url("/app/billing"),
   });
   if (!session.url) throw new Error("Stripe did not return a checkout link");
@@ -110,7 +110,7 @@ export const minutesCheckout = async (actor: UserActor, packId: string): Promise
     ],
     invoice_creation: { enabled: true },
     metadata: { kind: "minutes", userId: actor.userId, minutes: String(pack.minutes) },
-    success_url: url("/app/billing?status=minutes"),
+    success_url: url("/app/billing?status=minutes&session_id={CHECKOUT_SESSION_ID}"),
     cancel_url: url("/app/billing"),
   });
   if (!session.url) throw new Error("Stripe did not return a checkout link");
@@ -142,7 +142,7 @@ export const videoCheckout = async (
       invoice_creation: { enabled: true },
       payment_intent_data: { metadata: { jobId, userId: actor.userId } },
       metadata: { kind: "video", userId: actor.userId, jobId },
-      success_url: url(`/app/counts/${jobId}?paid=1`),
+      success_url: url(`/app/counts/${jobId}?paid=1&session_id={CHECKOUT_SESSION_ID}`),
       cancel_url: url(`/app/counts/${jobId}`),
       expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
     },
@@ -229,6 +229,42 @@ const syncSubscription = async (sub: Stripe.Subscription): Promise<void> => {
 
 export type PaidVideoHandler = (jobId: string, paymentIntentId: string | null, sessionId: string) => Promise<void>;
 
+const applyCheckoutSession = async (session: Stripe.Checkout.Session, onVideoPaid: PaidVideoHandler): Promise<void> => {
+  if (session.status !== "complete") return;
+  if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") return;
+  const kind = session.metadata?.kind;
+  if (kind === "minutes") {
+    const userId = session.metadata?.userId;
+    const minutes = Number(session.metadata?.minutes ?? 0);
+    if (!userId || minutes <= 0) return;
+    const marker = await db.insert(stripeEvent).values({ id: `session:${session.id}`, type: "minutes.credited" }).onConflictDoNothing().returning();
+    if (marker.length === 0) return;
+    try {
+      await ensureCustomer(userId);
+      await db
+        .update(customer)
+        .set({ extraTenths: sql`${customer.extraTenths} + ${minutes * 10}`, updatedAt: new Date() })
+        .where(eq(customer.userId, userId));
+    } catch (error) {
+      await db.delete(stripeEvent).where(eq(stripeEvent.id, `session:${session.id}`));
+      throw error;
+    }
+  } else if (kind === "video" && session.metadata?.jobId) {
+    const pi = typeof session.payment_intent === "string" ? session.payment_intent : (session.payment_intent?.id ?? null);
+    await onVideoPaid(session.metadata.jobId, pi, session.id);
+  } else if (kind === "subscription" && session.subscription) {
+    const id = typeof session.subscription === "string" ? session.subscription : session.subscription.id;
+    await syncSubscription(await stripe().subscriptions.retrieve(id));
+  }
+};
+
+export const confirmCheckout = async (actor: UserActor, sessionId: string, onVideoPaid: PaidVideoHandler): Promise<void> => {
+  if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) throw badRequest("That checkout link isn't valid.");
+  const session = await stripe().checkout.sessions.retrieve(sessionId).catch(() => null);
+  if (!session || session.metadata?.userId !== actor.userId) throw badRequest("We couldn't find that checkout.");
+  await applyCheckoutSession(session, onVideoPaid);
+};
+
 export const handleStripeEvent = async (event: Stripe.Event, onVideoPaid: PaidVideoHandler): Promise<void> => {
   const inserted = await db.insert(stripeEvent).values({ id: event.id, type: event.type }).onConflictDoNothing().returning();
   if (inserted.length === 0) return;
@@ -236,26 +272,7 @@ export const handleStripeEvent = async (event: Stripe.Event, onVideoPaid: PaidVi
     switch (event.type) {
       case "checkout.session.completed":
       case "checkout.session.async_payment_succeeded": {
-        const session = event.data.object;
-        if (session.payment_status !== "paid" && session.payment_status !== "no_payment_required") break;
-        const kind = session.metadata?.kind;
-        if (kind === "minutes") {
-          const userId = session.metadata?.userId;
-          const minutes = Number(session.metadata?.minutes ?? 0);
-          if (userId && minutes > 0) {
-            await ensureCustomer(userId);
-            await db
-              .update(customer)
-              .set({ extraTenths: sql`${customer.extraTenths} + ${minutes * 10}`, updatedAt: new Date() })
-              .where(eq(customer.userId, userId));
-          }
-        } else if (kind === "video" && session.metadata?.jobId) {
-          const pi = typeof session.payment_intent === "string" ? session.payment_intent : (session.payment_intent?.id ?? null);
-          await onVideoPaid(session.metadata.jobId, pi, session.id);
-        } else if (kind === "subscription" && session.subscription) {
-          const id = typeof session.subscription === "string" ? session.subscription : session.subscription.id;
-          await syncSubscription(await stripe().subscriptions.retrieve(id));
-        }
+        await applyCheckoutSession(event.data.object, onVideoPaid);
         break;
       }
       case "customer.subscription.created":
