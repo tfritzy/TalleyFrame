@@ -25,6 +25,7 @@ interface Props {
   providers: string[];
   draftId: string | null;
   retry: boolean;
+  sampleUrl?: string | null;
 }
 
 type View = { kind: "video" } | { kind: "frame"; index: number };
@@ -75,7 +76,7 @@ const summarizeBoxes = (labels: string[]): string => {
     .join(", ");
 };
 
-export const NewCount = ({ providers, draftId, retry }: Props) => {
+export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
   const router = useRouter();
   const session = authClient.useSession();
   const signedIn = Boolean(session.data?.user);
@@ -183,6 +184,23 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     if (!touched.current.name) setName(baseName(f.name));
     sendFile(f);
   };
+
+  const startSample = useEffectEvent((f: File) => beginUpload(f, true));
+  useEffect(() => {
+    if (!sampleUrl || draftId) return;
+    let cancelled = false;
+    fetch(sampleUrl)
+      .then((r) => r.blob())
+      .then((blob) => {
+        if (!cancelled) startSample(new File([blob], sampleUrl.split("/").pop() ?? "sample.mp4", { type: "video/mp4" }));
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setUploadError(errorMessage(error));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sampleUrl, draftId]);
 
   useEffect(() => {
     if (startedInitial.current || !initial || initial.cellular) return;
