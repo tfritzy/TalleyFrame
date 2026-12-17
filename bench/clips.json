@@ -88,26 +88,7 @@
     "classes": [
       "car",
       "person"
-    ],
-    "lines": [
-      {
-        "name": "line",
-        "a": {
-          "x": 0.5,
-          "y": 0.6
-        },
-        "b": {
-          "x": 0.5,
-          "y": 1.0
-        }
-      }
-    ],
-    "truth": {
-      "line": {
-        "person": 3,
-        "car": 2
-      }
-    }
+    ]
   },
   {
     "id": "mk-4251-las-vegas-avenue",
@@ -342,18 +323,19 @@
     "security": true
   },
   {
-    "id": "meva-g340-5min",
+    "id": "meva-g421-5min",
     "parts": [
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-00-06.10-05-06.bus.G340.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-05-06.10-10-06.bus.G340.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-10-06.10-15-06.bus.G340.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-15-06.10-20-06.bus.G340.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-20-06.10-25-06.bus.G340.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-25-06.10-30-06.bus.G340.r13.avi"
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-15-01.10-20-01.school.G421.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-20-01.10-25-01.school.G421.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-25-01.10-30-01.school.G421.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-30-01.10-35-01.school.G421.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-35-01.10-40-01.school.G421.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-40-01.10-45-01.school.G421.r13.avi"
     ],
-    "rawId": "meva-g340-30min-raw",
-    "scene": "real security camera, bus stop, 5 minutes",
-    "end": 300,
+    "rawId": "meva-g421-30min-raw",
+    "scene": "real security camera, indoor school lobby, 5 minutes",
+    "start": 600,
+    "end": 900,
     "crf": 24,
     "sheetEvery": 10,
     "motionEvery": 5,
@@ -364,21 +346,21 @@
       "truck",
       "bus",
       "person"
-    ],
-    "start": 0
+    ]
   },
   {
-    "id": "meva-g340-30min",
+    "id": "meva-g421-30min",
     "parts": [
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-00-06.10-05-06.bus.G340.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-05-06.10-10-06.bus.G340.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-10-06.10-15-06.bus.G340.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-15-06.10-20-06.bus.G340.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-20-06.10-25-06.bus.G340.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-25-06.10-30-06.bus.G340.r13.avi"
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-15-01.10-20-01.school.G421.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-20-01.10-25-01.school.G421.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-25-01.10-30-01.school.G421.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-30-01.10-35-01.school.G421.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-35-01.10-40-01.school.G421.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-40-01.10-45-01.school.G421.r13.avi"
     ],
-    "rawId": "meva-g340-30min-raw",
-    "scene": "real security camera, bus stop, 30 minutes unedited",
+    "rawId": "meva-g421-30min-raw",
+    "scene": "real security camera, indoor school lobby, 30 minutes unedited",
+    "start": 0,
     "end": 1800,
     "crf": 28,
     "sheetEvery": 60,
@@ -393,21 +375,21 @@
       "truck",
       "bus",
       "person"
-    ],
-    "start": 0
+    ]
   },
   {
-    "id": "meva-g328-5min",
+    "id": "meva-g436-5min",
     "parts": [
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-00-00.10-05-00.school.G328.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-05-00.10-10-00.school.G328.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-10-00.10-15-01.school.G328.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-15-01.10-20-01.school.G328.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-20-01.10-25-01.school.G328.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-25-01.10-30-01.school.G328.r13.avi"
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-00-00.10-05-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-05-00.10-10-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-10-00.10-15-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-15-00.10-20-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-20-00.10-25-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-25-00.10-30-00.hospital.G436.r13.avi"
     ],
-    "rawId": "meva-g328-30min-raw",
-    "scene": "real security camera, school grounds, 5 minutes",
+    "rawId": "meva-g436-30min-raw",
+    "scene": "real security camera, hospital driveway, 5 minutes",
+    "start": 0,
     "end": 300,
     "crf": 24,
     "sheetEvery": 10,
@@ -419,21 +401,21 @@
       "truck",
       "bus",
       "person"
-    ],
-    "start": 0
+    ]
   },
   {
-    "id": "meva-g328-30min",
+    "id": "meva-g436-30min",
     "parts": [
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-00-00.10-05-00.school.G328.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-05-00.10-10-00.school.G328.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-10-00.10-15-01.school.G328.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-15-01.10-20-01.school.G328.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-20-01.10-25-01.school.G328.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-25-01.10-30-01.school.G328.r13.avi"
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-00-00.10-05-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-05-00.10-10-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-10-00.10-15-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-15-00.10-20-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-20-00.10-25-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-25-00.10-30-00.hospital.G436.r13.avi"
     ],
-    "rawId": "meva-g328-30min-raw",
-    "scene": "real security camera, school grounds, 30 minutes unedited",
+    "rawId": "meva-g436-30min-raw",
+    "scene": "real security camera, hospital driveway, 30 minutes unedited",
+    "start": 0,
     "end": 1800,
     "crf": 28,
     "sheetEvery": 60,
@@ -448,7 +430,6 @@
       "truck",
       "bus",
       "person"
-    ],
-    "start": 0
+    ]
   }
 ]
