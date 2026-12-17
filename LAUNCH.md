@@ -14,10 +14,10 @@ The app's settings live on Railway, as variables on each project's `api` service
 | Service | State |
 | --- | --- |
 | Railway (QA) | Project `tallyframe` (US East) with `Postgres` and an empty `api` service at `https://api-production-d3b6890c.up.railway.app`. Postgres has a public TCP proxy so the Modal worker can reach it. Every variable QA needs is set. |
-| Railway (production) | Not set up yet. A spare project, `tallyframe-qa`, has its own `Postgres` and `api` and can become production. |
+| Railway (production) | Project `tallyframe-qa` (US East; the name is left over, rename it in Railway if you like) with its own `Postgres` (public TCP proxy) and `api` at `https://api-production-89c64e6f.up.railway.app`. |
 | Cloudflare | Domain `tallyframe.app`. R2 bucket `tallyframe` with CORS for `https://tallyframe.app`, `https://www.tallyframe.app` and `https://qa.tallyframe.app`. Pages project `tallyframe` with the apex and `www`, and Pages project `tallyframe-qa` with `qa.tallyframe.app`. |
 | Stripe (test mode) | Products Starter ($14/month) and Pro ($49/month). Webhooks to `https://tallyframe.app/api/v1/stripe/webhook` and `https://qa.tallyframe.app/api/v1/stripe/webhook` with the four events the app uses. Customer portal with plan switching between Starter and Pro. |
-| Resend | Domain `tallyframe.app`, verified. Sending-only API keys `tallyframe-api` (used by QA) and `tallyframe-qa`, both limited to that domain. |
+| Resend | Domain `tallyframe.app`, verified. Sending-only API keys `tallyframe-api` (used by QA) and `tallyframe-qa` (used by production), both limited to that domain. |
 | Modal | QA uses the app `tallyframe-qa`; production will use `tallyframe`. |
 | Neon | Not used. Postgres runs on Railway. |
 
@@ -38,13 +38,17 @@ Every push to `main` deploys QA, or run the workflow by hand with target `qa`. A
 
 Optional: add `CONTACT_EMAIL` on the `api` service, the support address shown on the Terms and Privacy pages.
 
+Variables on the production `api` service (project `tallyframe-qa`):
+
+`PUBLIC_URL` (`https://tallyframe.app`), `SECRET_KEY` (its own), `DATABASE_URL`, `WORKER_DATABASE_URL`, `API_ORIGIN` (`https://api-production-89c64e6f.up.railway.app`), `R2_ACCOUNT_ID`, `R2_BUCKET`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `RESEND_API_KEY`, `EMAIL_FROM` (`Tallyframe <hello@tallyframe.app>`), `MODAL_APP` (`tallyframe`), and a `STRIPE_WEBHOOK_SECRET` that still holds the QA webhook's secret.
+
 ## What's left for production
 
-1. A Railway project for production with `Postgres` (with a public TCP proxy) and an `api` service with a public domain, in US East. The spare `tallyframe-qa` project already has these.
-2. On its `api` service, the same variables as QA, except: `PUBLIC_URL` = `https://tallyframe.app`, its own `SECRET_KEY`, `API_ORIGIN` = its own domain, `STRIPE_WEBHOOK_SECRET` from the `https://tallyframe.app/...` webhook (Stripe → Developers → Webhooks → that endpoint → Signing secret), `EMAIL_FROM` = `Tallyframe <hello@tallyframe.app>`, and `MODAL_APP` = `tallyframe` (or leave it out).
-3. The GitHub secret `RAILWAY_TOKEN_PRODUCTION`: a project token for that project's environment.
+1. On the production `api` service, add `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `STRIPE_SECRET_KEY`, `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET`, with the same values as QA.
+2. Replace `STRIPE_WEBHOOK_SECRET` there with the signing secret of the `https://tallyframe.app/api/v1/stripe/webhook` endpoint (Stripe → Developers → Webhooks → that endpoint → Signing secret → Reveal).
+3. Add the GitHub secret `RAILWAY_TOKEN_PRODUCTION`: Railway → `tallyframe-qa` → Settings → Tokens → a project token for its `production` environment.
 4. Read and edit the draft Terms and Privacy pages (see `legal/README.md`).
-5. Actions → CI and deploy → Run workflow → target `production`. It deploys to the Pages project `tallyframe`.
+5. Actions → CI and deploy → Run workflow → target `production`. It deploys the worker as the Modal app `tallyframe`, the API to the production project and the site to the Pages project `tallyframe`.
 
 ## Stripe customer portal
 
