@@ -30,6 +30,7 @@ const schema = z.object({
   GITHUB_CLIENT_SECRET: z.string().default(""),
   ACCESS_TEAM_DOMAIN: z.string().default(""),
   ACCESS_AUD: z.string().default(""),
+  COMP_PLANS: z.string().default(""),
 });
 
 export type Env = z.infer<typeof schema>;

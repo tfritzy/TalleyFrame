@@ -2,6 +2,7 @@ import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import { db, type Tx } from "@/lib/db";
 import { customer, job } from "@/lib/db/schema";
 import { planFor, type Plan } from "@/lib/core/plans";
+import { env } from "@/lib/env";
 
 export type CustomerRow = typeof customer.$inferSelect;
 
@@ -19,8 +20,17 @@ export const lockCustomer = async (userId: string, tx: Tx): Promise<CustomerRow>
   return row;
 };
 
-export const effectivePlan = (row: CustomerRow): Plan =>
-  row.plan !== "free" && row.subscriptionStatus && ACTIVE.has(row.subscriptionStatus) ? planFor(row.plan) : planFor("free");
+const compPlan = (userId: string): string | undefined =>
+  env()
+    .COMP_PLANS.split(",")
+    .map((entry) => entry.trim().split(":"))
+    .find(([id]) => id === userId)?.[1];
+
+export const effectivePlan = (row: CustomerRow): Plan => {
+  const comp = compPlan(row.userId);
+  if (comp) return planFor(comp);
+  return row.plan !== "free" && row.subscriptionStatus && ACTIVE.has(row.subscriptionStatus) ? planFor(row.plan) : planFor("free");
+};
 
 export const monthStart = (now = new Date()): Date => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 export const nextMonthStart = (now = new Date()): Date => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
