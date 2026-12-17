@@ -481,5 +481,56 @@
     "end": 20,
     "security": true,
     "base": "px-3700915-subway-escalator"
+  },
+  {
+    "zip": [
+      "https://data.transportation.gov/api/views/uv3e-y54k/files/27fbaaac-d4b0-4b04-aacd-253d88f93ea8?download=true&filename=NGSIM%20Lankershim%20Videos.zip",
+      "https://data.transportation.gov/download/uv3e-y54k/application%2Fzip"
+    ],
+    "zipName": "ngsim-lankershim",
+    "camera": 3,
+    "rawId": "ngsim-lankershim-cam3",
+    "page": "https://data.transportation.gov/d/uv3e-y54k",
+    "credit": "FHWA NGSIM Lankershim Boulevard video, CC BY-SA 4.0",
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "person"
+    ],
+    "start": 0,
+    "id": "ngsim-lankershim-cam3-5min",
+    "scene": "real traffic camera, high mount, 2005 video",
+    "end": 300,
+    "crf": 24,
+    "sheetEvery": 10,
+    "motionEvery": 5
+  },
+  {
+    "zip": [
+      "https://data.transportation.gov/api/views/uv3e-y54k/files/27fbaaac-d4b0-4b04-aacd-253d88f93ea8?download=true&filename=NGSIM%20Lankershim%20Videos.zip",
+      "https://data.transportation.gov/download/uv3e-y54k/application%2Fzip"
+    ],
+    "zipName": "ngsim-lankershim",
+    "camera": 3,
+    "rawId": "ngsim-lankershim-cam3",
+    "page": "https://data.transportation.gov/d/uv3e-y54k",
+    "credit": "FHWA NGSIM Lankershim Boulevard video, CC BY-SA 4.0",
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "person"
+    ],
+    "start": 0,
+    "id": "ngsim-lankershim-cam3-30min",
+    "scene": "real traffic camera, 30 minutes unedited",
+    "end": 1800,
+    "crf": 28,
+    "sheetEvery": 60,
+    "motionEvery": 30,
+    "models": [
+      "everyday"
+    ]
   }
 ]
