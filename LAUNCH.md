@@ -25,18 +25,9 @@ Variables on the QA `api` service (project `tallyframe`):
 
 `PUBLIC_URL` (`https://qa.tallyframe.app`), `SECRET_KEY`, `DATABASE_URL` (references Postgres), `WORKER_DATABASE_URL` (references the Postgres TCP proxy), `API_ORIGIN`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (for the QA webhook), `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `RESEND_API_KEY`, `EMAIL_FROM` (`Tallyframe QA <qa@tallyframe.app>`), `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`, `MODAL_APP` (`tallyframe-qa`).
 
-## What's left for QA
+## QA deploys
 
-### 1. GitHub secrets
-
-GitHub → the repo → Settings → Secrets and variables → Actions → Secrets.
-
-| Secret | Where to get it |
-| --- | --- |
-| `RAILWAY_TOKEN` | Railway → `tallyframe` → Settings → Tokens → create a **project token** for its `production` environment. |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → Create token → Custom token, with **Account → Cloudflare Pages → Edit**. Covers both Pages projects. |
-
-### 2. Deploy
+QA is fully set up. The GitHub secrets `RAILWAY_TOKEN` (a project token for the `tallyframe` project's `production` environment) and `CLOUDFLARE_API_TOKEN` (a custom token with **Account → Cloudflare Pages → Edit**, covering both Pages projects) are in place, and Modal has a payment method.
 
 Every push to `main` deploys QA, or run the workflow by hand with target `qa`. After the tests pass, the deploy job:
 
@@ -44,8 +35,6 @@ Every push to `main` deploys QA, or run the workflow by hand with target `qa`. A
 - pushes the worker's settings to a Modal secret named after `MODAL_APP` and deploys that GPU worker,
 - deploys the API to Railway (migrations run before each release),
 - builds the site and deploys it to the Cloudflare Pages project `tallyframe-qa`.
-
-The first deploy takes longer because Modal builds the GPU image and downloads the models. Modal needs a payment method on the account before it runs GPUs.
 
 Optional: add `CONTACT_EMAIL` on the `api` service, the support address shown on the Terms and Privacy pages.
 
