@@ -258,21 +258,20 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
 
   const ready = video?.status === "ready";
   const targetKey = targets.join("|");
-  const previewKey = `${cameraView}:${targetKey}`;
   const readyVideoId = ready ? video.id : null;
 
   useEffect(() => {
     if (!readyVideoId || !targetKey) return;
-    const [camera, ...rest] = previewKey.split(":");
-    const list = rest.join(":").split("|");
+    const list = targetKey.split("|");
     const seq = ++previewSeq.current;
     const timer = setTimeout(async () => {
       setPreviewLoading(true);
       setPreviewError(null);
       try {
-        const result = await api<PreviewResult>(`/api/v1/videos/${readyVideoId}/preview`, { method: "POST", json: { targets: list, view: camera } });
+        const result = await api<PreviewResult>(`/api/v1/videos/${readyVideoId}/preview`, { method: "POST", json: { targets: list } });
         if (seq !== previewSeq.current) return;
         setPreview(result);
+        setCameraView(result.view);
         setView((v) => (v.kind === "video" ? { kind: "frame", index: 0 } : { kind: "frame", index: Math.min(v.index, result.frames.length - 1) }));
       } catch (error) {
         if (seq === previewSeq.current) setPreviewError(errorMessage(error));
@@ -281,7 +280,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
       }
     }, 700);
     return () => clearTimeout(timer);
-  }, [readyVideoId, targetKey, previewKey]);
+  }, [readyVideoId, targetKey]);
 
   const duration = mediaDuration ?? 0;
   const aspect = mediaAspect ?? 16 / 9;
@@ -595,27 +594,9 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
               {ready && previewLoading && <p className="text-gray-600">Checking a few frames for what you picked…</p>}
               {ready && !previewLoading && previewError && <p className="text-amber-800">{previewError}</p>}
               {ready && !previewLoading && preview && totalFound === 0 && (
-                <div className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">
-                  {cameraView === "side" ? (
-                    <>
-                      <p>
-                        {"We didn't find anything you picked in these frames. If this was filmed from above, like a drone, try the setting for that. If the objects are small or far away, try High accuracy."}
-                      </p>
-                      <button
-                        type="button"
-                        className={`${buttonClass("secondary", "sm")} mt-2`}
-                        onClick={() => {
-                          setCameraView("overhead");
-                          setProblem(null);
-                        }}
-                      >
-                        It was filmed from above
-                      </button>
-                    </>
-                  ) : (
-                    <p>{"We didn't find anything you picked in these frames. Check what to count, or try High accuracy if the objects are small or far from the camera."}</p>
-                  )}
-                </div>
+                <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">
+                  {"We didn't find anything you picked in these frames. Check what to count, or try High accuracy if the objects are small or far from the camera."}
+                </p>
               )}
             </div>
 
@@ -685,21 +666,6 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
                 }}
               />
               {targets.length === 0 && <p className="text-sm text-red-700">Pick at least one thing to count.</p>}
-              <label className="flex cursor-pointer gap-3 pt-1">
-                <input
-                  type="checkbox"
-                  checked={cameraView === "overhead"}
-                  onChange={(e) => {
-                    setCameraView(e.target.checked ? "overhead" : "side");
-                    setProblem(null);
-                  }}
-                  className="mt-1 h-4 w-4 accent-[var(--color-accent)]"
-                />
-                <span>
-                  <span className="block text-sm font-medium text-gray-900">Filmed from above, like a drone</span>
-                  <span className="block text-sm text-gray-600">Also for ceiling cameras. Things look different from above, so we use a model made for that view.</span>
-                </span>
-              </label>
             </section>
 
             <fieldset className="space-y-2">

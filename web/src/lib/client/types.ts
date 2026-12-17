@@ -30,6 +30,7 @@ export interface PreviewFrame {
 }
 
 export interface PreviewResult {
+  view: "side" | "overhead";
   labels: string[];
   frames: PreviewFrame[];
 }

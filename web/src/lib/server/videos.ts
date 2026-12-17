@@ -4,7 +4,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { video, type VideoPreview } from "@/lib/db/schema";
 import { GUEST_MAX_UPLOAD_BYTES, MAX_UPLOAD_BYTES, PREVIEW_FRAMES } from "@/lib/core/plans";
-import { planTargets } from "@/lib/core/targets";
+import { planTargets, type CameraView } from "@/lib/core/targets";
 import { ownerOf, type Actor, type Owner } from "./actor";
 import { badRequest, notFound } from "./errors";
 import { probe } from "./media";
@@ -138,44 +138,67 @@ export const previewTimes = (duration: number, start = 0, end?: number | null): 
   return Array.from({ length: PREVIEW_FRAMES }, (_, i) => Number((start + span * (0.05 + (0.9 * i) / Math.max(1, PREVIEW_FRAMES - 1))).toFixed(2)));
 };
 
+export const previewKeyFor = (targets: string[]): string =>
+  createHash("sha256")
+    .update(`auto:${[...targets].map((t) => t.trim().toLowerCase()).sort().join("|")}`)
+    .digest("hex")
+    .slice(0, 16);
+
+export const previewViewFor = (row: VideoRow, targets: string[]): CameraView => {
+  if (!row.preview || row.preview.key !== previewKeyFor(targets)) return "side";
+  return row.preview.view ?? "side";
+};
+
+const planFor = (targets: string[], view: CameraView) => {
+  try {
+    return planTargets(targets, view);
+  } catch (error) {
+    throw badRequest(error instanceof Error ? error.message : "Check what you want to count.");
+  }
+};
+
 export const previewVideo = async (actor: Actor, id: string, raw: unknown) => {
-  const { targets, view } = z
-    .object({ targets: z.array(z.string().max(60)).min(1).max(20), view: z.enum(["side", "overhead"]).default("side") })
-    .parse(raw);
-  const plan = (() => {
-    try {
-      return planTargets(targets, view);
-    } catch (error) {
-      throw badRequest(error instanceof Error ? error.message : "Check what you want to count.");
-    }
-  })();
+  const { targets } = z.object({ targets: z.array(z.string().max(60)).min(1).max(20) }).parse(raw);
+  const side = planFor(targets, "side");
   const row = await getVideo(actor, id);
   if (row.status !== "ready" || !row.durationSeconds) throw badRequest("The video is still uploading.");
-  const key = createHash("sha256").update(`${plan.model}:${plan.classes.join("|")}`).digest("hex").slice(0, 16);
+  const key = previewKeyFor(targets);
   if (row.preview?.key === key) return withUrls(row.preview);
   const owner = ownerOf(actor);
   await limit(`preview:${owner.userId ?? owner.guestId}`, 40, 86_400, "You've checked a lot of previews today. Start the count to see full results.");
   const times = previewTimes(row.durationSeconds);
-  const prefix = row.objectKey.replace(/source$/, `frames/${key}-`);
-  const frameKeys = times.map((_, i) => `${prefix}${i}.jpg`);
-  const result = await runPreview({
-    video_url: await storage().getUrl(row.objectKey, 900),
-    model: plan.model,
-    classes: plan.classes,
-    times,
-    frame_urls: await Promise.all(frameKeys.map((k) => storage().putUrl(k, "image/jpeg", 900))),
-  });
-  const preview: VideoPreview = {
-    key,
-    labels: result.labels,
-    frames: result.frames.map((f) => ({ ...f, objectKey: frameKeys[times.indexOf(f.t)] ?? frameKeys[0] })),
+  const sourceUrl = await storage().getUrl(row.objectKey, 900);
+  const run = async (plan: ReturnType<typeof planTargets>, view: CameraView): Promise<VideoPreview> => {
+    const prefix = row.objectKey.replace(/source$/, `frames/${key}-${plan.model}-`);
+    const frameKeys = times.map((_, i) => `${prefix}${i}.jpg`);
+    const result = await runPreview({
+      video_url: sourceUrl,
+      model: plan.model,
+      classes: plan.classes,
+      times,
+      frame_urls: await Promise.all(frameKeys.map((k) => storage().putUrl(k, "image/jpeg", 900))),
+    });
+    return {
+      key,
+      view,
+      labels: result.labels,
+      frames: result.frames.map((f) => ({ ...f, objectKey: frameKeys[times.indexOf(f.t)] ?? frameKeys[0] })),
+    };
   };
+  let preview = await run(side, "side");
+  if (side.model === "everyday" && found(preview) === 0) {
+    const above = await run(planFor(targets, "overhead"), "overhead");
+    if (found(above) > 0) preview = above;
+  }
   await db.update(video).set({ preview, previewAt: new Date() }).where(eq(video.id, row.id));
-  await track("preview_run", owner, { model: plan.model });
+  await track("preview_run", owner, { model: preview.view === "overhead" ? "open" : side.model, view: preview.view ?? "side" });
   return withUrls(preview);
 };
 
+const found = (preview: VideoPreview): number => preview.frames.reduce((n, f) => n + f.boxes.length, 0);
+
 const withUrls = async (preview: VideoPreview) => ({
+  view: preview.view ?? "side",
   labels: preview.labels,
   frames: await Promise.all(
     preview.frames.map(async (f) => ({

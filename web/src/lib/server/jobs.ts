@@ -27,7 +27,7 @@ import { pruneRateLimits } from "./rate-limit";
 import { jobToken, verifyHmac } from "./sign";
 import { jobPrefix, storage } from "./storage";
 import { allowanceFor, lockCustomer } from "./usage";
-import { getVideo, claimGuestVideos } from "./videos";
+import { getVideo, claimGuestVideos, previewViewFor } from "./videos";
 import { callbackUrl, spawnCount } from "./worker";
 
 export type JobRow = typeof job.$inferSelect;
@@ -37,7 +37,7 @@ export const createCountInput = z.object({
   name: z.string().trim().max(120).optional(),
   targets: z.array(z.string().max(60)).min(1).max(20),
   detail: z.enum(["standard", "high"]).default("standard"),
-  view: z.enum(["side", "overhead"]).default("side"),
+  view: z.enum(["side", "overhead"]).optional(),
   regions: z.array(z.unknown()).max(20).default([]),
   trimStart: z.number().min(0).optional(),
   trimEnd: z.number().positive().nullable().optional(),
@@ -72,7 +72,7 @@ export const createCount = async (actor: Actor, raw: unknown): Promise<JobRow> =
   let plan;
   try {
     regions = parseRegions(input.regions);
-    plan = planTargets(input.targets, input.view);
+    plan = planTargets(input.targets, input.view ?? previewViewFor(v, input.targets));
   } catch (error) {
     throw badRequest(error instanceof Error ? error.message : "Check your settings.");
   }

@@ -17,6 +17,7 @@ import type { CountSummary } from "@/lib/core/counting";
 
 export interface VideoPreview {
   key: string;
+  view?: "side" | "overhead";
   labels: string[];
   frames: { t: number; width: number; height: number; objectKey: string; boxes: { label: string; score: number; b: number[] }[] }[];
 }
