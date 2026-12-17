@@ -261,7 +261,7 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
             <p className="mt-1 text-sm text-gray-600">
               {targetText}
               {count.durationSeconds ? ` · ${formatDuration(count.durationSeconds)} of video` : ""}
-              {count.detail === "high" ? " · High accuracy" : ""}
+              {count.detail === "high" ? " · Small or distant objects" : ""}
               {count.finishedAt ? ` · Counted ${formatDate(count.finishedAt)}` : ` · Created ${formatDate(count.createdAt)}`}
             </p>
           </div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
-import { crossingCount, movingTracks, suggestLine, type LineRegion, type Region } from "@/lib/core/counting";
+import { MIN_TRACK_POINTS, lineCrossings, movingTracks, suggestLine, type LineRegion, type Region } from "@/lib/core/counting";
 import { PAY_PER_VIDEO, PLANS, formatCents, formatDuration, formatMinutes, quote, type Detail } from "@/lib/core/plans";
 import { countOf } from "@/lib/core/text";
 import type { CameraView } from "@/lib/core/targets";
@@ -319,7 +319,18 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
   const movingCount = movingTracks(sampleTracks).length;
   const lineChecks = regions
     .filter((r): r is LineRegion => r.kind === "line")
-    .map((line) => ({ line, crossed: crossingCount(line, sampleTracks) }));
+    .map((line) => {
+      const byLabel = new Map<string, number>();
+      for (const track of sampleTracks.filter((t) => t.t.length >= MIN_TRACK_POINTS)) {
+        const n = lineCrossings(line, track).length;
+        if (n === 0) continue;
+        const label = preview?.labels[track.label] ?? "thing";
+        byLabel.set(label, (byLabel.get(label) ?? 0) + n);
+      }
+      const crossed = [...byLabel.values()].reduce((a, b) => a + b, 0);
+      const text = [...byLabel.entries()].map(([label, n]) => countOf(n, label)).join(" and ");
+      return { line, crossed, text };
+    });
   const missedLines = movingCount > 0 ? lineChecks.filter((c) => c.crossed === 0) : [];
 
   const changeRegions = (next: Region[], commit: Region[] | null) => {
@@ -526,7 +537,10 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Count a video</h1>
         <p className="mt-2 text-gray-700">Choose a video to get started. You&apos;ll pick what to count and see a preview before anything runs.</p>
         <div className="mt-6 space-y-4">
-          <Dropzone onFile={(f) => beginUpload(f)} />
+          <Dropzone
+            onFile={(f) => beginUpload(f)}
+            note={signedIn ? (billing ? `You have ${formatMinutes(remaining)} of counting left.` : "") : undefined}
+          />
           <GoodCountTips />
         </div>
       </div>
@@ -657,7 +671,7 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
               {ready && !previewLoading && preview && movingCount > 0 && missedLines.length === 0 && lineChecks.length > 0 && (
                 <p className="text-gray-700">
                   {lineChecks.length === 1
-                    ? `In a few seconds sampled from the video, ${countOf(lineChecks[0].crossed, "thing")} crossed ${lineChecks[0].line.name}.`
+                    ? `In a few seconds sampled from the video, ${lineChecks[0].text} crossed ${lineChecks[0].line.name}.`
                     : `In a few seconds sampled from the video: ${lineChecks.map((c) => `${c.crossed} crossed ${c.line.name}`).join(", ")}.`}
                 </p>
               )}
@@ -673,7 +687,7 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
               )}
               {ready && !previewLoading && preview && totalFound === 0 && (
                 <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">
-                  {"We didn't find anything you picked in these frames. Check what to count, or try High accuracy if the objects are small or far from the camera."}
+                  {"We didn't find anything you picked in these frames. Check what to count, or turn on Small or distant objects if they're far from the camera."}
                 </p>
               )}
             </div>
@@ -879,7 +893,7 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
                 </div>
               )}
               <p className="text-gray-800">{summaryLine}</p>
-              {detail === "high" && ready && <p className="text-xs text-gray-500">High accuracy uses 3 times the minutes.</p>}
+              {detail === "high" && ready && <p className="text-xs text-gray-500">Small or distant objects uses 3 times the minutes.</p>}
             </div>
             <button type="button" className={buttonClass("primary", "lg", "shrink-0")} disabled={!canStart} onClick={onStartClick}>
               {mainLabel}

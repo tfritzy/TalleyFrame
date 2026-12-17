@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { directionNames } from "@/lib/core/counting";
 import { PLANS, formatMinutes } from "@/lib/core/plans";
 import { capitalize, plural } from "@/lib/core/text";
 import { api, errorMessage } from "@/lib/client/api";
@@ -22,6 +23,14 @@ const totalsLine = (c: CountInfo): string => {
   if (c.status !== "done") return c.targets.map((t) => capitalize(plural(t))).join(", ");
   if (c.locked) return "Confirm your email to see results";
   const regions = c.summary?.regions ?? [];
+  if (regions.length === 1 && regions[0].kind === "line") {
+    const r = regions[0];
+    const line = c.regions.find((x) => x.id === r.id);
+    if (line?.kind === "line" && r.total > 0) {
+      const names = directionNames(line);
+      return `${r.name}: ${r.total.toLocaleString("en-US")} (${r.forward.toLocaleString("en-US")} ${names.forward.toLowerCase()}, ${r.backward.toLocaleString("en-US")} ${names.backward.toLowerCase()})`;
+    }
+  }
   if (regions.length > 0) {
     const parts = regions.slice(0, 3).map((r) => `${r.name}: ${r.total.toLocaleString("en-US")}`);
     return regions.length > 3 ? `${parts.join(", ")} and ${regions.length - 3} more` : parts.join(", ");
@@ -137,10 +146,12 @@ export const CountList = () => {
                   <p className="truncate font-medium text-gray-900">{c.name}</p>
                   <p className="truncate text-sm text-gray-600">{totalsLine(c)}</p>
                   <p className="mt-0.5 text-xs text-gray-500">
-                    {new Date(c.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                    {new Date(c.createdAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}
                   </p>
                 </div>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium sm:px-2.5 sm:py-1 ${STATUS[c.status].tone}`}>{STATUS[c.status].label}</span>
+                {c.status !== "done" && (
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium sm:px-2.5 sm:py-1 ${STATUS[c.status].tone}`}>{STATUS[c.status].label}</span>
+                )}
               </Link>
             </li>
           ))}

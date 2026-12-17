@@ -14,7 +14,7 @@ const links = [
 export const AppHeader = () => {
   const path = usePathname();
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur">
+    <header className="no-print sticky top-0 z-30 border-b border-gray-200 bg-white">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:gap-4">
         <Logo />
         <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto sm:ml-4" aria-label="Account">

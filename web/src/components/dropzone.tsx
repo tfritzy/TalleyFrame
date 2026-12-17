@@ -6,6 +6,7 @@ import { buttonClass } from "./ui";
 interface Props {
   onFile: (file: File) => void;
   compact?: boolean;
+  note?: string;
 }
 
 const ACCEPT = "video/*,.mp4,.mov,.m4v,.avi,.mkv,.webm,.mts,.m2ts,.3gp";
@@ -13,7 +14,7 @@ const ACCEPT = "video/*,.mp4,.mov,.m4v,.avi,.mkv,.webm,.mts,.m2ts,.3gp";
 const looksLikeVideo = (file: File): boolean =>
   file.type.startsWith("video/") || /\.(mp4|mov|m4v|avi|mkv|webm|mts|m2ts|3gp|wmv|flv|mpg|mpeg|ts)$/i.test(file.name);
 
-export const Dropzone = ({ onFile, compact = false }: Props) => {
+export const Dropzone = ({ onFile, compact = false, note = "Your first minute is free." }: Props) => {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +47,7 @@ export const Dropzone = ({ onFile, compact = false }: Props) => {
         onDrop={onDrop}
         className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed text-center transition-colors ${
           over ? "border-accent bg-accent-soft" : "border-gray-300 bg-white"
-        } ${compact ? "gap-3 px-4 py-8" : "gap-4 px-6 py-12 sm:py-16"}`}
+        } ${compact ? "gap-3 px-4 py-8" : "gap-4 px-6 py-8 sm:py-16"}`}
       >
         <svg viewBox="0 0 24 24" className="h-10 w-10 text-gray-400" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
           <rect x="3" y="5" width="13" height="14" rx="2" />
@@ -58,7 +59,7 @@ export const Dropzone = ({ onFile, compact = false }: Props) => {
           </button>
           <p className="mt-3 hidden text-sm text-gray-600 sm:block">or drop it here</p>
         </div>
-        <p className="text-sm text-gray-500">MP4, MOV and most other video files. Your first minute is free.</p>
+        <p className="text-sm text-gray-500">MP4, MOV and most other video files.{note ? ` ${note}` : ""}</p>
         <input
           ref={input}
           type="file"

@@ -15,7 +15,7 @@ const EXAMPLES = [
   { what: "A 10-minute clip", minutes: 10 },
   { what: "A 1-hour traffic count", minutes: 60 },
   { what: "A 2-hour morning peak", minutes: 120 },
-  { what: "A 1-hour count on High accuracy", minutes: 60 * HIGH_ACCURACY_MULTIPLIER },
+  { what: "A 1-hour count of small or distant objects", minutes: 60 * HIGH_ACCURACY_MULTIPLIER },
 ];
 
 export default function PricingPage() {
@@ -62,7 +62,7 @@ export default function PricingPage() {
       <section className="mx-auto mt-14 max-w-3xl">
         <h2 className="text-xl font-semibold">What things cost</h2>
         <p className="mt-2 text-gray-600">
-          Minutes are the length of the part of the video you count. High accuracy looks at every frame at twice the resolution and uses {HIGH_ACCURACY_MULTIPLIER} times the minutes.
+          Minutes are the length of the part of the video you count. Counting small or distant objects looks at every frame at twice the resolution and uses {HIGH_ACCURACY_MULTIPLIER} times the minutes.
         </p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[28rem] text-left text-sm">

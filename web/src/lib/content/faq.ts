@@ -13,8 +13,8 @@ export const FAQS: Faq[] = [
     a: "It depends on the video. Counts are most reliable on clear daytime video from a camera that is high and still, with objects that cross the line one at a time. Accuracy drops when objects are small, hidden behind each other, or in the dark. Every count comes with a playback that shows each box and crossing, so you can check any number yourself.",
   },
   {
-    q: "What is the difference between Standard and High accuracy?",
-    a: "Standard looks at 10 frames a second at normal resolution, which suits most traffic and people counts. High looks at every frame at twice the resolution, which helps with small or fast objects far from the camera. High uses three times as many minutes.",
+    q: "What does the Small or distant objects option do?",
+    a: "Normally we look at 10 frames a second at normal resolution, which suits most traffic and people counts. With Small or distant objects turned on, we look at every frame at twice the resolution, which helps with small or fast objects far from the camera. It uses three times as many minutes.",
   },
   {
     q: "How is a minute of video counted?",

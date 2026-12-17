@@ -222,7 +222,7 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
         {!betterLine && top.counted === 0 && (
           <p className="mb-4 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">
             Nothing was counted. {regions.length > 0 ? "Check that your lines cross the path objects take, or " : ""}
-            try counting again with High accuracy if the objects are small or far away.
+            if the objects are small or far away, count again with Small or distant objects turned on.
           </p>
         )}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
