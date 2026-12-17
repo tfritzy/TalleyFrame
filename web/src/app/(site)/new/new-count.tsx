@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
-import type { Region } from "@/lib/core/counting";
+import { crossingCount, movingTracks, suggestLine, type LineRegion, type Region } from "@/lib/core/counting";
 import { PAY_PER_VIDEO, PLANS, formatCents, formatDuration, formatMinutes, quote, type Detail } from "@/lib/core/plans";
 import { countOf } from "@/lib/core/text";
 import type { CameraView } from "@/lib/core/targets";
@@ -101,6 +101,8 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
   const [targets, setTargets] = useState<string[]>(["car", "person"]);
   const [regions, setRegions] = useState<Region[]>(() => [newLine([])]);
   const [history, setHistory] = useState<Region[][]>([]);
+  const regionsEdited = useRef(false);
+  const [lineWarning, setLineWarning] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<Detail>("standard");
   const [cameraView, setCameraView] = useState<CameraView>("side");
@@ -290,6 +292,8 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
         if (seq !== previewSeq.current) return;
         setPreview(result);
         setCameraView(result.view);
+        const placed = regionsEdited.current ? null : suggestLine(result.tracks ?? []);
+        if (placed) setRegions((rs) => (rs.length === 1 && rs[0].kind === "line" ? [{ ...rs[0], a: placed.a, b: placed.b }] : rs));
         setView((v) => (v.kind === "video" ? { kind: "frame", index: 0 } : { kind: "frame", index: Math.min(v.index, result.frames.length - 1) }));
       } catch (error) {
         if (seq === previewSeq.current) setPreviewError(errorMessage(error));
@@ -307,18 +311,38 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
   const boxes: OverlayBox[] = (currentFrame?.boxes ?? []).map((b) => ({ x: b.b[0], y: b.b[1], w: b.b[2], h: b.b[3], label: b.label }));
   const totalFound = preview?.frames.reduce((n, f) => n + f.boxes.length, 0) ?? 0;
 
+  const sampleTracks = preview?.tracks ?? [];
+  const movingCount = movingTracks(sampleTracks).length;
+  const lineChecks = regions
+    .filter((r): r is LineRegion => r.kind === "line")
+    .map((line) => ({ line, crossed: crossingCount(line, sampleTracks) }));
+  const missedLines = movingCount > 0 ? lineChecks.filter((c) => c.crossed === 0) : [];
+
   const changeRegions = (next: Region[], commit: Region[] | null) => {
+    regionsEdited.current = true;
+    setLineWarning(false);
     if (commit) setHistory((h) => [...h.slice(-49), commit]);
     setRegions(next);
   };
   const editRegions = (next: Region[]) => {
+    regionsEdited.current = true;
+    setLineWarning(false);
     setHistory((h) => [...h.slice(-49), regions]);
     setRegions(next);
   };
   const undo = () => {
     if (history.length === 0) return;
+    regionsEdited.current = true;
+    setLineWarning(false);
     setRegions(history[history.length - 1]);
     setHistory(history.slice(0, -1));
+  };
+  const placeLines = () => {
+    const placed = suggestLine(sampleTracks);
+    if (!placed) return;
+    const missed = new Set(missedLines.map((c) => c.line.id));
+    const target = missed.size > 0 ? missed : new Set([lineChecks[0]?.line.id]);
+    editRegions(regions.map((r) => (r.kind === "line" && target.has(r.id) ? { ...r, a: placed.a, b: placed.b } : r)));
   };
   const addLine = () => {
     const line = newLine(regions);
@@ -529,6 +553,13 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
       : needsPay
         ? `Pay ${formatCents(q.payPerVideoCents)} and start`
         : "Start count";
+  const onStartClick = () => {
+    if (missedLines.length > 0 && !lineWarning) {
+      setLineWarning(true);
+      return;
+    }
+    start(mainChoice);
+  };
   const canStart = ready && trim !== null && targets.length > 0 && !starting && (!needsPay || payAllowed);
 
   return (
@@ -611,6 +642,23 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
               {!ready && !uploadError && <p className="text-gray-600">You can set things up while the video uploads ({percent}%).</p>}
               {ready && previewLoading && <p className="text-gray-600">Checking a few frames for what you picked…</p>}
               {ready && !previewLoading && previewError && <p className="text-amber-800">{previewError}</p>}
+              {ready && !previewLoading && preview && movingCount > 0 && missedLines.length === 0 && lineChecks.length > 0 && (
+                <p className="text-gray-700">
+                  {lineChecks.length === 1
+                    ? `In a few seconds sampled from the video, ${countOf(lineChecks[0].crossed, "thing")} crossed ${lineChecks[0].line.name}.`
+                    : `In a few seconds sampled from the video: ${lineChecks.map((c) => `${c.crossed} crossed ${c.line.name}`).join(", ")}.`}
+                </p>
+              )}
+              {ready && !previewLoading && preview && missedLines.length > 0 && (
+                <div className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">
+                  <p>
+                    {`${countOf(movingCount, "thing")} moved in a few seconds sampled from the video, but none crossed ${missedLines.map((c) => c.line.name).join(" or ")}. Drag the line across their path.`}
+                  </p>
+                  <button type="button" className="mt-1 font-medium underline" onClick={placeLines}>
+                    Place the line for me
+                  </button>
+                </div>
+              )}
               {ready && !previewLoading && preview && totalFound === 0 && (
                 <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">
                   {"We didn't find anything you picked in these frames. Check what to count, or try High accuracy if the objects are small or far from the camera."}
@@ -783,6 +831,19 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
               )}
             </div>
           )}
+          {lineWarning && missedLines.length > 0 && (
+            <div role="alert" className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <p>{`Nothing crossed ${missedLines.map((c) => c.line.name).join(" or ")} in the sample we checked, so this count may come back empty.`}</p>
+              <div className="mt-1 flex flex-wrap gap-x-4">
+                <button type="button" className="font-medium underline" onClick={placeLines}>
+                  Place the line for me
+                </button>
+                <button type="button" className="font-medium underline" onClick={() => start(mainChoice)}>
+                  Count anyway
+                </button>
+              </div>
+            </div>
+          )}
           {limitNote && (
             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-700">
               <span>{limitNote}</span>
@@ -810,7 +871,7 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
               <p className="text-gray-800">{summaryLine}</p>
               {detail === "high" && ready && <p className="text-xs text-gray-500">High accuracy uses 3 times the minutes.</p>}
             </div>
-            <button type="button" className={buttonClass("primary", "lg", "shrink-0")} disabled={!canStart} onClick={() => start(mainChoice)}>
+            <button type="button" className={buttonClass("primary", "lg", "shrink-0")} disabled={!canStart} onClick={onStartClick}>
               {mainLabel}
             </button>
           </div>

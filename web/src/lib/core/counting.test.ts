@@ -11,6 +11,9 @@ import {
   pointInPolygon,
   headline,
   summaryText,
+  suggestLine,
+  crossingCount,
+  movingTracks,
   type AreaRegion,
   type LineRegion,
   type Track,
@@ -254,5 +257,46 @@ describe("headline", () => {
   it("shows everything seen when there are no lines", () => {
     const top = headline(computeCounts(tracks, []));
     expect(top.tiles.map((t) => [t.label, t.value])).toEqual([["Total seen", 2], ["Cars", 1], ["People", 1]]);
+  });
+});
+
+describe("suggestLine", () => {
+  const leftToRight = (id: number, y: number, offset = 0): Track =>
+    track(id, 0, [0, 1, 2, 3, 4, 5].map((i) => [offset + i, 0.1 + i * 0.15, y] as [number, number, number]));
+
+  it("returns nothing when nothing moves", () => {
+    const still = track(1, 0, [
+      [0, 0.5, 0.5],
+      [1, 0.5, 0.5],
+      [2, 0.5, 0.5],
+    ]);
+    expect(suggestLine([still])).toBeNull();
+    expect(movingTracks([still])).toHaveLength(0);
+  });
+
+  it("draws a vertical line across side-on traffic and counts every pass", () => {
+    const tracks = [leftToRight(1, 0.6), leftToRight(2, 0.62, 3), leftToRight(3, 0.58, 6)];
+    const out = suggestLine(tracks);
+    expect(out).not.toBeNull();
+    expect(out?.a.x).toBeCloseTo(out?.b.x ?? 0, 5);
+    expect(out?.crossings).toBe(3);
+  });
+
+  it("counts traffic in both directions along the same road", () => {
+    const back = (id: number): Track =>
+      track(id, 0, [0, 1, 2, 3, 4, 5].map((i) => [i, 0.85 - i * 0.15, 0.4] as [number, number, number]));
+    const out = suggestLine([leftToRight(1, 0.6), back(2), back(3)]);
+    expect(out?.crossings).toBe(3);
+  });
+
+  it("crosses the paths when traffic only uses part of the frame", () => {
+    const down = (id: number, x: number): Track =>
+      track(id, 0, [0, 1, 2, 3].map((i) => [i, x, 0.05 + i * 0.1] as [number, number, number]));
+    const tracks = [down(1, 0.8), down(2, 0.82), down(3, 0.78)];
+    const out = suggestLine(tracks);
+    expect(out?.a.y).toBeCloseTo(out?.b.y ?? 0, 5);
+    expect(out?.crossings).toBe(3);
+    const line: LineRegion = { id: "x", name: "x", kind: "line", a: out!.a, b: out!.b };
+    expect(crossingCount(line, tracks)).toBe(3);
   });
 });

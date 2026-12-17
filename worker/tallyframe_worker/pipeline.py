@@ -305,6 +305,64 @@ def preview_frames(payload: dict) -> dict:
             frames.append({"t": t, "width": w, "height": h, "boxes": boxes})
         if isinstance(m, YOLO) and getattr(m, "predictor", None) is not None:
             m.predictor = None
-        return {"labels": labels, "frames": frames}
+        result = {"labels": labels, "frames": frames}
+        motion = payload.get("motion")
+        if motion:
+            result["tracks"] = sample_tracks(payload["video_url"], m, indices, labels, motion, work)
+        return result
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def sample_tracks(video_url: str, m, indices, labels: list[str], motion: dict, work: Path) -> list[dict]:
+    source = video_url[7:] if video_url.startswith("file://") else video_url
+    clip = work / "motion.mp4"
+    fps = float(motion.get("fps") or 10)
+    run_ffmpeg(
+        [
+            "-ss",
+            f"{float(motion['start']):.3f}",
+            "-i",
+            source,
+            "-t",
+            f"{float(motion['seconds']):.3f}",
+            "-vf",
+            f"fps={fps:g},scale='min(960,iw)':-2",
+            "-an",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "ultrafast",
+            "-crf",
+            "28",
+            str(clip),
+        ]
+    )
+    if not clip.exists():
+        return []
+    label_index = {name: i for i, name in enumerate(labels)}
+    m.predictor = None
+    cap = cv2.VideoCapture(str(clip))
+    tracks: dict[int, TrackBuilder] = {}
+    i = 0
+    try:
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                break
+            r = m.track(frame, persist=True, tracker="bytetrack.yaml", imgsz=640, conf=0.25, classes=indices, verbose=False)[0]
+            if r.boxes is not None and r.boxes.id is not None:
+                for tid, c, (x1, y1, x2, y2) in zip(r.boxes.id.int().tolist(), r.boxes.cls.int().tolist(), r.boxes.xyxyn.tolist()):
+                    name = r.names[c]
+                    if name not in label_index:
+                        continue
+                    tb = tracks.get(tid)
+                    if tb is None:
+                        tb = tracks[tid] = TrackBuilder(label=label_index[name])
+                    tb.t.append(round(float(motion["start"]) + i / fps, 3))
+                    tb.b.extend([round(x1, 4), round(y1, 4), round(x2 - x1, 4), round(y2 - y1, 4)])
+            i += 1
+    finally:
+        cap.release()
+        m.predictor = None
+    return [{"id": tid, "label": tb.label, "t": tb.t, "b": tb.b} for tid, tb in tracks.items()]

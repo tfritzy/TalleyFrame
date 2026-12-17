@@ -20,6 +20,7 @@ export interface VideoPreview {
   view?: "side" | "overhead";
   labels: string[];
   frames: { t: number; width: number; height: number; objectKey: string; boxes: { label: string; score: number; b: number[] }[] }[];
+  tracks?: { id: number; label: number; t: number[]; b: number[] }[];
 }
 
 export const customer = pgTable("customer", {

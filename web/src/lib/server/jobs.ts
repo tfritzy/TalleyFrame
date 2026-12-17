@@ -237,7 +237,7 @@ export const dispatch = async (row: JobRow): Promise<JobRow> => {
       posterKey: keys.poster,
       attempts: sql`${job.attempts} + 1`,
       heartbeatAt: new Date(),
-      step: "waiting",
+      step: sql`coalesce(${job.step}, 'waiting')`,
     })
     .where(eq(job.id, row.id))
     .returning();
@@ -373,6 +373,10 @@ const workerEvent = z.discriminatedUnion("event", [
   z.object({ event: z.literal("failed"), error: z.string().max(500), detail: z.string().max(1000).optional() }),
 ]);
 
+const STEP_ORDER = ["waiting", "downloading", "detecting", "encoding", "saving"];
+
+export const stepRank = (step: string | null): number => STEP_ORDER.indexOf(step ?? "waiting");
+
 export const handleWorkerEvent = async (id: string, token: string | null, raw: unknown): Promise<void> => {
   if (!z.string().uuid().safeParse(id).success || !verifyHmac("job", id, token)) throw forbidden("Bad job token.");
   const body = workerEvent.parse(raw);
@@ -380,9 +384,10 @@ export const handleWorkerEvent = async (id: string, token: string | null, raw: u
   if (!row) throw notFound();
   if (row.status !== "queued" && row.status !== "running") return;
   if (body.event === "progress") {
+    const behind = stepRank(body.step) < stepRank(row.step) || (body.step === row.step && body.progress < row.progress);
     await db
       .update(job)
-      .set({ status: "running", step: body.step, progress: body.progress, heartbeatAt: new Date() })
+      .set(behind ? { status: "running", heartbeatAt: new Date() } : { status: "running", step: body.step, progress: body.progress, heartbeatAt: new Date() })
       .where(and(eq(job.id, id), inArray(job.status, ["queued", "running"])));
     return;
   }

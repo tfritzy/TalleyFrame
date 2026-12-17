@@ -199,6 +199,93 @@ export const areaVisits = (area: AreaRegion, track: Track): AreaVisit[] => {
 
 const usable = (track: Track): boolean => track.t.length >= MIN_TRACK_POINTS;
 
+const MIN_MOVEMENT = 0.05;
+const EDGE = 0.03;
+const SNAP_RADIANS = (8 * Math.PI) / 180;
+
+const movement = (track: Track): { dx: number; dy: number } => {
+  const first = center(track, 0);
+  const last = center(track, track.t.length - 1);
+  return { dx: last.x - first.x, dy: last.y - first.y };
+};
+
+export const movingTracks = (tracks: Track[]): Track[] =>
+  tracks.filter((track) => {
+    if (!usable(track)) return false;
+    const { dx, dy } = movement(track);
+    return Math.hypot(dx, dy) >= MIN_MOVEMENT;
+  });
+
+export const crossingCount = (line: LineRegion, tracks: Track[]): number =>
+  tracks.filter(usable).reduce((n, track) => n + lineCrossings(line, track).length, 0);
+
+const snapAngle = (angle: number): number => {
+  const quarter = Math.PI / 2;
+  const nearest = Math.round(angle / quarter) * quarter;
+  return Math.abs(angle - nearest) <= SNAP_RADIANS ? nearest : angle;
+};
+
+const clipToFrame = (p: Point, ux: number, uy: number): { a: Point; b: Point } | null => {
+  let lo = -Infinity;
+  let hi = Infinity;
+  for (const [pos, d] of [
+    [p.x, ux],
+    [p.y, uy],
+  ]) {
+    if (Math.abs(d) < 1e-9) {
+      if (pos < EDGE || pos > 1 - EDGE) return null;
+      continue;
+    }
+    const s1 = (EDGE - pos) / d;
+    const s2 = (1 - EDGE - pos) / d;
+    lo = Math.max(lo, Math.min(s1, s2));
+    hi = Math.min(hi, Math.max(s1, s2));
+  }
+  if (hi - lo < 0.2) return null;
+  const round = (v: number) => Math.round(v * 1000) / 1000;
+  return {
+    a: { x: round(p.x + lo * ux), y: round(p.y + lo * uy) },
+    b: { x: round(p.x + hi * ux), y: round(p.y + hi * uy) },
+  };
+};
+
+export const suggestLine = (tracks: Track[]): { a: Point; b: Point; crossings: number } | null => {
+  const moving = movingTracks(tracks);
+  if (moving.length === 0) return null;
+  let sx = 0;
+  let sy = 0;
+  for (const track of moving) {
+    const { dx, dy } = movement(track);
+    const len = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx);
+    sx += len * Math.cos(2 * angle);
+    sy += len * Math.sin(2 * angle);
+  }
+  const motion = Math.atan2(sy, sx) / 2;
+  const across = snapAngle(motion + Math.PI / 2);
+  const ux = Math.cos(across);
+  const uy = Math.sin(across);
+  const mx = -uy;
+  const my = ux;
+  const candidates: Point[] = [];
+  for (let k = -6; k <= 6; k++) candidates.push({ x: 0.5 + mx * k * 0.05, y: 0.5 + my * k * 0.05 });
+  const step = Math.max(1, Math.floor(moving.length / 40));
+  for (let i = 0; i < moving.length; i += step) candidates.push(center(moving[i], Math.floor(moving[i].t.length / 2)));
+  let best: { a: Point; b: Point; crossings: number; distance: number } | null = null;
+  for (const p of candidates) {
+    const seg = clipToFrame(p, ux, uy);
+    if (!seg) continue;
+    const line: LineRegion = { id: "", name: "", kind: "line", ...seg };
+    const crossings = crossingCount(line, tracks);
+    const mid = { x: (seg.a.x + seg.b.x) / 2, y: (seg.a.y + seg.b.y) / 2 };
+    const distance = Math.hypot(mid.x - 0.5, mid.y - 0.5);
+    if (!best || crossings > best.crossings || (crossings === best.crossings && distance < best.distance - 1e-9)) {
+      best = { ...seg, crossings, distance };
+    }
+  }
+  return best && { a: best.a, b: best.b, crossings: best.crossings };
+};
+
 export const computeCounts = (tracks: Tracks, regions: Region[]): CountResults => {
   const events: CountEvent[] = [];
   const totals: Record<string, number> = {};

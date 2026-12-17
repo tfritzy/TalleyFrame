@@ -15,6 +15,8 @@ import { track } from "./analytics";
 
 export type VideoRow = typeof video.$inferSelect;
 
+const MOTION_SECONDS = 6;
+
 const VIDEO_EXTENSIONS = /\.(mp4|m4v|mov|avi|mkv|webm|mts|m2ts|ts|3gp|wmv|flv|mpg|mpeg)$/i;
 
 export const createUploadInput = z.object({
@@ -140,7 +142,7 @@ export const previewTimes = (duration: number, start = 0, end?: number | null): 
 
 export const previewKeyFor = (targets: string[]): string =>
   createHash("sha256")
-    .update(`auto:${[...targets].map((t) => t.trim().toLowerCase()).sort().join("|")}`)
+    .update(`auto2:${[...targets].map((t) => t.trim().toLowerCase()).sort().join("|")}`)
     .digest("hex")
     .slice(0, 16);
 
@@ -177,12 +179,14 @@ export const previewVideo = async (actor: Actor, id: string, raw: unknown) => {
       classes: plan.classes,
       times,
       frame_urls: await Promise.all(frameKeys.map((k) => storage().putUrl(k, "image/jpeg", 900))),
+      motion: motionWindow(row.durationSeconds ?? 0),
     });
     return {
       key,
       view,
       labels: result.labels,
       frames: result.frames.map((f) => ({ ...f, objectKey: frameKeys[times.indexOf(f.t)] ?? frameKeys[0] })),
+      tracks: result.tracks ?? [],
     };
   };
   let preview = await run(side, "side");
@@ -195,11 +199,17 @@ export const previewVideo = async (actor: Actor, id: string, raw: unknown) => {
   return withUrls(preview);
 };
 
+export const motionWindow = (duration: number): { start: number; seconds: number; fps: number } => {
+  const seconds = Math.min(MOTION_SECONDS, duration);
+  return { start: Number(Math.max(0, duration / 2 - seconds / 2).toFixed(2)), seconds: Number(seconds.toFixed(2)), fps: 10 };
+};
+
 const found = (preview: VideoPreview): number => preview.frames.reduce((n, f) => n + f.boxes.length, 0);
 
 const withUrls = async (preview: VideoPreview) => ({
   view: preview.view ?? "side",
   labels: preview.labels,
+  tracks: preview.tracks ?? [],
   frames: await Promise.all(
     preview.frames.map(async (f) => ({
       t: f.t,

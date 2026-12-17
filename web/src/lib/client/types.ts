@@ -1,4 +1,4 @@
-import type { CountSummary, Region } from "@/lib/core/counting";
+import type { CountSummary, Region, Track } from "@/lib/core/counting";
 
 export interface VideoInfo {
   id: string;
@@ -33,6 +33,7 @@ export interface PreviewResult {
   view: "side" | "overhead";
   labels: string[];
   frames: PreviewFrame[];
+  tracks: Track[];
 }
 
 export type CountStatus = "draft" | "awaiting_payment" | "queued" | "running" | "done" | "failed" | "canceled";

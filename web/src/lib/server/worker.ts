@@ -22,6 +22,7 @@ export interface PreviewPayload {
   classes: string[];
   times: number[];
   frame_urls: string[];
+  motion?: { start: number; seconds: number; fps: number };
 }
 
 export interface PreviewBox {
@@ -33,6 +34,7 @@ export interface PreviewBox {
 export interface PreviewResult {
   labels: string[];
   frames: { t: number; width: number; height: number; boxes: PreviewBox[] }[];
+  tracks?: { id: number; label: number; t: number[]; b: number[] }[];
 }
 
 let modalClient: ModalClient | null = null;

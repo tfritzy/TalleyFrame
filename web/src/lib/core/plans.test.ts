@@ -7,6 +7,8 @@ describe("quote", () => {
     expect(quote(61, "standard").billableTenths).toBe(11);
     expect(quote(60, "standard").billableTenths).toBe(10);
     expect(quote(1, "standard").billableTenths).toBe(1);
+    expect(quote(30.03, "standard").billableTenths).toBe(5);
+    expect(quote(53.97, "standard").billableTenths).toBe(9);
   });
 
   it("charges three times the minutes for high accuracy", () => {

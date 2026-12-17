@@ -103,7 +103,8 @@ export const multiplierFor = (detail: Detail): number => (detail === "high" ? HI
 
 export const quote = (durationSeconds: number, detail: Detail): Quote => {
   const multiplier = multiplierFor(detail);
-  const billableTenths = Math.max(1, Math.ceil((durationSeconds / 60) * multiplier * 10 - 1e-9));
+  const seconds = Math.max(1, Math.round(durationSeconds));
+  const billableTenths = Math.max(1, Math.ceil((seconds / 60) * multiplier * 10 - 1e-9));
   const payPerVideoCents = Math.max(
     PAY_PER_VIDEO.minimumCents,
     Math.ceil((billableTenths / 10) * PAY_PER_VIDEO.centsPerMinute),

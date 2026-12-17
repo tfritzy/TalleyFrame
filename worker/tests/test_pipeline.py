@@ -48,3 +48,18 @@ def test_preview_frames_finds_objects(tmp_path):
     assert len(out["frames"]) == 2
     assert sum(len(f["boxes"]) for f in out["frames"]) > 0
     assert (tmp_path / "a.jpg").exists()
+
+
+def test_preview_frames_samples_short_tracks(tmp_path):
+    out = preview_frames(
+        {
+            "video_url": f"file://{CLIP}",
+            "model": "everyday",
+            "classes": ["person", "car"],
+            "times": [0.5],
+            "frame_urls": [f"file://{tmp_path / 'a.jpg'}"],
+            "motion": {"start": 0, "seconds": 3, "fps": 10},
+        }
+    )
+    assert any(len(t["t"]) >= 3 for t in out["tracks"])
+    assert all(len(t["b"]) == 4 * len(t["t"]) for t in out["tracks"])

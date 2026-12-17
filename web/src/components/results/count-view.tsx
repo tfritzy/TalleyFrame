@@ -29,6 +29,21 @@ const STEP_TEXT: Record<string, string> = {
 
 const ACTIVE = new Set(["queued", "running", "awaiting_payment"]);
 
+const STAGES = ["queued", "waiting", "downloading", "detecting", "encoding", "saving"];
+
+const stage = (c: CountInfo): number => (c.status === "queued" ? 0 : Math.max(1, STAGES.indexOf(c.step ?? "waiting")));
+
+const keepProgress = (prev: CountInfo | null, next: CountInfo): CountInfo => {
+  if (!prev || prev.id !== next.id) return next;
+  if ((prev.status !== "queued" && prev.status !== "running") || (next.status !== "queued" && next.status !== "running")) return next;
+  const before = stage(prev);
+  const after = stage(next);
+  if (after < before || (after === before && next.progress < prev.progress)) {
+    return { ...next, status: prev.status, step: prev.step, progress: prev.progress };
+  }
+  return next;
+};
+
 const formatDate = (iso: string): string =>
   new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
@@ -74,7 +89,7 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
       fetchCount().then(
         (c) => {
           if (cancelled) return;
-          setCount(c);
+          setCount((prev) => keepProgress(prev, c));
           setLoadError(null);
           if (ACTIVE.has(c.status)) timer = setTimeout(run, c.status === "awaiting_payment" ? 2500 : 4000);
         },

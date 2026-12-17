@@ -8,8 +8,10 @@ import {
   headline,
   eventLabel,
   intervalTable,
+  suggestLine,
   videoTime,
   type CountEvent,
+  type LineRegion,
   type Region,
   type Tracks,
 } from "@/lib/core/counting";
@@ -106,6 +108,17 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
   const peakWindow = duration >= 3600 ? 3600 : duration >= 900 ? 900 : null;
   const peak = peakWindow ? busiestWindow(results, regions, duration, peakWindow) : null;
   const dirty = JSON.stringify(regions) !== JSON.stringify(savedRegions);
+  const lines = regions.filter((r): r is LineRegion => r.kind === "line");
+  const onlyLine = lines.length === 1 ? lines[0] : null;
+  const lineCrossed = results.regions.reduce((n, r) => (r.kind === "line" ? n + r.total : n), 0);
+  const suggestion = useMemo(() => (editable && onlyLine ? suggestLine(tracks.tracks) : null), [editable, onlyLine, tracks]);
+  const betterLine = !editing && onlyLine && suggestion && suggestion.crossings >= Math.max(2, lineCrossed * 2) ? suggestion : null;
+  const placeLine = () => {
+    if (!onlyLine || !suggestion) return;
+    setRegions(regions.map((r) => (r.id === onlyLine.id ? { ...onlyLine, a: suggestion.a, b: suggestion.b } : r)));
+    setSelectedId(onlyLine.id);
+    setEditing(true);
+  };
 
   const events: CountEvent[] = results.events.filter((e) => {
     if (regions.length > 0 && e.kind === "seen") return false;
@@ -195,7 +208,17 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
         <h2 id="totals-heading" className="sr-only">
           Totals
         </h2>
-        {top.counted === 0 && (
+        {betterLine && onlyLine && (
+          <div className="mb-4 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p>
+              {`${countOf(results.total, "object")} seen in the video, but ${lineCrossed === 0 ? "none" : `only ${lineCrossed}`} crossed ${onlyLine.name}. With the line across their path, ${betterLine.crossings} would cross. Moving it is free and doesn't process the video again.`}
+            </p>
+            <button type="button" className="mt-1 font-medium underline" onClick={placeLine}>
+              Place the line for me
+            </button>
+          </div>
+        )}
+        {!betterLine && top.counted === 0 && (
           <p className="mb-4 rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-900">
             Nothing was counted. {regions.length > 0 ? "Check that your lines cross the path objects take, or " : ""}
             try counting again with High accuracy if the objects are small or far away.
