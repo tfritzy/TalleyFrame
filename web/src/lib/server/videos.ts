@@ -104,7 +104,7 @@ export const completeUpload = async (actor: Actor, id: string, raw: unknown) => 
     await storage().deletePrefix(row.objectKey);
     const [failed] = await db
       .update(video)
-      .set({ status: "failed", error: "We couldn't read this file as a video. Try exporting it as MP4 and uploading again." })
+      .set({ status: "failed", error: "We couldn't read this file as a video. Export it as MP4 and upload it again. For a security recorder, use the MP4 export in the recorder or its player." })
       .where(eq(video.id, row.id))
       .returning();
     return failed;

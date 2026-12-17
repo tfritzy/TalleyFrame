@@ -43,7 +43,7 @@ jobs:
       - name: Run the models
         if: inputs.detect
         working-directory: worker
-        run: MODAL_APP="tallyframe-bench" modal run modal_app.py::accuracy --clips ../bench/clips.json --videos "$WORK/videos" --out "$WORK/tracks"
+        run: MODAL_APP="tallyframe-bench" modal run modal_app.py::accuracy --clips "$WORK/clips.json" --videos "$WORK/videos" --out "$WORK/tracks"
       - name: Publish results
         run: |
           git fetch origin bench-results || true
@@ -59,7 +59,7 @@ jobs:
             [ -e "$f" ] || continue
             ffmpeg -hide_banner -loglevel error -y -i "$f" -an -vf "scale=-2:'min(540,ih)'" -c:v libx264 -preset veryfast -crf 30 "videos/$(basename "$f")"
           done
-          git -C "$GITHUB_WORKSPACE" show HEAD:bench/clips.json > clips.json
+          cp "$WORK/clips.json" clips.json
           npx -y tsx "$GITHUB_WORKSPACE/bench/score.ts" clips.json tracks report.md | tee -a "$GITHUB_STEP_SUMMARY"
           git add -A
           git -c user.name=tallyframe-bench -c user.email=noreply@anthropic.com commit -qm "Benchmark results for ${GITHUB_SHA::7}" || exit 0

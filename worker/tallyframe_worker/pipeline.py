@@ -18,8 +18,6 @@ import cv2
 WEIGHTS_DIR = Path(os.environ.get("TALLYFRAME_WEIGHTS", "/weights"))
 EVERYDAY_WEIGHTS = "yolo11m.pt"
 OPEN_WEIGHTS = "yoloe-11l-seg.pt"
-AERIAL_WEIGHTS = "yolo11m-obb.pt"
-AERIAL_NAMES = {"car": "small vehicle", "truck": "large vehicle", "bus": "large vehicle"}
 
 DETAIL = {
     "standard": {"sample_fps": 10.0, "imgsz": 640},
@@ -27,6 +25,24 @@ DETAIL = {
 }
 
 Report = Callable[[str, float], None]
+
+LOOSE_TRACKER = """tracker_type: bytetrack
+track_high_thresh: 0.25
+track_low_thresh: 0.1
+new_track_thresh: 0.25
+track_buffer: 60
+match_thresh: 0.95
+fuse_score: True
+"""
+
+
+def tracker_config(name: str) -> str:
+    if name != "loose":
+        return "bytetrack.yaml"
+    path = Path(tempfile.gettempdir()) / "tallyframe-bytetrack-loose.yaml"
+    if not path.exists():
+        path.write_text(LOOSE_TRACKER)
+    return str(path)
 
 
 class UserFacingError(Exception):
@@ -69,27 +85,9 @@ def load_model(model: str, classes: list[str]):
         if not indices:
             raise UserFacingError("None of the chosen things can be counted with this model.")
         return m, indices, [m.names[i] for i in indices]
-    if model == "aerial":
-        if "aerial" not in _models:
-            _models["aerial"] = YOLO(weights_path(AERIAL_WEIGHTS))
-        m = _models["aerial"]
-        names = {v: k for k, v in m.names.items()}
-        wanted = [c for c in classes if c in AERIAL_NAMES]
-        if not wanted:
-            raise UserFacingError("None of the chosen things can be counted with this model.")
-        indices = sorted({names[AERIAL_NAMES[c]] for c in wanted})
-        return m, indices, wanted
     m = YOLOE(weights_path(OPEN_WEIGHTS))
     m.set_classes(classes, m.get_text_pe(classes))
     return m, None, list(classes)
-
-
-def model_label_index(labels: list[str]) -> dict[str, int]:
-    index = {name: i for i, name in enumerate(labels)}
-    for name in labels:
-        if name in AERIAL_NAMES:
-            index.setdefault(AERIAL_NAMES[name], index[name])
-    return index
 
 
 def download(url: str, dest: Path, report: Report | None = None) -> None:
@@ -184,10 +182,11 @@ def detect(
     end: float | None,
     report: Report,
     conf: float = 0.25,
+    tracker: str = "default",
 ) -> dict:
     settings = DETAIL.get(detail, DETAIL["standard"])
     m, indices, labels = load_model(model, classes)
-    label_index = model_label_index(labels)
+    label_index = {name: i for i, name in enumerate(labels)}
     cap, fps, frame_count = open_video(path)
     stride = max(1, round(fps / settings["sample_fps"]))
     if start > 0:
@@ -215,18 +214,17 @@ def detect(
         results = m.track(
             frame,
             persist=True,
-            tracker="bytetrack.yaml",
+            tracker=tracker_config(tracker),
             imgsz=settings["imgsz"],
             conf=conf,
             classes=indices,
             verbose=False,
         )
         r = results[0]
-        found = r.obb if r.obb is not None else r.boxes
-        if found is not None and found.id is not None:
-            ids = found.id.int().tolist()
-            cls = found.cls.int().tolist()
-            xyxy = [[x1 / width, y1 / height, x2 / width, y2 / height] for x1, y1, x2, y2 in found.xyxy.tolist()]
+        if r.boxes is not None and r.boxes.id is not None:
+            ids = r.boxes.id.int().tolist()
+            cls = r.boxes.cls.int().tolist()
+            xyxy = r.boxes.xyxyn.tolist()
             for tid, c, (x1, y1, x2, y2) in zip(ids, cls, xyxy):
                 name = r.names[c]
                 if name not in label_index:
@@ -362,7 +360,7 @@ def sample_tracks(video_url: str, m, indices, labels: list[str], motion: dict, w
     )
     if not clip.exists():
         return []
-    label_index = model_label_index(labels)
+    label_index = {name: i for i, name in enumerate(labels)}
     m.predictor = None
     cap = cv2.VideoCapture(str(clip))
     tracks: dict[int, TrackBuilder] = {}

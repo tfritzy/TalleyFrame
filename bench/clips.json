@@ -1,36 +1,5 @@
 [
   {
-    "id": "road-cars",
-    "pexels": 13867923,
-    "page": "https://www.pexels.com/video/cars-on-road-13867923/",
-    "scene": "drone, top-down",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus"
-    ],
-    "lines": [
-      {
-        "name": "road",
-        "a": {
-          "x": 0.3,
-          "y": 0.45
-        },
-        "b": {
-          "x": 0.6,
-          "y": 0.45
-        }
-      }
-    ],
-    "truth": {
-      "road": {
-        "car": 3
-      }
-    }
-  },
-  {
     "id": "suburban-bus",
     "pexels": 32982714,
     "page": "https://www.pexels.com/video/bus-passing-through-serene-suburban-area-32982714/",
@@ -59,7 +28,8 @@
       "road": {
         "bus": 1
       }
-    }
+    },
+    "security": true
   },
   {
     "id": "mk-4401-people-cross-junction",
@@ -69,7 +39,8 @@
     "end": 20,
     "classes": [
       "person"
-    ]
+    ],
+    "security": true
   },
   {
     "id": "mk-4343-crossroads-traffic",
@@ -82,7 +53,8 @@
       "truck",
       "bus",
       "person"
-    ]
+    ],
+    "security": true
   },
   {
     "id": "mk-4338-junction-night",
@@ -93,30 +65,19 @@
     "classes": [
       "car",
       "person"
-    ]
+    ],
+    "security": true
   },
   {
-    "id": "mk-60-intersection-aerial",
-    "mixkit": 60,
-    "scene": "drone, top-down",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus",
-      "person"
-    ]
-  },
-  {
-    "id": "mk-61-crossing-aerial",
+    "id": "mk-61-crossing-high-angle",
     "mixkit": 61,
-    "scene": "drone, top-down",
+    "scene": "high angle",
     "start": 0,
     "end": 20,
     "classes": [
       "person"
-    ]
+    ],
+    "security": true
   },
   {
     "id": "mk-2013-crosswalk-night",
@@ -130,40 +91,6 @@
     ]
   },
   {
-    "id": "mk-2486-sloping-street",
-    "mixkit": 2486,
-    "scene": "street",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus"
-    ]
-  },
-  {
-    "id": "mk-98-crosswalk-walker",
-    "mixkit": 98,
-    "scene": "street, pedestrians",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "person"
-    ]
-  },
-  {
-    "id": "mk-34562-avenues-night",
-    "mixkit": 34562,
-    "scene": "high angle, night",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus"
-    ]
-  },
-  {
     "id": "mk-4251-las-vegas-avenue",
     "mixkit": 4251,
     "scene": "street",
@@ -174,43 +101,8 @@
       "truck",
       "bus",
       "person"
-    ]
-  },
-  {
-    "id": "mk-1599-cars-on-street",
-    "mixkit": 1599,
-    "scene": "street",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus"
-    ]
-  },
-  {
-    "id": "mk-49876-avenue-heights-night",
-    "mixkit": 49876,
-    "scene": "high angle, night",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus"
-    ]
-  },
-  {
-    "id": "mk-2034-avenue-aerial",
-    "mixkit": 2034,
-    "scene": "drone",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus"
-    ]
+    ],
+    "security": true
   },
   {
     "id": "mk-4331-rainy-night-traffic",
@@ -222,64 +114,6 @@
       "car",
       "truck",
       "bus",
-      "person"
-    ]
-  },
-  {
-    "id": "mk-11-city-aerial-night",
-    "mixkit": 11,
-    "scene": "drone, night",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus"
-    ]
-  },
-  {
-    "id": "mk-56-city-aerial-day",
-    "mixkit": 56,
-    "scene": "drone",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus"
-    ]
-  },
-  {
-    "id": "mk-611-highway-drone",
-    "mixkit": 611,
-    "scene": "drone",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus"
-    ]
-  },
-  {
-    "id": "mk-506-highway-trees",
-    "mixkit": 506,
-    "scene": "drone",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus"
-    ]
-  },
-  {
-    "id": "mk-4437-japan-walkers",
-    "mixkit": 4437,
-    "scene": "street, pedestrians",
-    "start": 0,
-    "end": 20,
-    "classes": [
       "person"
     ]
   },
@@ -304,23 +138,13 @@
       "truck",
       "bus",
       "person"
-    ]
+    ],
+    "security": true
   },
   {
     "id": "mk-4451-tokyo-night-street",
     "mixkit": 4451,
     "scene": "street, night",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "person"
-    ]
-  },
-  {
-    "id": "mk-3428-dusk-street",
-    "mixkit": 3428,
-    "scene": "street",
     "start": 0,
     "end": 20,
     "classes": [
@@ -336,7 +160,8 @@
     "end": 20,
     "classes": [
       "person"
-    ]
+    ],
+    "security": true
   },
   {
     "id": "mk-4348-paris-street",
@@ -361,5 +186,86 @@
       "bus",
       "person"
     ]
+  },
+  {
+    "id": "px-32803390-car-park-entrance",
+    "pexels": 32803390,
+    "scene": "car park entrance",
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "person"
+    ],
+    "start": 0,
+    "end": 20,
+    "security": true
+  },
+  {
+    "id": "px-2980656-london-traffic",
+    "pexels": 2980656,
+    "scene": "street, high angle",
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "person",
+      "bicycle"
+    ],
+    "start": 0,
+    "end": 20,
+    "security": true
+  },
+  {
+    "id": "px-36149368-chongqing-street",
+    "pexels": 36149368,
+    "scene": "street, high angle",
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "person"
+    ],
+    "start": 0,
+    "end": 20,
+    "security": true
+  },
+  {
+    "id": "px-12774361-highway-high-angle",
+    "pexels": 12774361,
+    "scene": "highway, high angle",
+    "classes": [
+      "car",
+      "truck",
+      "bus"
+    ],
+    "start": 0,
+    "end": 20,
+    "security": true
+  },
+  {
+    "id": "px-35330813-night-intersection",
+    "pexels": 35330813,
+    "scene": "intersection, night",
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "person"
+    ],
+    "start": 0,
+    "end": 20,
+    "security": true
+  },
+  {
+    "id": "px-3700915-subway-escalator",
+    "pexels": 3700915,
+    "scene": "escalator, high angle",
+    "classes": [
+      "person"
+    ],
+    "start": 0,
+    "end": 20,
+    "security": true
   }
 ]

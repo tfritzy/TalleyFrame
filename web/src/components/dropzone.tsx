@@ -9,10 +9,10 @@ interface Props {
   note?: string;
 }
 
-const ACCEPT = "video/*,.mp4,.mov,.m4v,.avi,.mkv,.webm,.mts,.m2ts,.3gp";
+const ACCEPT = "video/*,.mp4,.mov,.m4v,.avi,.mkv,.webm,.mts,.m2ts,.3gp,.ts,.asf,.wmv,.flv,.mpg,.mpeg,.dav";
 
 const looksLikeVideo = (file: File): boolean =>
-  file.type.startsWith("video/") || /\.(mp4|mov|m4v|avi|mkv|webm|mts|m2ts|3gp|wmv|flv|mpg|mpeg|ts)$/i.test(file.name);
+  file.type.startsWith("video/") || /\.(mp4|mov|m4v|avi|mkv|webm|mts|m2ts|3gp|wmv|flv|mpg|mpeg|ts|asf|dav)$/i.test(file.name);
 
 export const Dropzone = ({ onFile, compact = false, note = "Your first minute is free." }: Props) => {
   const input = useRef<HTMLInputElement>(null);
@@ -84,9 +84,10 @@ export const Dropzone = ({ onFile, compact = false, note = "Your first minute is
 
 const TIPS = (
   <ul className="mt-1.5 list-disc space-y-1 pl-5">
-    <li>Mount the camera high and keep it steady.</li>
+    <li>Mount the camera high, angled down at the scene, and keep it steady. Security cameras work well.</li>
     <li>Keep the whole road, path or doorway in view.</li>
-    <li>Daylight works best. Night footage needs good street lighting.</li>
+    <li>Daylight works best. Night footage needs good lighting.</li>
+    <li>Straight-down drone or aerial footage isn&apos;t supported.</li>
   </ul>
 );
 

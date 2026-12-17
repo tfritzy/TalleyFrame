@@ -147,7 +147,7 @@ export default function HomePage() {
         <h2 id="uses-heading" className="text-2xl font-semibold tracking-tight">
           What people count
         </h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {USE_CASES.map((u) => (
             <Link key={u.slug} href={`/uses/${u.slug}`} className="group rounded-lg border border-gray-200 p-5 hover:border-gray-300 hover:bg-gray-50">
               <h3 className="font-semibold group-hover:text-accent">{u.short}</h3>

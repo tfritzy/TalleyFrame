@@ -67,6 +67,33 @@ export const USE_CASES: UseCase[] = [
     ],
   },
   {
+    slug: "security-camera-footage",
+    short: "Security camera footage",
+    title: "Count people and vehicles in security camera footage",
+    description:
+      "Upload recorded security camera footage and count the people and vehicles that pass a door, a gate or a driveway, by direction and hour.",
+    headline: "Count people and vehicles in security camera footage",
+    intro:
+      "Export a recording from your camera or recorder, upload it, and draw a line across the door, gate or driveway. Tallyframe counts everyone and everything that crosses, by direction and time of day.",
+    targets: ["People", "Cars", "Trucks", "Bikes"],
+    setup: [
+      "Export the recording as MP4 from your recorder or its player. Most other video files work too.",
+      "Draw a line across the doorway, gate or driveway and name the two directions, like In and Out.",
+      "Set the time the recording started so the table shows real clock times.",
+    ],
+    outputs: [
+      "People and vehicles in and out, by 15 minutes or by hour",
+      "The busiest hour",
+      "A CSV of every crossing with its time",
+      "A playback to check any count",
+    ],
+    tips: [
+      "A camera mounted high on a wall and angled down works best.",
+      "Check the preview frames before you start, especially for night or black and white footage.",
+      "Straight-down drone or aerial footage isn't supported.",
+    ],
+  },
+  {
     slug: "bike-counts",
     short: "Bike counts",
     title: "Bike lane and trail counts from video",

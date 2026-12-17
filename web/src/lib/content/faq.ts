@@ -10,7 +10,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: "How accurate are the counts?",
-    a: "It depends on the video. Counts are most reliable on clear daytime video from a camera that is high and still, with objects that cross the line one at a time. Accuracy drops when objects are small, hidden behind each other, or in the dark. Every count comes with a playback that shows each box and crossing, so you can check any number yourself.",
+    a: "It depends on the video. Counts are most reliable on clear daytime video from a camera that is high, angled down and still, like a security camera, with objects that cross the line one at a time. Straight-down drone or aerial footage isn't supported, because cars and people seen from directly above are often missed. Accuracy drops when objects are small, hidden behind each other, or in the dark. Every count comes with a playback that shows each box and crossing, so you can check any number yourself.",
   },
   {
     q: "What does the Small or distant objects option do?",

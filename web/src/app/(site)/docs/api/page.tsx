@@ -117,7 +117,7 @@ curl -X POST https://tallyframe.app/api/v1/counts/$COUNT_ID/start \\
   -H "Authorization: Bearer $TALLYFRAME_KEY" -H "Content-Type: application/json" \\
   -d '{"billing": "plan"}'`}</Code>
           <p>
-            <code className="font-mono text-sm">billing</code> is <code className="font-mono text-sm">plan</code> to use your minutes, or <code className="font-mono text-sm">pay</code> to get a checkout link for this video. Targets can be any of the everyday objects in the app, or free text, which uses our open model (beta). <code className="font-mono text-sm">detail</code> is <code className="font-mono text-sm">standard</code> or <code className="font-mono text-sm">high</code>, which uses three times the minutes. If you run a preview first, the count uses the model the preview picked for your video, including footage filmed from above.
+            <code className="font-mono text-sm">billing</code> is <code className="font-mono text-sm">plan</code> to use your minutes, or <code className="font-mono text-sm">pay</code> to get a checkout link for this video. Targets can be any of the everyday objects in the app, or free text, which uses our open model (beta). <code className="font-mono text-sm">detail</code> is <code className="font-mono text-sm">standard</code> or <code className="font-mono text-sm">high</code>, which uses three times the minutes. If you run a preview first, the count uses the model the preview picked for your video.
           </p>
         </Section>
 

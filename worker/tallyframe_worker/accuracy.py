@@ -4,15 +4,14 @@ import tempfile
 import time
 from pathlib import Path
 
-from .pipeline import UserFacingError, detect, use_local_weights
+from .pipeline import detect, use_local_weights
 
 ARMS = {
-    "everyday": ("everyday", "standard", 0.25),
-    "open": ("open", "standard", 0.25),
-    "open-high": ("open", "high", 0.25),
-    "open-high-low": ("open", "high", 0.1),
-    "aerial": ("aerial", "standard", 0.25),
-    "aerial-high": ("aerial", "high", 0.25),
+    "everyday": ("everyday", "standard", 0.25, "default"),
+    "open": ("open", "standard", 0.25, "default"),
+    "open-high": ("open", "high", 0.25, "default"),
+    "everyday-loose": ("everyday", "standard", 0.25, "loose"),
+    "open-loose": ("open", "standard", 0.25, "loose"),
 }
 
 
@@ -23,11 +22,8 @@ def run_clip(clip: dict, data: bytes) -> dict:
         video.write_bytes(data)
         out: dict = {"id": clip["id"], "models": {}}
         for arm in clip.get("models", list(ARMS)):
-            model, detail, conf = ARMS[arm]
+            model, detail, conf, tracker = ARMS[arm]
             started = time.monotonic()
-            try:
-                tracks = detect(video, model, clip["classes"], detail, 0, None, lambda *a: None, conf)
-            except UserFacingError:
-                continue
+            tracks = detect(video, model, clip["classes"], detail, 0, None, lambda *a: None, conf, tracker)
             out["models"][arm] = {"tracks": tracks, "seconds": round(time.monotonic() - started, 1)}
         return out

@@ -46,6 +46,27 @@ def trim(raw: Path, dest: Path, clip: dict) -> None:
     )
 
 
+FONT = Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")
+
+
+def security_copy(video: Path, dest: Path) -> None:
+    stamp = f",drawtext=fontfile={FONT}:text='CAM 02  2026-12-17 %{{pts\\:hms}}':x=10:y=10:fontsize=18:fontcolor=white:box=1:boxcolor=black@0.5" if FONT.exists() else ""
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-an", "-vf", f"fps=8,scale='min(640,iw)':-2,format=gray{stamp},format=yuv420p",
+         "-c:v", "libx264", "-preset", "veryfast", "-crf", "36", str(dest)],
+        check=True,
+    )
+
+
+def expand(clips: list[dict]) -> list[dict]:
+    out = []
+    for clip in clips:
+        out.append(clip)
+        if clip.get("security"):
+            out.append({**clip, "id": f"{clip['id']}--cctv", "scene": f"{clip['scene']}, security copy", "base": clip["id"]})
+    return out
+
+
 def sheet(video: Path, dest: Path, clip: dict, every: float) -> None:
     frames = dest.parent / f"{clip['id']}-frames"
     frames.mkdir(exist_ok=True)
@@ -93,9 +114,12 @@ def main() -> None:
                 print("skipped", clip["id"], check["reason"], check)
                 continue
             print("ok", clip["id"], check)
+            if clip.get("security"):
+                security_copy(video, work / "videos" / f"{clip['id']}--cctv.mp4")
         except Exception as error:
             print("failed", clip["id"], error)
     (work / "motion.json").write_text(json.dumps(motion, indent=2))
+    (work / "clips.json").write_text(json.dumps(expand(clips), indent=2))
 
 
 if __name__ == "__main__":
