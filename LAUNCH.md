@@ -37,7 +37,7 @@ Every push to `main` deploys QA, or run the workflow by hand with target `qa`. A
 
 - reads the settings from the Railway `api` service and stops with a clear error if any are missing,
 - pushes the worker's settings to a Modal secret named after `MODAL_APP` and deploys that GPU worker,
-- deploys the API to Railway (migrations run before each release),
+- deploys the API to Railway (the API applies pending database migrations each time it starts),
 - builds the site and deploys it to the Cloudflare Pages project `tallyframe-qa`.
 
 Optional: add `CONTACT_EMAIL` on the `api` service, the support address shown on the Terms and Privacy pages.
