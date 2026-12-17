@@ -255,6 +255,15 @@ describe("headline", () => {
     expect(top.tiles).toHaveLength(1);
   });
 
+  it("splits a single line by direction", () => {
+    const top = headline(computeCounts(tracks, [line]), [line]);
+    expect(top.tiles.map((t) => [t.label, t.value])).toEqual([
+      ["Crossed Gate", 1],
+      ["Top to bottom", 1],
+      ["Bottom to top", 0],
+    ]);
+  });
+
   it("shows everything seen when there are no lines", () => {
     const top = headline(computeCounts(tracks, []));
     expect(top.tiles.map((t) => [t.label, t.value])).toEqual([["Total seen", 2], ["Cars", 1], ["People", 1]]);

@@ -16,9 +16,9 @@ interface Props {
 }
 
 const niceMax = (value: number): number => {
-  if (value <= 4) return 4;
+  if (value <= 10) return Math.max(2, Math.ceil(value / 2) * 2);
   const pow = 10 ** Math.floor(Math.log10(value));
-  for (const m of [1, 2, 2.5, 5, 10]) {
+  for (const m of [1, 2, 5, 10]) {
     if (m * pow >= value) return m * pow;
   }
   return 10 * pow;

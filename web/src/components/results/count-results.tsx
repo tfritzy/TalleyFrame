@@ -98,7 +98,7 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
     .sort((a, b) => b[1] - a[1])
     .map(([l]) => l);
   const allLabels = [...new Set([...labels, ...count.classes])];
-  const top = headline(results);
+  const top = headline(results, regions);
   const binChoices = [...new Set([defaultBin(duration), ...BIN_OPTIONS.filter((o) => o.seconds < duration).map((o) => o.seconds)])].sort(
     (a, b) => a - b,
   );
@@ -234,10 +234,24 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
           ))}
         </div>
         {regions.length > 0 && results.total > 0 && (
-          <p className="mt-3 text-sm text-gray-600">
-            {results.total === 1 ? "1 object was" : `${results.total.toLocaleString("en-US")} objects were`} seen anywhere in the
-            video, counted or not: {seenText}.
-          </p>
+          <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-gray-600">
+            <p>
+              {capitalize(seenText)} seen in the video
+              {onlyLine && lines.length === regions.length ? `, and ${lineCrossed.toLocaleString("en-US")} crossed ${onlyLine.name}` : ", counted or not"}.
+            </p>
+            {editable && !editing && !betterLine && (
+              <button
+                type="button"
+                className="font-medium text-accent hover:underline"
+                onClick={() => {
+                  setEditing(true);
+                  playerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+                }}
+              >
+                {lines.length > 1 ? "Move the lines and recount for free" : lines.length === 1 ? "Move the line and recount for free" : "Change the area and recount for free"}
+              </button>
+            )}
+          </div>
         )}
 
         {results.regions.length > 0 && (
@@ -316,129 +330,6 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
             </table>
           </div>
         )}
-      </section>
-
-      <section aria-labelledby="time-heading" className="print-break">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 id="time-heading" className="text-lg font-semibold">
-              Over time
-            </h2>
-            {peak && (
-              <p className="mt-1 text-sm text-gray-700">
-                Busiest {peakWindow === 3600 ? "hour" : "15 minutes"}:{" "}
-                <span className="font-medium">
-                  {at(peak.start, false)} to {at(peak.start + (peakWindow ?? 0), false)}
-                </span>
-                , {countOf(peak.count, labelFilter === "all" && allLabels.length !== 1 ? "object" : (labelFilter === "all" ? allLabels[0] : labelFilter))}
-              </p>
-            )}
-          </div>
-          <div className="no-print flex flex-wrap items-center gap-2">
-            {allLabels.length > 1 && (
-              <select
-                aria-label="Show"
-                className="h-9 rounded-md border border-gray-300 bg-white px-2 text-sm"
-                value={labelFilter}
-                onChange={(e) => setLabelFilter(e.target.value)}
-              >
-                <option value="all">Everything</option>
-                {allLabels.map((l) => (
-                  <option key={l} value={l}>
-                    {capitalize(plural(l))}
-                  </option>
-                ))}
-              </select>
-            )}
-            {binChoices.length > 1 && (
-              <div className="inline-flex rounded-md border border-gray-300 p-0.5" role="group" aria-label="Interval">
-                {binChoices.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    aria-pressed={bin === s}
-                    onClick={() => setBin(s)}
-                    className={`h-8 rounded px-2.5 text-sm ${bin === s ? "bg-gray-900 text-white" : "text-gray-700 hover:bg-gray-100"}`}
-                  >
-                    {binLabel(s)}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-        {dateLabel && <p className="mt-1 text-sm text-gray-500">{dateLabel}</p>}
-        <div className="mt-4 rounded-lg border border-gray-200 p-3 sm:p-4">
-          <IntervalChart
-            unit={unitWord}
-            title={`Chart of ${unitWord} counted every ${binLabel(bin)}`}
-            bins={table.rows.map((row) => ({
-              label: at(row.start, bin < 60),
-              total: row.total,
-              parts: table.columns.map((c) => ({ name: c.name, value: row.values[c.key] ?? 0 })),
-            }))}
-          />
-        </div>
-        <button type="button" className="no-print mt-3 text-sm font-medium text-accent hover:underline" onClick={() => setShowTable((s) => !s)}>
-          {showTable ? "Hide the table" : "Show as a table"}
-        </button>
-        <div className={`${showTable ? "" : "hidden print:block"} mt-3 overflow-x-auto rounded-lg border border-gray-200`}>
-          <table className="tabular w-full text-sm">
-            <thead className="bg-gray-50 text-gray-600">
-              <tr>
-                <th scope="col" className="whitespace-nowrap px-3 py-2 text-left font-medium">
-                  {start ? "Time" : "Video time"}
-                </th>
-                {table.columns.map((c) => (
-                  <th key={c.key} scope="col" className="whitespace-nowrap px-3 py-2 text-right font-medium">
-                    {c.name}
-                  </th>
-                ))}
-                {table.columns.length > 1 && (
-                  <th scope="col" className="px-3 py-2 text-right font-medium">
-                    Total
-                  </th>
-                )}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {table.rows.map((row) => (
-                <tr key={row.start}>
-                  <th scope="row" className="whitespace-nowrap px-3 py-1.5 text-left font-normal text-gray-700">
-                    {at(row.start, bin < 60)} to {at(row.end, bin < 60)}
-                  </th>
-                  {table.columns.map((c) => (
-                    <td key={c.key} className="px-3 py-1.5 text-right">
-                      {row.values[c.key] ?? 0}
-                    </td>
-                  ))}
-                  {table.columns.length > 1 && <td className="px-3 py-1.5 text-right font-medium">{row.total}</td>}
-                </tr>
-              ))}
-            </tbody>
-            <tfoot className="border-t border-gray-300 bg-gray-50 font-semibold">
-              <tr>
-                <th scope="row" className="px-3 py-2 text-left">
-                  Total
-                </th>
-                {table.columns.map((c) => (
-                  <td key={c.key} className="px-3 py-2 text-right">
-                    {table.rows.reduce((n, r) => n + (r.values[c.key] ?? 0), 0)}
-                  </td>
-                ))}
-                {table.columns.length > 1 && <td className="px-3 py-2 text-right">{table.rows.reduce((n, r) => n + r.total, 0)}</td>}
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-        <div className="no-print mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          <a className="font-medium text-accent hover:underline" href={`/api/v1/counts/${count.id}/intervals.csv?bin=${bin}${tz ? `&tz=${encodeURIComponent(tz)}` : ""}${shareQuery}`}>
-            Download table (CSV)
-          </a>
-          <a className="font-medium text-accent hover:underline" href={`/api/v1/counts/${count.id}/events.csv?${tz ? `tz=${encodeURIComponent(tz)}` : ""}${shareQuery}`}>
-            Download every count (CSV)
-          </a>
-        </div>
       </section>
 
       <section aria-labelledby="check-heading" className="no-print">
@@ -627,6 +518,129 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
             </ol>
             <p className="mt-2 text-xs text-gray-500">Times are {start ? `clock times${tz ? ` in ${tz.replace(/_/g, " ")}` : ""}` : count.trimStart > 0 ? `from the start of the counted part, which begins ${formatDuration(count.trimStart)} into the video` : "from the start of the video"}.</p>
           </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="time-heading" className="print-break">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="time-heading" className="text-lg font-semibold">
+              Over time
+            </h2>
+            {peak && (
+              <p className="mt-1 text-sm text-gray-700">
+                Busiest {peakWindow === 3600 ? "hour" : "15 minutes"}:{" "}
+                <span className="font-medium">
+                  {at(peak.start, false)} to {at(peak.start + (peakWindow ?? 0), false)}
+                </span>
+                , {countOf(peak.count, labelFilter === "all" && allLabels.length !== 1 ? "object" : (labelFilter === "all" ? allLabels[0] : labelFilter))}
+              </p>
+            )}
+          </div>
+          <div className="no-print flex flex-wrap items-center gap-2">
+            {allLabels.length > 1 && (
+              <select
+                aria-label="Show"
+                className="h-9 rounded-md border border-gray-300 bg-white px-2 text-sm"
+                value={labelFilter}
+                onChange={(e) => setLabelFilter(e.target.value)}
+              >
+                <option value="all">Everything</option>
+                {allLabels.map((l) => (
+                  <option key={l} value={l}>
+                    {capitalize(plural(l))}
+                  </option>
+                ))}
+              </select>
+            )}
+            {binChoices.length > 1 && (
+              <div className="inline-flex rounded-md border border-gray-300 p-0.5" role="group" aria-label="Interval">
+                {binChoices.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    aria-pressed={bin === s}
+                    onClick={() => setBin(s)}
+                    className={`h-8 rounded px-2.5 text-sm ${bin === s ? "bg-gray-900 text-white" : "text-gray-700 hover:bg-gray-100"}`}
+                  >
+                    {binLabel(s)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        {dateLabel && <p className="mt-1 text-sm text-gray-500">{dateLabel}</p>}
+        <div className="mt-4 rounded-lg border border-gray-200 p-3 sm:p-4">
+          <IntervalChart
+            unit={unitWord}
+            title={`Chart of ${unitWord} counted every ${binLabel(bin)}`}
+            bins={table.rows.map((row) => ({
+              label: at(row.start, bin < 60),
+              total: row.total,
+              parts: table.columns.map((c) => ({ name: c.name, value: row.values[c.key] ?? 0 })),
+            }))}
+          />
+        </div>
+        <button type="button" className="no-print mt-3 text-sm font-medium text-accent hover:underline" onClick={() => setShowTable((s) => !s)}>
+          {showTable ? "Hide the table" : "Show as a table"}
+        </button>
+        <div className={`${showTable ? "" : "hidden print:block"} mt-3 overflow-x-auto rounded-lg border border-gray-200`}>
+          <table className="tabular w-full text-sm">
+            <thead className="bg-gray-50 text-gray-600">
+              <tr>
+                <th scope="col" className="whitespace-nowrap px-3 py-2 text-left font-medium">
+                  {start ? "Time" : "Video time"}
+                </th>
+                {table.columns.map((c) => (
+                  <th key={c.key} scope="col" className="whitespace-nowrap px-3 py-2 text-right font-medium">
+                    {c.name}
+                  </th>
+                ))}
+                {table.columns.length > 1 && (
+                  <th scope="col" className="px-3 py-2 text-right font-medium">
+                    Total
+                  </th>
+                )}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {table.rows.map((row) => (
+                <tr key={row.start}>
+                  <th scope="row" className="whitespace-nowrap px-3 py-1.5 text-left font-normal text-gray-700">
+                    {at(row.start, bin < 60)} to {at(row.end, bin < 60)}
+                  </th>
+                  {table.columns.map((c) => (
+                    <td key={c.key} className="px-3 py-1.5 text-right">
+                      {row.values[c.key] ?? 0}
+                    </td>
+                  ))}
+                  {table.columns.length > 1 && <td className="px-3 py-1.5 text-right font-medium">{row.total}</td>}
+                </tr>
+              ))}
+            </tbody>
+            <tfoot className="border-t border-gray-300 bg-gray-50 font-semibold">
+              <tr>
+                <th scope="row" className="px-3 py-2 text-left">
+                  Total
+                </th>
+                {table.columns.map((c) => (
+                  <td key={c.key} className="px-3 py-2 text-right">
+                    {table.rows.reduce((n, r) => n + (r.values[c.key] ?? 0), 0)}
+                  </td>
+                ))}
+                {table.columns.length > 1 && <td className="px-3 py-2 text-right">{table.rows.reduce((n, r) => n + r.total, 0)}</td>}
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div className="no-print mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <a className="font-medium text-accent hover:underline" href={`/api/v1/counts/${count.id}/intervals.csv?bin=${bin}${tz ? `&tz=${encodeURIComponent(tz)}` : ""}${shareQuery}`}>
+            Download table (CSV)
+          </a>
+          <a className="font-medium text-accent hover:underline" href={`/api/v1/counts/${count.id}/events.csv?${tz ? `tz=${encodeURIComponent(tz)}` : ""}${shareQuery}`}>
+            Download every count (CSV)
+          </a>
         </div>
       </section>
     </div>

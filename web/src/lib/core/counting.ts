@@ -647,7 +647,7 @@ export interface Headline {
 
 const regionVerb = (r: RegionResult): string => (r.kind === "line" ? `Crossed ${r.name}` : `In ${r.name}`);
 
-export const headline = (results: Pick<CountResults, "totals" | "total" | "regions">): Headline => {
+export const headline = (results: Pick<CountResults, "totals" | "total" | "regions">, regions: Region[] = []): Headline => {
   const byCount = (entries: [string, number][]) => entries.filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
   if (results.regions.length === 0) {
     const labels = byCount(Object.entries(results.totals));
@@ -667,10 +667,19 @@ export const headline = (results: Pick<CountResults, "totals" | "total" | "regio
   const labels = byCount(
     Object.entries(r.byLabel).map(([l, v]): [string, number] => [l, typeof v === "number" ? v : v.forward + v.backward]),
   );
+  const source = regions.find((x) => x.id === r.id);
+  const directions =
+    r.kind === "line" && source?.kind === "line" && r.total > 0
+      ? [
+          { key: `${r.id}:forward`, label: directionNames(source).forward, value: r.forward },
+          { key: `${r.id}:backward`, label: directionNames(source).backward, value: r.backward },
+        ]
+      : [];
   return {
     counted,
     tiles: [
       { key: r.id, label: regionVerb(r), value: r.total },
+      ...directions,
       ...(labels.length > 1 ? labels.map(([l, n]) => ({ key: l, label: capitalize(plural(l)), value: n })) : []),
     ],
   };

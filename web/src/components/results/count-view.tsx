@@ -266,18 +266,37 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
             </p>
           </div>
           {own && done && !count.locked && (
-            <div className="no-print flex flex-wrap gap-2">
-              <button type="button" className={buttonClass("secondary", "sm")} onClick={() => window.print()}>
-                Save as PDF
-              </button>
+            <div className="no-print flex items-center gap-2">
               {!count.shareToken && (
                 <button type="button" className={buttonClass("secondary", "sm")} onClick={() => setShare(true)} disabled={shareBusy}>
                   Share
                 </button>
               )}
-              <button type="button" className={buttonClass("ghost", "sm", "text-red-700 hover:bg-red-50")} onClick={remove}>
-                Delete
-              </button>
+              <details className="relative">
+                <summary className={buttonClass("secondary", "sm", "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>More</summary>
+                <div className="absolute right-0 z-20 mt-1 w-44 rounded-md border border-gray-200 bg-white py-1 shadow-sm">
+                  <button
+                    type="button"
+                    className="block w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-gray-50"
+                    onClick={(e) => {
+                      e.currentTarget.closest("details")?.removeAttribute("open");
+                      window.print();
+                    }}
+                  >
+                    Save as PDF
+                  </button>
+                  <button
+                    type="button"
+                    className="block w-full px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50"
+                    onClick={(e) => {
+                      e.currentTarget.closest("details")?.removeAttribute("open");
+                      remove();
+                    }}
+                  >
+                    Delete count
+                  </button>
+                </div>
+              </details>
             </div>
           )}
         </div>
