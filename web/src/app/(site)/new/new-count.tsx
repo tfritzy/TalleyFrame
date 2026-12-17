@@ -595,11 +595,27 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
               {ready && previewLoading && <p className="text-gray-600">Checking a few frames for what you picked…</p>}
               {ready && !previewLoading && previewError && <p className="text-amber-800">{previewError}</p>}
               {ready && !previewLoading && preview && totalFound === 0 && (
-                <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">
-                  {cameraView === "side"
-                    ? "We didn't find anything you picked in these frames. If the camera looks straight down, turn on that option under What to count. If the objects are small or far away, try High accuracy."
-                    : "We didn't find anything you picked in these frames. Check what to count, or try High accuracy if the objects are small or far from the camera."}
-                </p>
+                <div className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">
+                  {cameraView === "side" ? (
+                    <>
+                      <p>
+                        {"We didn't find anything you picked in these frames. If this was filmed from above, like a drone, try the setting for that. If the objects are small or far away, try High accuracy."}
+                      </p>
+                      <button
+                        type="button"
+                        className={`${buttonClass("secondary", "sm")} mt-2`}
+                        onClick={() => {
+                          setCameraView("overhead");
+                          setProblem(null);
+                        }}
+                      >
+                        It was filmed from above
+                      </button>
+                    </>
+                  ) : (
+                    <p>{"We didn't find anything you picked in these frames. Check what to count, or try High accuracy if the objects are small or far from the camera."}</p>
+                  )}
+                </div>
               )}
             </div>
 
@@ -680,8 +696,8 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
                   className="mt-1 h-4 w-4 accent-[var(--color-accent)]"
                 />
                 <span>
-                  <span className="block text-sm font-medium text-gray-900">The camera looks straight down</span>
-                  <span className="block text-sm text-gray-600">For drone and ceiling cameras. Things look different from above, so we use a model made for that.</span>
+                  <span className="block text-sm font-medium text-gray-900">Filmed from above, like a drone</span>
+                  <span className="block text-sm text-gray-600">Also for ceiling cameras. Things look different from above, so we use a model made for that view.</span>
                 </span>
               </label>
             </section>
