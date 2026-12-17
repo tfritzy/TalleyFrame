@@ -1,3 +1,4 @@
+import { gunzipSync } from "node:zlib";
 import { handle, forbidden, notFound } from "@/lib/server/errors";
 import { requireActor } from "@/lib/server/actor";
 import { getJob, getShared } from "@/lib/server/jobs";
@@ -18,10 +19,9 @@ export const GET = handle(async (request: Request, { params }: { params: Promise
   if (row.status !== "done" || !row.tracksKey) throw notFound("These results aren't ready yet.");
   const body = await storage().getObject(row.tracksKey);
   if (!body) throw notFound("These results are no longer available.");
-  return new Response(new Uint8Array(body), {
+  return new Response(new Uint8Array(body[0] === 0x1f && body[1] === 0x8b ? gunzipSync(body) : body), {
     headers: {
       "Content-Type": "application/json",
-      "Content-Encoding": "gzip",
       "Cache-Control": "private, max-age=3600",
     },
   });

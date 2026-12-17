@@ -789,7 +789,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
                   <div className="h-full bg-accent transition-[width]" style={{ width: `${percent}%` }} />
                 </div>
               )}
-              <p className="truncate text-gray-800">{summaryLine}</p>
+              <p className="text-gray-800">{summaryLine}</p>
               {detail === "high" && ready && <p className="text-xs text-gray-500">High accuracy uses 3 times the minutes.</p>}
             </div>
             <button type="button" className={buttonClass("primary", "lg", "shrink-0")} disabled={!canStart} onClick={() => start(mainChoice)}>

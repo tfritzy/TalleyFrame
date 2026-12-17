@@ -99,7 +99,9 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
     fetch(tracksUrl, { credentials: "same-origin" })
       .then(async (r) => {
         if (!r.ok) throw new Error("We couldn't load the detailed results.");
-        const data: Tracks = await r.json();
+        const data: Tracks = await r.json().catch(() => {
+          throw new Error("We couldn't load the detailed results. Try reloading the page.");
+        });
         if (!cancelled) setTracks(data);
       })
       .catch((error: unknown) => {
@@ -225,12 +227,12 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
                 </button>
               </form>
             ) : (
-              <h1 className="break-words text-2xl font-semibold tracking-tight">
-                {count.name}
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h1 className="min-w-0 break-words text-2xl font-semibold tracking-tight">{count.name}</h1>
                 {own && (
                   <button
                     type="button"
-                    className="no-print ml-2 align-middle text-sm font-normal text-accent hover:underline"
+                    className="no-print text-sm text-gray-600 underline-offset-2 hover:text-gray-900 hover:underline"
                     onClick={() => {
                       setNameDraft(count.name);
                       setRenaming(true);
@@ -239,7 +241,7 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
                     Rename
                   </button>
                 )}
-              </h1>
+              </div>
             )}
             <p className="mt-1 text-sm text-gray-600">
               {targetText}

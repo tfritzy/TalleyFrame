@@ -25,13 +25,6 @@ body {
   outline-offset: 2px;
 }
 
-input,
-select,
-textarea,
-button {
-  font: inherit;
-}
-
 .tabular {
   font-variant-numeric: tabular-nums;
 }
