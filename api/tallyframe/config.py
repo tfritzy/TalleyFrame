@@ -33,6 +33,7 @@ class Settings:
     weights_open: str
     device: str
     run_maintenance: bool
+    proxy_secret: str
 
     @property
     def is_dev(self) -> bool:
@@ -74,6 +75,7 @@ def get_settings() -> Settings:
         weights_open=_env("WEIGHTS_OPEN", "yoloe-11l-seg.pt"),
         device=_env("DEVICE", ""),
         run_maintenance=_env("RUN_MAINTENANCE", "true").lower() in ("1", "true", "yes"),
+        proxy_secret=_env("PROXY_SECRET"),
     )
 
 

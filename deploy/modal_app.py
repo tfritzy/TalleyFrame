@@ -7,6 +7,7 @@ API_DIR = Path(__file__).resolve().parent.parent / "api"
 APP_NAME = os.environ.get("MODAL_APP") or "tallyframe"
 SECRET = modal.Secret.from_name(APP_NAME)
 GPU = os.environ.get("TALLYFRAME_GPU", "L4")
+MAX_CONTAINERS = None if APP_NAME == "tallyframe" else 1
 
 RUNTIME_ENV = {
     "APP_ENV": "production",
@@ -62,6 +63,7 @@ worker_image = (
     image=worker_image,
     secrets=[SECRET],
     gpu=GPU,
+    max_containers=MAX_CONTAINERS,
     timeout=8 * 60 * 60,
     retries=modal.Retries(max_retries=2, initial_delay=15.0, backoff_coefficient=2.0),
     scaledown_window=60,

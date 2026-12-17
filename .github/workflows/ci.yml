@@ -139,4 +139,5 @@ jobs:
           export CLOUDFLARE_ACCOUNT_ID="$R2_ACCOUNT_ID"
           printf 'name = "%s"\npages_build_output_dir = "dist"\ncompatibility_date = "2026-12-01"\n\n[vars]\nAPI_ORIGIN = "%s"\n' "$PAGES_PROJECT" "$API_ORIGIN" > wrangler.toml
           npx wrangler pages project create "$PAGES_PROJECT" --production-branch main || true
+          if [ -n "${PROXY_SECRET:-}" ]; then printf '%s' "$PROXY_SECRET" | npx wrangler pages secret put PROXY_SECRET --project-name "$PAGES_PROJECT"; fi
           npx wrangler pages deploy dist --project-name "$PAGES_PROJECT" --branch main

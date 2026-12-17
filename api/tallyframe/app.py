@@ -1,3 +1,4 @@
+import hmac
 import logging
 import time
 from collections.abc import AsyncIterator
@@ -23,6 +24,7 @@ log = logging.getLogger("tallyframe.api")
 
 SESSION_COOKIE = "tf_session"
 CSRF_HEADER = "x-requested-with"
+PROXY_HEADER = "x-proxy-secret"
 API_RATE_PER_MINUTE = 120
 
 
@@ -69,6 +71,14 @@ def create_app() -> FastAPI:
     @app.exception_handler(RateLimited)
     def _rate_limited(_: Request, __: RateLimited) -> JSONResponse:
         return JSONResponse({"error": "Too many requests. Slow down and try again shortly."}, status_code=429)
+
+    @app.middleware("http")
+    async def _proxy_only(request: Request, call_next: Any) -> Response:
+        if settings.proxy_secret and request.url.path != "/v1/health":
+            given = request.headers.get(PROXY_HEADER, "")
+            if not hmac.compare_digest(given.encode(), settings.proxy_secret.encode()):
+                return JSONResponse({"error": "Not found."}, status_code=404)
+        return await call_next(request)
 
     @app.middleware("http")
     async def _headers(request: Request, call_next: Any) -> Response:

@@ -23,9 +23,13 @@ The app's settings live on Railway, as variables on each project's `api` service
 
 Variables on the QA `api` service (project `tallyframe`):
 
-`PUBLIC_URL` (`https://qa.tallyframe.app`), `SECRET_KEY`, `DATABASE_URL` (references Postgres), `WORKER_DATABASE_URL` (references the Postgres TCP proxy), `API_ORIGIN`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (for the QA webhook), `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `RESEND_API_KEY`, `EMAIL_FROM` (`Tallyframe QA <qa@tallyframe.app>`), `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`, `MODAL_APP` (`tallyframe-qa`).
+`PUBLIC_URL` (`https://qa.tallyframe.app`), `SECRET_KEY`, `DATABASE_URL` (references Postgres), `WORKER_DATABASE_URL` (references the Postgres TCP proxy), `API_ORIGIN`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (for the QA webhook), `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `RESEND_API_KEY`, `EMAIL_FROM` (`Tallyframe QA <qa@tallyframe.app>`), `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`, `MODAL_APP` (`tallyframe-qa`), `PROXY_SECRET`.
 
 ## QA deploys
+
+QA is private. Cloudflare Access lets only Tyler's email open `qa.tallyframe.app` and `tallyframe-qa.pages.dev` (sign in with a one-time code by email); only the Stripe webhook path is left open. Its GPU worker runs one container at a time, so extra counts wait in line. Production scales normally.
+
+Both `api` services have a `PROXY_SECRET` variable. The deploy gives the same value to the site, which sends it with every API call, and the API refuses requests without it (except `/v1/health`). That keeps the Railway addresses from going around the site.
 
 QA is fully set up. The GitHub secrets `RAILWAY_TOKEN` (a project token for the `tallyframe` project's `production` environment) and `CLOUDFLARE_API_TOKEN` (a custom token with **Account → Cloudflare Pages → Edit**, covering both Pages projects) are in place, and Modal has a payment method.
 
@@ -40,7 +44,7 @@ Optional: add `CONTACT_EMAIL` on the `api` service, the support address shown on
 
 Variables on the production `api` service (project `tallyframe-qa`):
 
-`PUBLIC_URL` (`https://tallyframe.app`), `SECRET_KEY` (its own), `DATABASE_URL`, `WORKER_DATABASE_URL`, `API_ORIGIN` (`https://api-production-89c64e6f.up.railway.app`), `R2_ACCOUNT_ID`, `R2_BUCKET`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `RESEND_API_KEY`, `EMAIL_FROM` (`Tallyframe <hello@tallyframe.app>`), `MODAL_APP` (`tallyframe`), and a `STRIPE_WEBHOOK_SECRET` that still holds the QA webhook's secret.
+`PUBLIC_URL` (`https://tallyframe.app`), `SECRET_KEY` (its own), `DATABASE_URL`, `WORKER_DATABASE_URL`, `API_ORIGIN` (`https://api-production-89c64e6f.up.railway.app`), `R2_ACCOUNT_ID`, `R2_BUCKET`, `STRIPE_PRICE_STARTER`, `STRIPE_PRICE_PRO`, `RESEND_API_KEY`, `EMAIL_FROM` (`Tallyframe <hello@tallyframe.app>`), `MODAL_APP` (`tallyframe`), `PROXY_SECRET`, and a `STRIPE_WEBHOOK_SECRET` that still holds the QA webhook's secret.
 
 ## What's left for production
 
