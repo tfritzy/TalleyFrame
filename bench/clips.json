@@ -43,20 +43,6 @@
     "security": true
   },
   {
-    "id": "mk-4343-crossroads-traffic",
-    "mixkit": 4343,
-    "scene": "street",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus",
-      "person"
-    ],
-    "security": true
-  },
-  {
     "id": "mk-4338-junction-night",
     "mixkit": 4338,
     "scene": "street, night",
@@ -398,10 +384,26 @@
     "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
     "classes": [
       "car",
-      "truck",
-      "bus",
       "person"
-    ]
+    ],
+    "lines": [
+      {
+        "name": "drive",
+        "a": {
+          "x": 0.3,
+          "y": 0.55
+        },
+        "b": {
+          "x": 0.72,
+          "y": 0.55
+        }
+      }
+    ],
+    "truth": {
+      "drive": {
+        "car": 1
+      }
+    }
   },
   {
     "id": "meva-g436-30min",
@@ -426,10 +428,70 @@
     "page": "https://mevadata.org",
     "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
     "classes": [
+      "car"
+    ],
+    "lines": [
+      {
+        "name": "drive",
+        "a": {
+          "x": 0.3,
+          "y": 0.55
+        },
+        "b": {
+          "x": 0.72,
+          "y": 0.55
+        }
+      }
+    ],
+    "truth": {
+      "drive": {
+        "car": 3
+      }
+    }
+  },
+  {
+    "id": "meva-g436-cars-20min",
+    "parts": [
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.10-55-00.11-00-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-00-00.11-05-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-05-00.11-10-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-10-00.11-15-00.hospital.G436.r13.avi"
+    ],
+    "scene": "real security camera, hospital driveway at a checkpoint, 20 minutes unedited",
+    "start": 0,
+    "end": 1200,
+    "crf": 26,
+    "sheetEvery": 60,
+    "motionEvery": 30,
+    "page": "https://mevadata.org",
+    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
+    "classes": [
       "car",
-      "truck",
-      "bus",
-      "person"
+      "truck"
+    ],
+    "security": false,
+    "lines": [
+      {
+        "name": "drive",
+        "a": {
+          "x": 0.3,
+          "y": 0.55
+        },
+        "b": {
+          "x": 0.72,
+          "y": 0.55
+        }
+      }
+    ],
+    "truth": {
+      "drive": {
+        "car": 18
+      }
+    },
+    "models": [
+      "everyday",
+      "everyday-loose",
+      "open-loose"
     ]
   }
 ]
