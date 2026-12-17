@@ -81,7 +81,7 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
   const [showTable, setShowTable] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
-  const tz = useMemo(() => timeZone(), []);
+  const tz = useMemo(() => count.timeZone ?? timeZone(), [count.timeZone]);
 
   const results = useMemo(() => computeCounts(tracks, regions), [tracks, regions]);
   const index = useMemo(() => indexTracks(tracks), [tracks]);
@@ -257,7 +257,7 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
           </div>
         )}
 
-        {results.regions.length > 0 && (
+        {results.regions.length > 0 && !(onlyLine && regions.length === 1 && labels.length <= 1) && (
           <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200">
             <table className="tabular w-full min-w-[28rem] text-sm">
               <thead className="bg-gray-50 text-left text-gray-600">
@@ -519,7 +519,7 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
                 </li>
               )}
             </ol>
-            <p className="mt-2 text-xs text-gray-500">Times are {start ? `clock times${tz ? ` in ${tz.replace(/_/g, " ")}` : ""}` : count.trimStart > 0 ? `from the start of the counted part, which begins ${formatDuration(count.trimStart)} into the video` : "from the start of the video"}.</p>
+            <p className="mt-2 text-xs text-gray-500">Times are {start ? "the time of day in the video" : count.trimStart > 0 ? `from the start of the counted part, which begins ${formatDuration(count.trimStart)} into the video` : "from the start of the video"}.</p>
           </div>
         </div>
       </section>

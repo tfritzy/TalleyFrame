@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { authClient } from "@/lib/auth-client";
 import { buttonClass } from "./ui";
 
 const siteLinks = [
@@ -12,21 +10,12 @@ const siteLinks = [
   { href: "/faq", label: "FAQ" },
 ];
 
-const appLinks = [
-  { href: "/app/counts", label: "Counts" },
-  { href: "/app/billing", label: "Billing" },
-  { href: "/app/account", label: "Account" },
-];
-
-export const HeaderNav = () => {
-  const { data, isPending } = authClient.useSession();
+export const HeaderNav = ({ pending }: { pending: boolean }) => {
   const [open, setOpen] = useState(false);
-  const path = usePathname();
-  const signedIn = Boolean(data?.user);
-  const links = signedIn ? appLinks : siteLinks;
+  const links = siteLinks;
   return (
     <>
-      <nav className={`hidden items-center gap-1 md:flex ${isPending ? "invisible" : ""}`} aria-label="Main">
+      <nav className={`hidden items-center gap-1 md:flex ${pending ? "invisible" : ""}`} aria-label="Main">
         {links.map((l) => (
           <Link key={l.href} href={l.href} className="rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-100">
             {l.label}
@@ -34,14 +23,8 @@ export const HeaderNav = () => {
         ))}
       </nav>
       <div className="flex items-center gap-2">
-        {isPending ? (
+        {pending ? (
           <span className="h-8 w-24" />
-        ) : signedIn ? (
-          path !== "/new" && (
-            <Link href="/new" className={buttonClass("primary", "sm")}>
-              New count
-            </Link>
-          )
         ) : (
           <>
             <Link href="/sign-in" className="hidden rounded-md px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 sm:block">
@@ -76,11 +59,9 @@ export const HeaderNav = () => {
               {l.label}
             </Link>
           ))}
-          {!signedIn && (
-            <Link href="/sign-in" onClick={() => setOpen(false)} className="block rounded-md px-2 py-3 text-gray-800">
-              Sign in
-            </Link>
-          )}
+          <Link href="/sign-in" onClick={() => setOpen(false)} className="block rounded-md px-2 py-3 text-gray-800">
+            Sign in
+          </Link>
         </div>
       )}
     </>

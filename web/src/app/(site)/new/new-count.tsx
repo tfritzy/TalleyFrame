@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { MIN_TRACK_POINTS, lineCrossings, movingTracks, suggestLine, type LineRegion, type Region } from "@/lib/core/counting";
 import { PAY_PER_VIDEO, PLANS, formatCents, formatDuration, formatMinutes, quote, type Detail } from "@/lib/core/plans";
 import { countOf } from "@/lib/core/text";
-import type { CameraView } from "@/lib/core/targets";
+import { SUGGESTIONS, type CameraView } from "@/lib/core/targets";
 import { authClient } from "@/lib/auth-client";
 import { api, errorMessage, RequestError } from "@/lib/client/api";
 import { clearPendingFile, peekPendingFile } from "@/lib/client/pending";
@@ -14,7 +14,7 @@ import type { BillingInfo, CountInfo, PreviewResult, VideoInfo } from "@/lib/cli
 import { startUpload, type UploadHandle } from "@/lib/client/upload";
 import { AuthForm, type AuthMode } from "@/components/auth/auth-form";
 import { Dialog } from "@/components/dialog";
-import { Dropzone, GoodCountTips } from "@/components/dropzone";
+import { Dropzone, GoodCountTipsToggle } from "@/components/dropzone";
 import { RegionEditor, newArea, newLine, type OverlayBox } from "@/components/region-editor";
 import { RegionList } from "@/components/region-list";
 import { TargetPicker } from "@/components/target-picker";
@@ -50,12 +50,56 @@ const formatBytes = (bytes: number): string => {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 };
 
-const toLocalInput = (iso: string | null): string => {
+const CHIP_VALUES = SUGGESTIONS.map((s) => s.value);
+
+const seenByLabel = (p: PreviewResult): Map<string, number> => {
+  const seen = new Map<string, number>();
+  for (const f of p.frames) {
+    const inFrame = new Map<string, number>();
+    for (const b of f.boxes) inFrame.set(b.label, (inFrame.get(b.label) ?? 0) + 1);
+    for (const [label, n] of inFrame) seen.set(label, Math.max(seen.get(label) ?? 0, n));
+  }
+  const ids = new Map<string, Set<number>>();
+  for (const t of p.tracks) {
+    const label = p.labels[t.label];
+    if (!label) continue;
+    if (!ids.has(label)) ids.set(label, new Set());
+    ids.get(label)?.add(t.id);
+  }
+  for (const [label, set] of ids) seen.set(label, Math.max(seen.get(label) ?? 0, set.size));
+  return seen;
+};
+
+const onlyLabels = (p: PreviewResult, keep: string[]): PreviewResult => ({
+  ...p,
+  frames: p.frames.map((f) => ({ ...f, boxes: f.boxes.filter((b) => keep.includes(b.label)) })),
+  tracks: p.tracks.filter((t) => keep.includes(p.labels[t.label] ?? "")),
+});
+
+const browserZone = (): string | null => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? null;
+  } catch {
+    return null;
+  }
+};
+
+const toLocalInput = (iso: string | null, timeZone?: string | null): string => {
   if (!iso) return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timeZone ?? undefined,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(d);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "00";
+  return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}:${get("second")}`;
 };
 
 const fromLocalInput = (value: string): string | null => {
@@ -114,7 +158,8 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
   const [name, setName] = useState(() => (initial && !initial.cellular ? baseName(initial.file.name) : ""));
   const touched = useRef({ recordedAt: false, name: false });
 
-  const [preview, setPreview] = useState<PreviewResult | null>(null);
+  const [rawPreview, setPreview] = useState<PreviewResult | null>(null);
+  const targetsTouched = useRef(false);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const previewSeq = useRef(0);
@@ -233,13 +278,14 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
         setVideo(v);
         setLocalUrl(v.sourceUrl);
         if (v.width && v.height) setMediaAspect(v.width / v.height);
+        targetsTouched.current = true;
         setTargets(count.targets);
         setRegions(count.regions);
         setDetail(count.detail);
         setCameraView(count.view);
         setName(count.name);
         touched.current = { recordedAt: true, name: true };
-        setRecordedAt(toLocalInput(count.recordedAt));
+        setRecordedAt(toLocalInput(count.recordedAt, count.timeZone));
         const duration = v.durationSeconds ?? count.durationSeconds ?? 0;
         setMediaDuration(duration);
         setTrim({ start: count.trimStart, end: count.trimEnd ?? duration });
@@ -279,7 +325,8 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
   }, [file, video, uploadError]);
 
   const ready = video?.status === "ready";
-  const targetKey = targets.join("|");
+  const scanAll = targets.every((t) => CHIP_VALUES.includes(t));
+  const targetKey = (scanAll ? CHIP_VALUES : targets).join("|");
   const readyVideoId = ready ? video.id : null;
 
   useEffect(() => {
@@ -294,6 +341,9 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
         if (seq !== previewSeq.current) return;
         setPreview(result);
         setCameraView(result.view);
+        const seen = seenByLabel(result);
+        const found = CHIP_VALUES.filter((v) => (seen.get(v) ?? 0) > 0);
+        if (!targetsTouched.current && list.length === CHIP_VALUES.length && found.length > 0) setTargets(found);
         const placed = regionsEdited.current ? null : suggestLine(result.tracks ?? []);
         if (placed) setRegions((rs) => (rs.length === 1 && rs[0].kind === "line" ? [{ ...rs[0], a: placed.a, b: placed.b }] : rs));
         setView((v) => (v.kind === "video" ? { kind: "frame", index: 0 } : { kind: "frame", index: Math.min(v.index, result.frames.length - 1) }));
@@ -309,6 +359,8 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
   const duration = mediaDuration ?? 0;
   const aspect = mediaAspect ?? 16 / 9;
   const span = trim ? Math.max(0, trim.end - trim.start) : duration;
+  const preview = useMemo(() => (rawPreview && scanAll ? onlyLabels(rawPreview, targets) : rawPreview), [rawPreview, scanAll, targets]);
+  const seenCounts = useMemo(() => (rawPreview && scanAll ? seenByLabel(rawPreview) : null), [rawPreview, scanAll]);
   const currentFrame = view.kind === "frame" ? preview?.frames[view.index] : undefined;
   const boxes: OverlayBox[] = (currentFrame?.boxes ?? []).map((b) => ({ x: b.b[0], y: b.b[1], w: b.b[2], h: b.b[3], label: b.label }));
   const totalFound = preview?.frames.reduce((n, f) => n + f.boxes.length, 0) ?? 0;
@@ -425,6 +477,7 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
         trimStart: trim.start,
         trimEnd: trim.end >= duration - 0.01 ? null : trim.end,
         recordedAt: fromLocalInput(recordedAt),
+        timeZone: recordedAt ? browserZone() : null,
       },
     });
     draft.current = { id: count.id, signature };
@@ -541,7 +594,6 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
             onFile={(f) => beginUpload(f)}
             note={session.isPending ? "" : signedIn ? (billing ? `You have ${formatMinutes(remaining)} of counting left.` : "") : undefined}
           />
-          <GoodCountTips />
         </div>
       </div>
     );
@@ -727,6 +779,8 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
 
             <RegionList regions={regions} selectedId={selectedId} onSelect={setSelectedId} onChange={editRegions} />
 
+            {ready && !previewLoading && preview && <GoodCountTipsToggle open={totalFound === 0 || smallObjects} />}
+
             {duration > 0 && trim && (
               <div className="space-y-2 pt-2">
                 <div className="flex items-baseline justify-between gap-3">
@@ -752,7 +806,9 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
               </h2>
               <TargetPicker
                 value={targets}
+                seen={seenCounts}
                 onChange={(v) => {
+                  targetsTouched.current = true;
                   setTargets(v);
                   setProblem(null);
                 }}

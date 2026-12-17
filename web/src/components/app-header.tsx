@@ -32,10 +32,12 @@ export const AppHeader = () => {
             );
           })}
         </nav>
-        <Link href="/new" className={buttonClass("primary", "sm", "shrink-0")}>
-          <span className="sm:hidden">New</span>
-          <span className="hidden sm:inline">New count</span>
-        </Link>
+        {path !== "/new" && (
+          <Link href="/new" className={buttonClass("primary", "sm", "shrink-0")}>
+            <span className="sm:hidden">New</span>
+            <span className="hidden sm:inline">New count</span>
+          </Link>
+        )}
       </div>
     </header>
   );

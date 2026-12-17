@@ -17,6 +17,7 @@ import type { CountSummary } from "@/lib/core/counting";
 
 export interface VideoPreview {
   key: string;
+  targets?: string[];
   view?: "side" | "overhead";
   labels: string[];
   frames: { t: number; width: number; height: number; objectKey: string; boxes: { label: string; score: number; b: number[] }[] }[];
@@ -96,6 +97,7 @@ export const job = pgTable(
     trimStart: doublePrecision("trim_start").notNull().default(0),
     trimEnd: doublePrecision("trim_end"),
     recordedAt: timestamp("recorded_at", { withTimezone: true }),
+    timeZone: text("time_zone"),
     width: integer("width"),
     height: integer("height"),
     multiplier: real("multiplier").notNull().default(1),

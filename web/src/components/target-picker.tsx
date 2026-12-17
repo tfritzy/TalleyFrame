@@ -7,12 +7,13 @@ import { inputClass } from "./ui";
 
 interface Props {
   value: string[];
+  seen?: Map<string, number> | null;
   onChange: (value: string[]) => void;
 }
 
 const isBeta = (input: string): boolean => resolveTarget(input).some((t) => t.source !== "everyday");
 
-export const TargetPicker = ({ value, onChange }: Props) => {
+export const TargetPicker = ({ value, seen, onChange }: Props) => {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const listId = useId();
@@ -34,21 +35,25 @@ export const TargetPicker = ({ value, onChange }: Props) => {
       <div className="flex flex-wrap gap-2" role="group" aria-label="Common things to count">
         {SUGGESTIONS.map((s) => {
           const on = value.includes(s.value);
+          const n = seen?.get(s.value) ?? 0;
           return (
             <button
               key={s.value}
               type="button"
               aria-pressed={on}
+              aria-label={seen ? `${s.label}, ${n} seen in the preview` : undefined}
               onClick={() => toggle(s.value)}
               className={`h-9 rounded-full border px-3.5 text-sm font-medium transition-colors ${
                 on ? "border-accent bg-accent text-white" : "border-gray-300 bg-white text-gray-800 hover:bg-gray-50"
               }`}
             >
               {s.label}
+              {seen && n > 0 && <span className={`ml-1.5 tabular-nums ${on ? "text-white/80" : "text-gray-500"}`}>{n}</span>}
             </button>
           );
         })}
       </div>
+      {seen && <p className="text-sm text-gray-600">{seen.size > 0 ? "Numbers show how many of each the preview spotted." : "The preview didn’t spot any of these. Pick what you want to count."}</p>}
       {extras.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {extras.map((v) => (

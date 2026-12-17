@@ -32,6 +32,15 @@ import { callbackUrl, spawnCount } from "./worker";
 
 export type JobRow = typeof job.$inferSelect;
 
+const isTimeZone = (tz: string): boolean => {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 export const createCountInput = z.object({
   videoId: z.string().uuid(),
   name: z.string().trim().max(120).optional(),
@@ -42,6 +51,7 @@ export const createCountInput = z.object({
   trimStart: z.number().min(0).optional(),
   trimEnd: z.number().positive().nullable().optional(),
   recordedAt: z.string().datetime({ offset: true }).nullable().optional(),
+  timeZone: z.string().max(64).refine(isTimeZone, "Unknown time zone.").nullable().optional(),
   notify: z.boolean().default(true),
 });
 
@@ -101,6 +111,7 @@ export const createCount = async (actor: Actor, raw: unknown): Promise<JobRow> =
       trimStart: start,
       trimEnd: end >= v.durationSeconds - 0.01 ? null : end,
       recordedAt,
+      timeZone: input.timeZone ?? null,
       width: v.width,
       height: v.height,
       multiplier: q.multiplier,
@@ -425,6 +436,7 @@ export const patchCountInput = z.object({
   name: z.string().trim().min(1).max(120).optional(),
   regions: z.array(z.unknown()).max(20).optional(),
   recordedAt: z.string().datetime({ offset: true }).nullable().optional(),
+  timeZone: z.string().max(64).refine(isTimeZone, "Unknown time zone.").nullable().optional(),
   notify: z.boolean().optional(),
 });
 
@@ -435,6 +447,7 @@ export const patchCount = async (actor: Actor, id: string, raw: unknown): Promis
   if (input.name !== undefined) set.name = input.name;
   if (input.notify !== undefined) set.notify = input.notify;
   if (input.recordedAt !== undefined) set.recordedAt = input.recordedAt ? new Date(input.recordedAt) : null;
+  if (input.timeZone !== undefined) set.timeZone = input.timeZone;
   if (input.regions !== undefined) {
     let regions: Region[];
     try {
@@ -610,6 +623,7 @@ export const countJson = async (row: JobRow, options: { urls?: boolean; locked?:
     trimStart: row.trimStart,
     trimEnd: row.trimEnd,
     recordedAt: row.recordedAt?.toISOString() ?? null,
+    timeZone: row.timeZone,
     width: row.width,
     height: row.height,
     billing: row.billing,

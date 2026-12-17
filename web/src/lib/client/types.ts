@@ -56,6 +56,7 @@ export interface CountInfo {
   trimStart: number;
   trimEnd: number | null;
   recordedAt: string | null;
+  timeZone: string | null;
   width: number | null;
   height: number | null;
   billing: "plan" | "pay" | null;

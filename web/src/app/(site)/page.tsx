@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { GoodCountTips } from "@/components/dropzone";
 import { HomeDropzone } from "@/components/home-dropzone";
 import { IntervalChart, type ChartBin } from "@/components/interval-chart";
 import { buttonClass } from "@/components/ui";
@@ -49,8 +48,8 @@ export default function HomePage() {
   return (
     <>
       <section className="border-b border-gray-200 bg-gray-50">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:py-14 lg:grid-cols-2 lg:items-center lg:gap-12">
-          <div>
+        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:py-12 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-6">
+          <div className="lg:col-start-1 lg:row-start-1">
             <h1 className="text-3xl font-semibold tracking-tight text-gray-900 sm:text-4xl">
               Count cars, people and almost anything else in your videos.
             </h1>
@@ -58,7 +57,20 @@ export default function HomePage() {
               Upload a video, draw a line where you want to count, and get totals by direction and time of day. Your first minute is free, with
               no card needed.
             </p>
-            <ul className="mt-5 space-y-1.5 text-gray-700">
+          </div>
+          <figure className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+            <img
+              src="/home-result.webp"
+              width={754}
+              height={423}
+              alt="A parking lot seen from above. A car has a box drawn around it, and a counting line across the lot is labeled Bottom to top 1 and Top to bottom 2."
+              className="w-full rounded-lg border border-gray-200 bg-gray-200"
+            />
+            <figcaption className="mt-2 text-sm text-gray-600">From a real count: 3 cars crossed the line in a 30-second clip, 2 going down and 1 going up.</figcaption>
+          </figure>
+          <div className="space-y-4 lg:col-start-1 lg:row-start-2">
+            <HomeDropzone />
+            <ul className="space-y-1.5 text-gray-700">
               <li className="flex gap-2">
                 <Check /> Traffic, foot traffic, bikes, wildlife and more
               </li>
@@ -69,10 +81,6 @@ export default function HomePage() {
                 <Check /> Change your lines later without paying again
               </li>
             </ul>
-          </div>
-          <div className="space-y-3">
-            <HomeDropzone />
-            <GoodCountTips />
           </div>
         </div>
       </section>

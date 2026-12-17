@@ -82,13 +82,24 @@ export const Dropzone = ({ onFile, compact = false, note = "Your first minute is
   );
 };
 
+const TIPS = (
+  <ul className="mt-1.5 list-disc space-y-1 pl-5">
+    <li>Mount the camera high and keep it steady.</li>
+    <li>Keep the whole road, path or doorway in view.</li>
+    <li>Daylight works best. Night footage needs good street lighting.</li>
+  </ul>
+);
+
 export const GoodCountTips = () => (
   <div className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">
     <p className="font-medium text-gray-900">Get a good count</p>
-    <ul className="mt-1.5 list-disc space-y-1 pl-5">
-      <li>Mount the camera high and keep it steady.</li>
-      <li>Keep the whole road, path or doorway in view.</li>
-      <li>Daylight works best. Night footage needs good street lighting.</li>
-    </ul>
+    {TIPS}
   </div>
+);
+
+export const GoodCountTipsToggle = ({ open }: { open: boolean }) => (
+  <details open={open || undefined} className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-700">
+    <summary className="cursor-pointer font-medium text-gray-900">Tips for a good count</summary>
+    {TIPS}
+  </details>
 );

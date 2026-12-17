@@ -146,9 +146,13 @@ export const previewKeyFor = (targets: string[]): string =>
     .digest("hex")
     .slice(0, 16);
 
+const normTarget = (t: string): string => t.trim().toLowerCase();
+
 export const previewViewFor = (row: VideoRow, targets: string[]): CameraView => {
-  if (!row.preview || row.preview.key !== previewKeyFor(targets)) return "side";
-  return row.preview.view ?? "side";
+  const p = row.preview;
+  if (!p) return "side";
+  const covers = p.targets ? targets.every((t) => p.targets?.includes(normTarget(t))) : p.key === previewKeyFor(targets);
+  return covers ? (p.view ?? "side") : "side";
 };
 
 const planFor = (targets: string[], view: CameraView) => {
@@ -183,6 +187,7 @@ export const previewVideo = async (actor: Actor, id: string, raw: unknown) => {
     });
     return {
       key,
+      targets: targets.map(normTarget),
       view,
       labels: result.labels,
       frames: result.frames.map((f) => ({ ...f, objectKey: frameKeys[times.indexOf(f.t)] ?? frameKeys[0] })),
