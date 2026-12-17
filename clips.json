@@ -1,87 +1,34 @@
 [
   {
-    "id": "night-intersection",
-    "pexels": 31392609,
-    "page": "https://www.pexels.com/video/nighttime-street-view-with-passing-cars-31392609/",
-    "scene": "security camera, night",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "person"
-    ]
-  },
-  {
     "id": "road-cars",
     "pexels": 13867923,
     "page": "https://www.pexels.com/video/cars-on-road-13867923/",
-    "scene": "street",
+    "scene": "drone, top-down",
     "start": 0,
     "end": 20,
     "classes": [
       "car",
       "truck",
       "bus"
-    ]
-  },
-  {
-    "id": "high-angle-road",
-    "pexels": 5977704,
-    "page": "https://www.pexels.com/video/high-angle-shot-of-police-car-passing-by-the-road-5977704/",
-    "scene": "security camera, high angle",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "person"
-    ]
-  },
-  {
-    "id": "bw-night-street",
-    "pexels": 34152113,
-    "page": "https://www.pexels.com/video/black-and-white-nighttime-urban-street-scene-34152113/",
-    "scene": "security camera, night",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "person"
-    ]
-  },
-  {
-    "id": "rooftop-parking",
-    "pexels": 39745977,
-    "page": "https://www.pexels.com/video/monochrome-urban-rooftop-parking-scene-39745977/",
-    "scene": "parking lot",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "person"
-    ]
-  },
-  {
-    "id": "subway-escalator",
-    "pexels": 3700915,
-    "page": "https://www.pexels.com/video/escalator-in-a-subway-3700915/",
-    "scene": "walkway",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "person"
-    ]
-  },
-  {
-    "id": "car-park-entrance",
-    "pexels": 32803390,
-    "page": "https://www.pexels.com/video/modern-urban-car-park-entrance-scene-32803390/",
-    "scene": "parking lot",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "person"
-    ]
+    ],
+    "lines": [
+      {
+        "name": "road",
+        "a": {
+          "x": 0.3,
+          "y": 0.45
+        },
+        "b": {
+          "x": 0.6,
+          "y": 0.45
+        }
+      }
+    ],
+    "truth": {
+      "road": {
+        "car": 3
+      }
+    }
   },
   {
     "id": "suburban-bus",
@@ -94,13 +41,53 @@
       "car",
       "bus",
       "person"
+    ],
+    "lines": [
+      {
+        "name": "road",
+        "a": {
+          "x": 0.35,
+          "y": 0.4
+        },
+        "b": {
+          "x": 0.35,
+          "y": 0.7
+        }
+      }
+    ],
+    "truth": {
+      "road": {
+        "bus": 1
+      }
+    }
+  },
+  {
+    "id": "mk-4401-people-cross-junction",
+    "mixkit": 4401,
+    "scene": "street, pedestrians",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "person"
     ]
   },
   {
-    "id": "rain-street",
-    "pexels": 36291548,
-    "page": "https://www.pexels.com/video/urban-street-with-reflective-puddle-scene-36291548/",
-    "scene": "street, rain",
+    "id": "mk-4343-crossroads-traffic",
+    "mixkit": 4343,
+    "scene": "street",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "person"
+    ]
+  },
+  {
+    "id": "mk-4338-junction-night",
+    "mixkit": 4338,
+    "scene": "street, night",
     "start": 0,
     "end": 20,
     "classes": [
@@ -109,25 +96,270 @@
     ]
   },
   {
-    "id": "night-aerial",
-    "pexels": 31720450,
-    "page": "https://www.pexels.com/video/night-aerial-view-of-a-city-street-31720450/",
+    "id": "mk-60-intersection-aerial",
+    "mixkit": 60,
+    "scene": "drone, top-down",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "person"
+    ]
+  },
+  {
+    "id": "mk-61-crossing-aerial",
+    "mixkit": 61,
+    "scene": "drone, top-down",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "person"
+    ]
+  },
+  {
+    "id": "mk-2013-crosswalk-night",
+    "mixkit": 2013,
+    "scene": "street, night",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "person"
+    ]
+  },
+  {
+    "id": "mk-2486-sloping-street",
+    "mixkit": 2486,
+    "scene": "street",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus"
+    ]
+  },
+  {
+    "id": "mk-98-crosswalk-walker",
+    "mixkit": 98,
+    "scene": "street, pedestrians",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "person"
+    ]
+  },
+  {
+    "id": "mk-34562-avenues-night",
+    "mixkit": 34562,
+    "scene": "high angle, night",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus"
+    ]
+  },
+  {
+    "id": "mk-4251-las-vegas-avenue",
+    "mixkit": 4251,
+    "scene": "street",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "person"
+    ]
+  },
+  {
+    "id": "mk-1599-cars-on-street",
+    "mixkit": 1599,
+    "scene": "street",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus"
+    ]
+  },
+  {
+    "id": "mk-49876-avenue-heights-night",
+    "mixkit": 49876,
+    "scene": "high angle, night",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus"
+    ]
+  },
+  {
+    "id": "mk-2034-avenue-aerial",
+    "mixkit": 2034,
+    "scene": "drone",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus"
+    ]
+  },
+  {
+    "id": "mk-4331-rainy-night-traffic",
+    "mixkit": 4331,
+    "scene": "street, rain, night",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "person"
+    ]
+  },
+  {
+    "id": "mk-11-city-aerial-night",
+    "mixkit": 11,
     "scene": "drone, night",
     "start": 0,
     "end": 20,
     "classes": [
-      "car"
+      "car",
+      "truck",
+      "bus"
     ]
   },
   {
-    "id": "lot-aerial",
-    "pexels": 28399920,
-    "page": "https://www.pexels.com/video/a-plane-flying-over-a-parking-lot-with-cars-28399920/",
-    "scene": "drone, parking lot",
+    "id": "mk-56-city-aerial-day",
+    "mixkit": 56,
+    "scene": "drone",
     "start": 0,
     "end": 20,
     "classes": [
-      "car"
+      "car",
+      "truck",
+      "bus"
+    ]
+  },
+  {
+    "id": "mk-611-highway-drone",
+    "mixkit": 611,
+    "scene": "drone",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus"
+    ]
+  },
+  {
+    "id": "mk-506-highway-trees",
+    "mixkit": 506,
+    "scene": "drone",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus"
+    ]
+  },
+  {
+    "id": "mk-4437-japan-walkers",
+    "mixkit": 4437,
+    "scene": "street, pedestrians",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "person"
+    ]
+  },
+  {
+    "id": "mk-4231-tokyo-walk",
+    "mixkit": 4231,
+    "scene": "street, pedestrians",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "person"
+    ]
+  },
+  {
+    "id": "mk-4272-traffic-light",
+    "mixkit": 4272,
+    "scene": "street",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "person"
+    ]
+  },
+  {
+    "id": "mk-4451-tokyo-night-street",
+    "mixkit": 4451,
+    "scene": "street, night",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "person"
+    ]
+  },
+  {
+    "id": "mk-3428-dusk-street",
+    "mixkit": 3428,
+    "scene": "street",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "person"
+    ]
+  },
+  {
+    "id": "mk-4169-building-walkers",
+    "mixkit": 4169,
+    "scene": "walkway",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "person"
+    ]
+  },
+  {
+    "id": "mk-4348-paris-street",
+    "mixkit": 4348,
+    "scene": "street",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "person",
+      "bicycle"
+    ]
+  },
+  {
+    "id": "mk-3429-trolleybus-night",
+    "mixkit": 3429,
+    "scene": "street, night",
+    "start": 0,
+    "end": 20,
+    "classes": [
+      "car",
+      "bus",
+      "person"
     ]
   }
 ]

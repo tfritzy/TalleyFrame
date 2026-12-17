@@ -1,0 +1,170 @@
+{
+  "road-cars": {
+    "still": true,
+    "shift": 0.0025,
+    "scale": 0.0066,
+    "reason": ""
+  },
+  "suburban-bus": {
+    "still": true,
+    "shift": 0.0006,
+    "scale": 0.0013,
+    "reason": ""
+  },
+  "mk-4401-people-cross-junction": {
+    "still": true,
+    "shift": 0.0006,
+    "scale": 0.0017,
+    "reason": ""
+  },
+  "mk-4343-crossroads-traffic": {
+    "still": true,
+    "shift": 0.0008,
+    "scale": 0.0024,
+    "reason": ""
+  },
+  "mk-4338-junction-night": {
+    "still": true,
+    "shift": 0.0013,
+    "scale": 0.0068,
+    "reason": ""
+  },
+  "mk-60-intersection-aerial": {
+    "still": true,
+    "shift": 0.0024,
+    "scale": 0.0039,
+    "reason": ""
+  },
+  "mk-61-crossing-aerial": {
+    "still": true,
+    "shift": 0.0005,
+    "scale": 0.0007,
+    "reason": ""
+  },
+  "mk-2013-crosswalk-night": {
+    "still": true,
+    "shift": 0.0144,
+    "scale": 0.0045,
+    "reason": ""
+  },
+  "mk-2486-sloping-street": {
+    "still": false,
+    "shift": null,
+    "scale": null,
+    "reason": "scene changed"
+  },
+  "mk-98-crosswalk-walker": {
+    "still": false,
+    "shift": null,
+    "scale": null,
+    "reason": "scene changed"
+  },
+  "mk-34562-avenues-night": {
+    "still": false,
+    "shift": null,
+    "scale": null,
+    "reason": "scene changed"
+  },
+  "mk-4251-las-vegas-avenue": {
+    "still": true,
+    "shift": 0.0004,
+    "scale": 0.0009,
+    "reason": ""
+  },
+  "mk-1599-cars-on-street": {
+    "still": false,
+    "shift": 0.1425,
+    "scale": 0.0151,
+    "reason": "camera moves"
+  },
+  "mk-49876-avenue-heights-night": {
+    "still": false,
+    "shift": null,
+    "scale": null,
+    "reason": "scene changed"
+  },
+  "mk-2034-avenue-aerial": {
+    "still": false,
+    "shift": 0.2068,
+    "scale": 0.3463,
+    "reason": "camera moves"
+  },
+  "mk-4331-rainy-night-traffic": {
+    "still": true,
+    "shift": 0.0091,
+    "scale": 0.0227,
+    "reason": ""
+  },
+  "mk-11-city-aerial-night": {
+    "still": false,
+    "shift": 0.0084,
+    "scale": 0.078,
+    "reason": "camera moves"
+  },
+  "mk-56-city-aerial-day": {
+    "still": false,
+    "shift": null,
+    "scale": null,
+    "reason": "scene changed"
+  },
+  "mk-611-highway-drone": {
+    "still": true,
+    "shift": 0.002,
+    "scale": 0.0052,
+    "reason": ""
+  },
+  "mk-506-highway-trees": {
+    "still": false,
+    "shift": null,
+    "scale": null,
+    "reason": "scene changed"
+  },
+  "mk-4437-japan-walkers": {
+    "still": false,
+    "shift": null,
+    "scale": null,
+    "reason": "scene changed"
+  },
+  "mk-4231-tokyo-walk": {
+    "still": true,
+    "shift": 0.0004,
+    "scale": 0.0011,
+    "reason": ""
+  },
+  "mk-4272-traffic-light": {
+    "still": true,
+    "shift": 0.0002,
+    "scale": 0.0004,
+    "reason": ""
+  },
+  "mk-4451-tokyo-night-street": {
+    "still": true,
+    "shift": 0.0005,
+    "scale": 0.0003,
+    "reason": ""
+  },
+  "mk-3428-dusk-street": {
+    "still": false,
+    "shift": 0.001,
+    "scale": 0.0426,
+    "reason": "camera moves"
+  },
+  "mk-4169-building-walkers": {
+    "still": true,
+    "shift": 0.0035,
+    "scale": 0.0007,
+    "reason": ""
+  },
+  "mk-4348-paris-street": {
+    "still": true,
+    "shift": 0.001,
+    "scale": 0.0011,
+    "reason": ""
+  },
+  "mk-3429-trolleybus-night": {
+    "still": true,
+    "shift": 0.0011,
+    "scale": 0.0007,
+    "reason": ""
+  }
+}
