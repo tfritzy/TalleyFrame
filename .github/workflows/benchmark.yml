@@ -1,0 +1,39 @@
+name: Benchmark GPU worker
+
+on:
+  push:
+    branches: [bench]
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Seconds of 1080p video per case
+        default: "120"
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    environment: qa
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      RAILWAY_CLI: "@railway/cli@5.84.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Read settings from Railway
+        run: |
+          npx -y "$RAILWAY_CLI" variable list --service api --json > "$RUNNER_TEMP/railway.json"
+          python .github/scripts/railway_env.py "$RUNNER_TEMP/railway.json"
+          rm "$RUNNER_TEMP/railway.json"
+      - run: pip install modal
+      - name: Run benchmark
+        working-directory: worker
+        run: |
+          MODAL_APP="tallyframe-bench" modal run modal_app.py::benchmark \
+            --url https://github.com/intel-iot-devkit/sample-videos/raw/master/car-detection.mp4 \
+            --seconds "${{ inputs.seconds || 120 }}" | tee "$RUNNER_TEMP/bench.txt"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; cat "$RUNNER_TEMP/bench.txt" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"

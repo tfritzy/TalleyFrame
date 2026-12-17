@@ -40,15 +40,29 @@ image = (
 app = modal.App(APP_NAME, image=image)
 
 
-@app.function(gpu=GPU, timeout=6 * 60 * 60, max_containers=MAX_CONTAINERS, scaledown_window=60, retries=0)
+@app.function(gpu=GPU, cpu=4.0, memory=8192, timeout=6 * 60 * 60, max_containers=MAX_CONTAINERS, scaledown_window=60, retries=0)
 def count(payload: dict) -> dict | None:
     from tallyframe_worker.callback import run_job
 
     return run_job(payload)
 
 
-@app.function(gpu=GPU, timeout=180, max_containers=MAX_CONTAINERS, scaledown_window=120)
+@app.function(gpu=GPU, cpu=2.0, memory=4096, timeout=180, max_containers=MAX_CONTAINERS, scaledown_window=120)
 def preview(payload: dict) -> dict:
     from tallyframe_worker.pipeline import preview_frames
 
     return preview_frames(payload)
+
+
+@app.function(gpu=GPU, cpu=4.0, memory=8192, timeout=60 * 60)
+def bench(url: str, seconds: int = 120) -> dict:
+    from tallyframe_worker.bench import run_bench
+
+    return run_bench(url, seconds)
+
+
+@app.local_entrypoint()
+def benchmark(url: str, seconds: int = 120) -> None:
+    import json
+
+    print(json.dumps(bench.remote(url, seconds), indent=2))

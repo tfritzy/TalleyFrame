@@ -4,7 +4,7 @@ import { and, desc, eq, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
 import { createEmailVerificationToken } from "better-auth/api";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { appState, customer, job, user, video } from "@/lib/db/schema";
+import { customer, job, user, video } from "@/lib/db/schema";
 import { env } from "@/lib/env";
 import { sendCountFailedEmail, sendCountFinishedEmail } from "@/lib/email";
 import {
