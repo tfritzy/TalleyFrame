@@ -91,6 +91,10 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
   );
   const clock = { start, timeZone: tz };
   const at = (t: number, seconds = true) => clockTime(t, clock, seconds) ?? videoTime(t);
+  const spanTime = (t: number, end: number) => {
+    const text = videoTime(t);
+    return end >= 3600 && t < 3600 ? `0:${text.padStart(5, "0")}` : text;
+  };
   const dateLabel = start?.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: tz });
 
   const labels = Object.entries(results.totals)
@@ -534,7 +538,9 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
               <p className="mt-1 text-sm text-gray-700">
                 Busiest {peakWindow === 3600 ? "hour" : "15 minutes"}:{" "}
                 <span className="font-medium">
-                  {at(peak.start, false)} to {at(peak.start + (peakWindow ?? 0), false)}
+                  {start
+                    ? `${at(peak.start, false)} to ${at(peak.start + (peakWindow ?? 0), false)}`
+                    : `${spanTime(peak.start, peak.start + (peakWindow ?? 0))} to ${spanTime(peak.start + (peakWindow ?? 0), peak.start + (peakWindow ?? 0))} into the video`}
                 </span>
                 , {countOf(peak.count, labelFilter === "all" && allLabels.length !== 1 ? "object" : (labelFilter === "all" ? allLabels[0] : labelFilter))}
               </p>
