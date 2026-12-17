@@ -1,0 +1,1450 @@
+✓ Initialized. View run at https://modal.com/apps/tfritzy/main/ap-YC0icNlCbubNR2w9TGs3XD
+Building image im-QfY4h3BwCADLe6y7yn4R8D
+
+=> Step 0: FROM base
+
+=> Step 1: RUN python -m pip install numpy pillow rasterio scipy torch==2.15.0 torchvision==0.29.2 transformers==4.57.3 ultralytics==8.4.244
+Looking in indexes: http://pypi-mirror.modal.local:5555/simple
+Collecting numpy
+  Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting pillow
+  Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Collecting rasterio
+  Downloading rasterio-1.5.2-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (8.6 kB)
+Collecting scipy
+  Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+Collecting torch==2.15.0
+  Downloading torch-2.15.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (36 kB)
+Collecting torchvision==0.29.2
+  Downloading torchvision-0.29.2-py3-none-manylinux_2_28_x86_64.whl.metadata (5.7 kB)
+Collecting transformers==4.57.3
+  Downloading transformers-4.57.3-py3-none-any.whl.metadata (43 kB)
+Collecting ultralytics==8.4.244
+  Downloading ultralytics-8.4.244-py3-none-any.whl.metadata (46 kB)
+Collecting filelock (from torch==2.15.0)
+  Downloading filelock-4.6.1-py3-none-any.whl.metadata (2.3 kB)
+Collecting typing-extensions>=4.13.0 (from torch==2.15.0)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting setuptools>=77.0.3 (from torch==2.15.0)
+  Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+Collecting sympy>=1.13.3 (from torch==2.15.0)
+  Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+Collecting networkx>=2.5.1 (from torch==2.15.0)
+  Downloading networkx-3.7-py3-none-any.whl.metadata (6.7 kB)
+Collecting jinja2 (from torch==2.15.0)
+  Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Collecting fsspec>=0.8.5 (from torch==2.15.0)
+  Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+Collecting cuda-toolkit==13.2.2 (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0)
+  Downloading cuda_toolkit-13.2.2-py2.py3-none-any.whl.metadata (20 kB)
+Collecting cuda-bindings<14,>=13.0.3 (from torch==2.15.0)
+  Downloading cuda_bindings-13.5.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (2.5 kB)
+Collecting nvidia-cudnn-cu13==9.26.0.51 (from torch==2.15.0)
+  Downloading nvidia_cudnn_cu13-9.26.0.51-py3-none-manylinux_2_27_x86_64.whl.metadata (1.9 kB)
+Collecting nvidia-cusparselt-cu13==0.8.1 (from torch==2.15.0)
+  Downloading nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl.metadata (12 kB)
+Collecting nvidia-nccl-cu13==2.30.7 (from torch==2.15.0)
+  Downloading nvidia_nccl_cu13-2.30.7-py3-none-manylinux_2_18_x86_64.whl.metadata (2.1 kB)
+Collecting nvidia-nvshmem-cu13==3.7.2 (from torch==2.15.0)
+  Downloading nvidia_nvshmem_cu13-3.7.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.2 kB)
+Collecting triton~=3.9.0 (from torch==2.15.0)
+  Downloading triton-3.9.0-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (978 bytes)
+Collecting huggingface-hub<1.0,>=0.34.0 (from transformers==4.57.3)
+  Downloading huggingface_hub-0.36.2-py3-none-any.whl.metadata (15 kB)
+Requirement already satisfied: packaging>=20.0 in ./usr/local/lib/python3.12/site-packages (from transformers==4.57.3) (26.3)
+Collecting pyyaml>=5.1 (from transformers==4.57.3)
+  Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+Collecting regex!=2019.12.17 (from transformers==4.57.3)
+  Downloading regex-2026.12.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (42 kB)
+Collecting requests (from transformers==4.57.3)
+  Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting tokenizers<=0.23.0,>=0.22.0 (from transformers==4.57.3)
+  Downloading tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (7.3 kB)
+Collecting safetensors>=0.4.3 (from transformers==4.57.3)
+  Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)
+Collecting tqdm>=4.27 (from transformers==4.57.3)
+  Downloading tqdm-4.70.2-py3-none-any.whl.metadata (57 kB)
+Collecting opencv-python!=4.13.0.90,>=4.7.0 (from ultralytics==8.4.244)
+  Downloading opencv_python-5.1.0.95-cp37-abi3-manylinux_2_28_x86_64.whl.metadata (20 kB)
+Collecting psutil>=5.8.0 (from ultralytics==8.4.244)
+  Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Collecting nvidia-ml-py>=12.0.0 (from ultralytics==8.4.244)
+  Downloading nvidia_ml_py-13.620.70-py3-none-any.whl.metadata (9.7 kB)
+Collecting ultralytics-thop>=2.2.4 (from ultralytics==8.4.244)
+  Downloading ultralytics_thop-2.2.6-py3-none-any.whl.metadata (14 kB)
+Collecting ultralytics-platform>=0.2.0 (from ultralytics==8.4.244)
+  Downloading ultralytics_platform-0.2.10-py3-none-any.whl.metadata (18 kB)
+Collecting nvidia-cublas==13.4.1.3.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0)
+  Downloading nvidia_cublas-13.4.1.3-py3-none-manylinux_2_27_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-cuda-nvrtc==13.2.86.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0)
+  Downloading nvidia_cuda_nvrtc-13.2.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-cuda-runtime==13.2.86.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0)
+  Downloading nvidia_cuda_runtime-13.2.86-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-cufft==12.2.0.57.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0)
+  Downloading nvidia_cufft-12.2.0.57-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-nvjitlink<14,>=13.2.86 (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0)
+  Downloading nvidia_nvjitlink-13.5.79-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (968 bytes)
+Collecting nvidia-cufile==1.17.1.22.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0)
+  Downloading nvidia_cufile-1.17.1.22-py3-none-manylinux_2_27_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-cuda-cupti==13.2.86.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0)
+  Downloading nvidia_cuda_cupti-13.2.86-py3-none-manylinux_2_25_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-cusolver==12.2.0.11.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0)
+  Downloading nvidia_cusolver-12.2.0.11-py3-none-manylinux_2_27_x86_64.whl.metadata (1.9 kB)
+Collecting nvidia-cusparse==12.7.10.12.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0)
+  Downloading nvidia_cusparse-12.7.10.12-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.8 kB)
+Collecting nvidia-nvtx==13.2.86.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.2.2; platform_system == "Linux"->torch==2.15.0)
+  Downloading nvidia_nvtx-13.2.86-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl.metadata (1.9 kB)
+Collecting nvidia-cuda-cccl (from nvidia-nvshmem-cu13==3.7.2->torch==2.15.0)
+  Downloading nvidia_cuda_cccl-13.3.5.0.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.7 kB)
+Collecting cuda-pathfinder>=1.4.2 (from cuda-bindings<14,>=13.0.3->torch==2.15.0)
+  Downloading cuda_pathfinder-1.10.0-py3-none-any.whl.metadata (1.9 kB)
+Collecting hf-xet<2.0.0,>=1.1.3 (from huggingface-hub<1.0,>=0.34.0->transformers==4.57.3)
+  Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+Collecting affine (from rasterio)
+  Downloading affine-3.0.1-py3-none-any.whl.metadata (4.5 kB)
+Collecting attrs (from rasterio)
+  Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+Collecting certifi (from rasterio)
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting click!=8.2.*,>=4.0 (from rasterio)
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting pyparsing>=3.0 (from rasterio)
+  Downloading pyparsing-3.3.4-py3-none-any.whl.metadata (5.8 kB)
+Collecting charset_normalizer<4,>=2 (from requests->transformers==4.57.3)
+  Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Collecting idna<4,>=2.5 (from requests->transformers==4.57.3)
+  Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+Collecting urllib3<3,>=1.26 (from requests->transformers==4.57.3)
+  Downloading urllib3-2.8.1-py3-none-any.whl.metadata (6.9 kB)
+Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch==2.15.0)
+  Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+Collecting httpx2>=2.18.1 (from ultralytics-platform>=0.2.0->ultralytics==8.4.244)
+  Downloading httpx2-2.18.1-py3-none-any.whl.metadata (9.7 kB)
+Collecting anyio>=4.10 (from httpx2>=2.18.1->ultralytics-platform>=0.2.0->ultralytics==8.4.244)
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting httpcore2==2.18.1 (from httpx2>=2.18.1->ultralytics-platform>=0.2.0->ultralytics==8.4.244)
+  Downloading httpcore2-2.18.1-py3-none-any.whl.metadata (31 kB)
+Collecting truststore>=0.10 (from httpx2>=2.18.1->ultralytics-platform>=0.2.0->ultralytics==8.4.244)
+  Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+Collecting h11>=0.16 (from httpcore2==2.18.1->httpx2>=2.18.1->ultralytics-platform>=0.2.0->ultralytics==8.4.244)
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Collecting MarkupSafe>=2.0 (from jinja2->torch==2.15.0)
+  Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Downloading torch-2.15.0-cp312-cp312-manylinux_2_28_x86_64.whl (539.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 539.2/539.2 MB 283.4 MB/s  0:00:01
+Downloading torchvision-0.29.2-py3-none-manylinux_2_28_x86_64.whl (7.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.6/7.6 MB 290.1 MB/s  0:00:00
+Downloading transformers-4.57.3-py3-none-any.whl (12.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 303.3 MB/s  0:00:00
+Downloading ultralytics-8.4.244-py3-none-any.whl (1.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 230.1 MB/s  0:00:00
+Downloading cuda_toolkit-13.2.2-py2.py3-none-any.whl (2.6 kB)
+Downloading nvidia_cudnn_cu13-9.26.0.51-py3-none-manylinux_2_27_x86_64.whl (519.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 519.2/519.2 MB 261.0 MB/s  0:00:02
+Downloading nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl (170.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 170.1/170.1 MB 278.1 MB/s  0:00:00
+Downloading nvidia_nccl_cu13-2.30.7-py3-none-manylinux_2_18_x86_64.whl (216.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 216.0/216.0 MB 262.9 MB/s  0:00:00
+Downloading nvidia_nvshmem_cu13-3.7.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (135.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 135.4/135.4 MB 287.4 MB/s  0:00:00
+Downloading cuda_bindings-13.5.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (8.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.4/8.4 MB 257.6 MB/s  0:00:00
+Downloading huggingface_hub-0.36.2-py3-none-any.whl (566 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 566.4/566.4 kB 367.4 MB/s  0:00:00
+Downloading hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.4/4.4 MB 268.8 MB/s  0:00:00
+Downloading nvidia_cublas-13.4.1.3-py3-none-manylinux_2_27_x86_64.whl (404.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 404.9/404.9 MB 269.8 MB/s  0:00:01
+Downloading nvidia_cuda_cupti-13.2.86-py3-none-manylinux_2_25_x86_64.whl (12.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.0/12.0 MB 237.5 MB/s  0:00:00
+Downloading nvidia_cuda_nvrtc-13.2.86-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (47.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 47.0/47.0 MB 270.8 MB/s  0:00:00
+Downloading nvidia_cuda_runtime-13.2.86-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 191.0 MB/s  0:00:00
+Downloading nvidia_cufft-12.2.0.57-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (218.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 218.3/218.3 MB 270.2 MB/s  0:00:00
+Downloading nvidia_cufile-1.17.1.22-py3-none-manylinux_2_27_x86_64.whl (1.4 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.4/1.4 MB 267.1 MB/s  0:00:00
+Downloading nvidia_cusolver-12.2.0.11-py3-none-manylinux_2_27_x86_64.whl (227.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 227.9/227.9 MB 230.9 MB/s  0:00:00
+Downloading nvidia_cusparse-12.7.10.12-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (151.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 151.0/151.0 MB 271.3 MB/s  0:00:00
+Downloading nvidia_nvjitlink-13.5.79-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (47.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 47.3/47.3 MB 278.1 MB/s  0:00:00
+Downloading nvidia_nvtx-13.2.86-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl (153 kB)
+Downloading tokenizers-0.22.2-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.3/3.3 MB 285.2 MB/s  0:00:00
+Downloading triton-3.9.0-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (285.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 285.7/285.7 MB 279.8 MB/s  0:00:01
+Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 274.9 MB/s  0:00:00
+Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 279.4 MB/s  0:00:00
+Downloading rasterio-1.5.2-cp312-cp312-manylinux_2_28_x86_64.whl (39.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 39.2/39.2 MB 282.8 MB/s  0:00:00
+Downloading scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 35.3/35.3 MB 282.0 MB/s  0:00:00
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading cuda_pathfinder-1.10.0-py3-none-any.whl (64 kB)
+Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+Downloading networkx-3.7-py3-none-any.whl (2.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 294.3 MB/s  0:00:00
+Downloading nvidia_ml_py-13.620.70-py3-none-any.whl (58 kB)
+Downloading opencv_python-5.1.0.95-cp37-abi3-manylinux_2_28_x86_64.whl (79.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 79.2/79.2 MB 277.7 MB/s  0:00:00
+Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+Downloading pyparsing-3.3.4-py3-none-any.whl (124 kB)
+Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (848 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 848.8/848.8 kB 285.8 MB/s  0:00:00
+Downloading regex-2026.12.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (824 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 824.5/824.5 kB 220.2 MB/s  0:00:00
+Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+Downloading idna-3.22-py3-none-any.whl (70 kB)
+Downloading urllib3-2.8.1-py3-none-any.whl (137 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
+Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 112.3 MB/s  0:00:00
+Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.3/6.3 MB 266.8 MB/s  0:00:00
+Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 245.9 MB/s  0:00:00
+Downloading tqdm-4.70.2-py3-none-any.whl (80 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading ultralytics_platform-0.2.10-py3-none-any.whl (109 kB)
+Downloading httpx2-2.18.1-py3-none-any.whl (99 kB)
+Downloading httpcore2-2.18.1-py3-none-any.whl (87 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+Downloading ultralytics_thop-2.2.6-py3-none-any.whl (32 kB)
+Downloading affine-3.0.1-py3-none-any.whl (10 kB)
+Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+Downloading filelock-4.6.1-py3-none-any.whl (250 kB)
+Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Downloading nvidia_cuda_cccl-13.3.5.0.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.1/4.1 MB 269.9 MB/s  0:00:00
+Installing collected packages: nvidia-nvjitlink, nvidia-ml-py, nvidia-cusparselt-cu13, mpmath, cuda-toolkit, urllib3, typing-extensions, truststore, triton, tqdm, sympy, setuptools, safetensors, regex, pyyaml, pyparsing, psutil, pillow, nvidia-nvtx, nvidia-nccl-cu13, nvidia-cusparse, nvidia-cufile, nvidia-cufft, nvidia-cuda-runtime, nvidia-cuda-nvrtc, nvidia-cuda-cupti, nvidia-cuda-cccl, numpy, networkx, MarkupSafe, idna, hf-xet, h11, fsspec, filelock, cuda-pathfinder, click, charset_normalizer, certifi, attrs, scipy, requests, opencv-python, nvidia-nvshmem-cu13, nvidia-cublas, jinja2, httpcore2, cuda-bindings, anyio, affine, rasterio, nvidia-cusolver, nvidia-cudnn-cu13, huggingface-hub, httpx2, ultralytics-platform, tokenizers, transformers, torch, ultralytics-thop, torchvision, ultralytics
+
+Successfully installed MarkupSafe-3.0.4 affine-3.0.1 anyio-4.16.0 attrs-26.1.0 certifi-2026.11.20 charset_normalizer-3.5.3 click-8.5.1 cuda-bindings-13.5.1 cuda-pathfinder-1.10.0 cuda-toolkit-13.2.2 filelock-4.6.1 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.2 httpcore2-2.18.1 httpx2-2.18.1 huggingface-hub-0.36.2 idna-3.22 jinja2-3.1.6 mpmath-1.3.0 networkx-3.7 numpy-2.5.5 nvidia-cublas-13.4.1.3 nvidia-cuda-cccl-13.3.5.0.6 nvidia-cuda-cupti-13.2.86 nvidia-cuda-nvrtc-13.2.86 nvidia-cuda-runtime-13.2.86 nvidia-cudnn-cu13-9.26.0.51 nvidia-cufft-12.2.0.57 nvidia-cufile-1.17.1.22 nvidia-cusolver-12.2.0.11 nvidia-cusparse-12.7.10.12 nvidia-cusparselt-cu13-0.8.1 nvidia-ml-py-13.620.70 nvidia-nccl-cu13-2.30.7 nvidia-nvjitlink-13.5.79 nvidia-nvshmem-cu13-3.7.2 nvidia-nvtx-13.2.86 opencv-python-5.1.0.95 pillow-13.0.0 psutil-7.2.2 pyparsing-3.3.4 pyyaml-6.0.5 rasterio-1.5.2 regex-2026.12.10 requests-2.34.2 safetensors-0.8.0 scipy-1.18.1 setuptools-84.2.1 sympy-1.14.0 tokenizers-0.22.2 torch-2.15.0 torchvision-0.29.2 tqdm-4.70.2 transformers-4.57.3 triton-3.9.0 truststore-0.10.5 typing-extensions-4.16.0 ultralytics-8.4.244 ultralytics-platform-0.2.10 ultralytics-thop-2.2.6 urllib3-2.8.1
+
+[notice] A new release of pip is available: 26.2.2 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+Saving image...
+Image saved, took 13.68s
+
+Built image im-QfY4h3BwCADLe6y7yn4R8D in 127.78s
+
+
+Building image im-wGCWdSoys3ovVQmblzb88D
+
+=> Step 0: FROM base
+
+=> Step 1: ENV YOLO_OFFLINE=1
+Saving image...
+Image saved, took 1.91s
+
+Built image im-wGCWdSoys3ovVQmblzb88D in 2.74s
+
+
+Building image im-kRtiBuX2dgjl2gRSvaDnTk
+
+=> Step 0: FROM base
+
+=> Step 1: ENV YOLO_CONFIG_DIR=/tmp/ultralytics
+
+=> Step 2: ENV HF_HUB_OFFLINE=0
+Saving image...
+Image saved, took 915.22ms
+
+Built image im-kRtiBuX2dgjl2gRSvaDnTk in 2.52s
+
+
+Building image im-7XQ29HmcGacY07Roma0ll0
+
+=> Step 0: running function 'fetch_models'
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Saving image...
+Image saved, took 5.92s
+Finished image build for im-7XQ29HmcGacY07Roma0ll0
+✓ Created objects.
+├── ✓ Uploaded /home/runner/work/TalleyFrame/TalleyFrame/topdown/modal_topdown.p
+├── ✓ Uploaded /home/runner/work/TalleyFrame/TalleyFrame/topdown/teacher.py
+├── ✓ Uploaded /home/runner/work/TalleyFrame/TalleyFrame/topdown/frames.py
+├── ✓ Created Function fetch_models.
+└── ✓ Created Function label_source.
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+Creating new Ultralytics Settings v0.0.8 file ✅ 
+View Ultralytics Settings with 'yolo settings' or at '/tmp/ultralytics/Ultralytics/settings.json'
+Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+uav-2018-03-07.10-51-06.10-57-27-0006 72
+uav-2018-03-07.10-41-45.10-51-05-0006 61
+uav-2018-03-07.10-51-06.10-57-27-0036 66
+uav-2018-03-07.10-41-45.10-51-05-0036 74
+uav-2018-03-07.10-59-22.11-08-43-0006 45
+uav-2018-03-07.10-51-06.10-57-27-0066 72
+uav-2018-03-07.10-41-45.10-51-05-0066 13
+uav-2018-03-07.10-59-22.11-08-43-0036 81
+uav-2018-03-07.10-51-06.10-57-27-0096 70
+uav-2018-03-07.11-04-10.11-13-31-0006 94
+uav-2018-03-07.10-41-45.10-51-05-0096 11
+uav-2018-03-07.10-59-22.11-08-43-0066 171
+uav-2018-03-07.10-51-06.10-57-27-0126 73
+uav-2018-03-07.11-04-10.11-13-31-0036 175
+uav-2018-03-07.10-41-45.10-51-05-0126 15
+uav-2018-03-07.10-59-22.11-08-43-0096 123
+uav-2018-03-07.10-51-06.10-57-27-0156 82
+uav-2018-03-07.10-56-04.11-01-10-0006 134
+uav-2018-03-07.10-41-45.10-51-05-0156 11
+uav-2018-03-07.11-04-10.11-13-31-0066 215
+uav-2018-03-07.10-59-22.11-08-43-0126 114
+uav-2018-03-07.10-51-06.10-57-27-0186 67
+uav-2018-03-07.10-46-42.10-56-03-0006 129
+uav-2018-03-07.10-56-04.11-01-10-0036 162
+uav-2018-03-07.10-41-45.10-51-05-0186 14
+uav-2018-03-07.11-04-10.11-13-31-0096 163
+uav-2018-03-07.10-59-22.11-08-43-0156 129
+uav-2018-03-07.10-51-06.10-57-27-0216 73
+uav-2018-03-07.10-46-42.10-56-03-0036 151
+uav-2018-03-07.11-04-10.11-13-31-0126 185
+uav-2018-03-07.10-41-45.10-51-05-0216 29
+uav-2018-03-07.10-56-04.11-01-10-0066 147
+uav-2018-03-07.10-59-22.11-08-43-0186 120
+uav-2018-03-07.10-51-06.10-57-27-0246 69
+uav-2018-03-07.10-46-42.10-56-03-0066 168
+uav-2018-03-07.10-41-45.10-51-05-0246 38
+uav-2018-03-07.11-04-10.11-13-31-0156 204
+uav-2018-03-07.10-51-06.10-57-27-0276 82
+uav-2018-03-07.10-56-04.11-01-10-0096 143
+uav-2018-03-07.10-59-22.11-08-43-0216 173
+uav-2018-03-07.10-46-42.10-56-03-0096 199
+uav-2018-03-07.10-41-45.10-51-05-0276 46
+uav-2018-03-07.11-04-10.11-13-31-0186 171
+uav-2018-03-07.10-51-06.10-57-27-0306 76
+uav-2018-03-07.10-59-22.11-08-43-0246 146
+uav-2018-03-07.10-56-04.11-01-10-0126 131
+uav-2018-03-07.10-46-42.10-56-03-0126 173
+uav-2018-03-07.10-41-45.10-51-05-0306 47
+uav-2018-03-07.10-51-06.10-57-27-0336 41
+uav-2018-03-07.11-04-10.11-13-31-0216 216
+uav-2018-03-07.10-59-22.11-08-43-0276 125
+uav-2018-03-07.10-56-04.11-01-10-0156 123
+uav-2018-03-07.10-46-42.10-56-03-0156 186
+uav-2018-03-07.10-41-45.10-51-05-0336 70
+uav-2018-03-07.10-51-06.10-57-27-0366 2
+uav-2018-03-07.11-04-10.11-13-31-0246 209
+uav-2018-03-07.10-59-22.11-08-43-0306 132
+uav-2018-03-07.10-56-04.11-01-10-0186 151
+uav-2018-03-07.10-46-42.10-56-03-0186 188
+uav-2018-03-07.10-41-45.10-51-05-0366 68
+uav-2018-03-07.11-04-10.11-13-31-0276 231
+uav-2018-03-07.10-59-22.11-08-43-0336 106
+uav-2018-03-07.10-56-04.11-01-10-0216 146
+uav-2018-03-07.10-46-42.10-56-03-0216 170
+uav-2018-03-07.11-08-44.11-11-44-0006 142
+uav-2018-03-07.10-41-45.10-51-05-0396 75
+uav-2018-03-07.11-04-10.11-13-31-0306 125
+uav-2018-03-07.10-59-22.11-08-43-0366 141
+uav-2018-03-07.10-56-04.11-01-10-0246 152
+uav-2018-03-07.10-46-42.10-56-03-0246 169
+uav-2018-03-07.11-08-44.11-11-44-0036 164
+uav-2018-03-07.10-41-45.10-51-05-0426 84
+uav-2018-03-07.11-04-10.11-13-31-0336 146
+uav-2018-03-07.10-59-22.11-08-43-0396 116
+uav-2018-03-07.10-56-04.11-01-10-0276 122
+uav-2018-03-07.10-46-42.10-56-03-0276 147
+uav-2018-03-07.10-41-45.10-51-05-0456 104
+uav-2018-03-07.11-08-44.11-11-44-0066 163
+uav-2018-03-07.11-04-10.11-13-31-0366 141
+uav-2018-03-07.10-59-22.11-08-43-0426 105
+uav-2018-03-07.10-46-42.10-56-03-0306 134
+uav-2018-03-07.10-41-45.10-51-05-0486 106
+uav-2018-03-07.11-08-44.11-11-44-0096 153
+uav-2018-03-07.11-04-10.11-13-31-0396 160
+uav-2018-03-07.10-59-22.11-08-43-0456 109
+uav-2018-03-07.10-46-42.10-56-03-0336 160
+uav-2018-03-07.11-08-44.11-11-44-0126 185
+uav-2018-03-07.10-41-45.10-51-05-0516 97
+uav-2018-03-07.11-04-10.11-13-31-0426 134
+uav-2018-03-07.10-59-22.11-08-43-0486 102
+uav-2018-03-07.11-08-44.11-11-44-0156 83
+uav-2018-03-07.10-41-45.10-51-05-0546 75
+uav-2018-03-07.10-46-42.10-56-03-0366 173
+uav-2018-03-07.11-04-10.11-13-31-0456 150
+uav-2018-03-07.10-59-22.11-08-43-0516 101
+uav-2018-03-07.10-46-42.10-56-03-0396 148
+uav-2018-03-07.11-04-10.11-13-31-0486 189
+uav-2018-03-07.11-12-59.11-20-17-0006 88
+uav-2018-03-07.10-59-22.11-08-43-0546 116
+uav-2018-03-07.10-46-42.10-56-03-0426 151
+uav-2018-03-07.11-04-10.11-13-31-0516 168
+uav-2018-03-07.11-12-59.11-20-17-0036 89
+uav-2018-03-07.10-46-42.10-56-03-0456 162
+uav-2018-03-07.16-56-12.17-03-41-0006 298
+uav-2018-03-07.11-13-32.11-22-20-0006 168
+uav-2018-03-07.11-04-10.11-13-31-0546 153
+uav-2018-03-07.11-12-59.11-20-17-0066 158
+uav-2018-03-07.10-46-42.10-56-03-0486 150
+uav-2018-03-07.16-56-12.17-03-41-0036 276
+uav-2018-03-07.11-13-32.11-22-20-0036 156
+uav-2018-03-07.17-00-06.17-04-44-0006 115
+uav-2018-03-07.11-12-59.11-20-17-0096 147
+uav-2018-03-07.10-46-42.10-56-03-0516 132
+uav-2018-03-07.11-13-32.11-22-20-0066 147
+uav-2018-03-07.16-56-12.17-03-41-0066 269
+uav-2018-03-07.17-00-06.17-04-44-0036 109
+uav-2018-03-07.11-12-59.11-20-17-0126 154
+uav-2018-03-07.10-46-42.10-56-03-0546 153
+uav-2018-03-07.11-13-32.11-22-20-0096 134
+uav-2018-03-07.16-56-12.17-03-41-0096 285
+uav-2018-03-07.11-12-59.11-20-17-0156 175
+uav-2018-03-07.17-00-06.17-04-44-0066 109
+uav-2018-03-07.11-13-32.11-22-20-0126 133
+uav-2018-03-07.16-56-12.17-03-41-0126 259
+uav-2018-03-07.11-12-59.11-20-17-0186 143
+uav-2018-03-07.17-00-06.17-04-44-0096 125
+uav-2018-03-07.11-13-32.11-22-20-0156 148
+uav-2018-03-07.16-56-12.17-03-41-0156 260
+uav-2018-03-07.11-12-59.11-20-17-0216 148
+uav-2018-03-07.17-00-06.17-04-44-0126 110
+uav-2018-03-07.11-13-32.11-22-20-0186 160
+uav-2018-03-07.16-56-12.17-03-41-0186 231
+uav-2018-03-07.11-12-59.11-20-17-0246 154
+uav-2018-03-07.17-00-06.17-04-44-0156 113
+uav-2018-03-07.17-07-29.17-17-54-0006 165
+uav-2018-03-07.11-13-32.11-22-20-0216 172
+uav-2018-03-07.16-56-12.17-03-41-0216 281
+uav-2018-03-07.11-12-59.11-20-17-0276 171
+uav-2018-03-07.17-00-06.17-04-44-0186 101
+uav-2018-03-07.17-07-29.17-17-54-0036 238
+uav-2018-03-07.11-13-32.11-22-20-0246 160
+uav-2018-03-07.16-56-12.17-03-41-0246 249
+uav-2018-03-07.11-12-59.11-20-17-0306 195
+uav-2018-03-07.17-08-25.17-16-34-0006 20
+uav-2018-03-07.17-00-06.17-04-44-0216 108
+uav-2018-03-07.17-07-29.17-17-54-0066 226
+uav-2018-03-07.11-13-32.11-22-20-0276 189
+uav-2018-03-07.16-56-12.17-03-41-0276 244
+uav-2018-03-07.17-08-25.17-16-34-0036 80
+uav-2018-03-07.11-12-59.11-20-17-0336 171
+uav-2018-03-07.17-00-06.17-04-44-0246 104
+uav-2018-03-07.17-07-29.17-17-54-0096 189
+uav-2018-03-07.11-13-32.11-22-20-0306 185
+uav-2018-03-07.16-56-12.17-03-41-0306 260
+uav-2018-03-07.17-08-25.17-16-34-0066 104
+uav-2018-03-07.11-12-59.11-20-17-0366 165
+uav-2018-03-07.17-00-06.17-04-44-0276 22
+uav-2018-03-07.17-07-29.17-17-54-0126 191
+uav-2018-03-07.11-13-32.11-22-20-0336 176
+uav-2018-03-07.16-56-12.17-03-41-0336 217
+uav-2018-03-07.17-08-25.17-16-34-0096 97
+uav-2018-03-07.11-12-59.11-20-17-0396 209
+uav-2018-03-07.17-07-29.17-17-54-0156 211
+uav-2018-03-07.11-13-32.11-22-20-0366 172
+uav-2018-03-07.16-56-12.17-03-41-0366 221
+uav-2018-03-07.17-08-25.17-16-34-0126 98
+uav-2018-03-07.17-07-29.17-17-54-0186 190
+uav-2018-03-07.11-12-59.11-20-17-0426 190
+uav-2018-03-07.11-13-32.11-22-20-0396 164
+uav-2018-03-07.16-56-12.17-03-41-0396 208
+uav-2018-03-07.17-08-25.17-16-34-0156 96
+uav-2018-03-07.17-07-29.17-17-54-0216 211
+uav-2018-03-07.11-13-32.11-22-20-0426 169
+uav-2018-03-07.16-56-12.17-03-41-0426 101
+uav-2018-03-07.17-08-25.17-16-34-0186 85
+uav-2018-03-07.17-07-29.17-17-54-0246 185
+uav-2018-03-07.11-13-32.11-22-20-0456 158
+uav-2018-03-07.17-20-30.17-21-05-0006 6
+uav-2018-03-07.17-08-25.17-16-34-0216 102
+uav-2018-03-07.17-07-29.17-17-54-0276 185
+uav-2018-03-07.11-13-32.11-22-20-0486 170
+uav-2018-03-07.17-08-25.17-16-34-0246 105
+uav-2018-03-07.17-07-29.17-17-54-0306 185
+uav-2018-03-07.11-13-32.11-22-20-0516 7
+uav-2018-03-07.17-08-25.17-16-34-0276 88
+uav-2018-03-07.17-24-15.17-24-56-0006 99
+uav-2018-03-07.17-18-00.17-24-05-0006 237
+uav-2018-03-07.17-07-29.17-17-54-0336 177
+uav-2018-03-07.17-21-26.17-31-09-0006 100
+uav-2018-03-07.17-08-25.17-16-34-0306 82
+uav-2018-03-07.17-24-15.17-24-56-0036 1
+uav-2018-03-07.17-18-00.17-24-05-0036 213
+uav-2018-03-07.17-07-29.17-17-54-0366 183
+uav-2018-03-07.17-21-26.17-31-09-0036 107
+uav-2018-03-07.17-08-25.17-16-34-0336 82
+uav-2018-03-07.17-30-01.17-37-56-0006 131
+uav-2018-03-07.17-18-00.17-24-05-0066 254
+uav-2018-03-07.17-07-29.17-17-54-0396 200
+uav-2018-03-07.17-21-26.17-31-09-0066 118
+uav-2018-03-07.17-08-25.17-16-34-0366 89
+uav-2018-03-07.17-30-01.17-37-56-0036 148
+uav-2018-03-07.17-18-00.17-24-05-0096 204
+uav-2018-03-07.17-07-29.17-17-54-0426 190
+uav-2018-03-07.17-21-26.17-31-09-0096 119
+uav-2018-03-07.17-08-25.17-16-34-0396 98
+uav-2018-03-07.17-30-01.17-37-56-0066 130
+uav-2018-03-07.17-18-00.17-24-05-0126 174
+uav-2018-03-07.17-07-29.17-17-54-0456 195
+uav-2018-03-07.17-21-26.17-31-09-0126 105
+uav-2018-03-07.17-08-25.17-16-34-0426 90
+uav-2018-03-07.17-30-01.17-37-56-0096 114
+uav-2018-03-07.17-07-29.17-17-54-0486 168
+uav-2018-03-07.17-18-00.17-24-05-0156 211
+uav-2018-03-07.17-21-26.17-31-09-0156 130
+uav-2018-03-07.17-08-25.17-16-34-0456 92
+uav-2018-03-07.17-30-01.17-37-56-0126 133
+uav-2018-03-07.17-07-29.17-17-54-0516 181
+uav-2018-03-07.17-18-00.17-24-05-0186 220
+uav-2018-03-07.17-21-26.17-31-09-0186 127
+uav-2018-03-07.17-08-25.17-16-34-0486 42
+uav-2018-03-07.17-30-01.17-37-56-0156 113
+uav-2018-03-07.17-07-29.17-17-54-0546 179
+uav-2018-03-07.17-21-26.17-31-09-0216 131
+uav-2018-03-07.17-18-00.17-24-05-0216 208
+uav-2018-03-07.17-30-01.17-37-56-0186 103
+uav-2018-03-07.17-07-29.17-17-54-0576 169
+uav-2018-03-07.17-21-26.17-31-09-0246 141
+uav-2018-03-07.17-30-01.17-37-56-0216 98
+uav-2018-03-07.17-18-00.17-24-05-0246 201
+uav-2018-03-07.17-07-29.17-17-54-0606 207
+uav-2018-03-07.17-21-26.17-31-09-0276 128
+uav-2018-03-07.17-30-01.17-37-56-0246 140
+uav-2018-03-07.17-18-00.17-24-05-0276 224
+uav-2018-03-07.17-21-26.17-31-09-0306 116
+uav-2018-03-07.17-30-01.17-37-56-0276 131
+uav-2018-03-07.17-18-00.17-24-05-0306 225
+uav-2018-03-07.17-21-26.17-31-09-0336 125
+uav-2018-03-07.17-30-01.17-37-56-0306 134
+uav-2018-03-07.17-18-00.17-24-05-0336 223
+uav-2018-03-11.11-26-20.11-31-58-0006 35
+uav-2018-03-07.17-21-26.17-31-09-0366 126
+uav-2018-03-07.17-30-01.17-37-56-0336 130
+uav-2018-03-09.10-17-15.10-23-05-0006 143
+uav-2018-03-11.11-26-20.11-31-58-0036 42
+uav-2018-03-07.17-21-26.17-31-09-0396 118
+uav-2018-03-07.17-30-01.17-37-56-0366 143
+uav-2018-03-09.10-17-15.10-23-05-0036 129
+uav-2018-03-11.11-26-40.11-32-17-0006 89
+uav-2018-03-11.11-26-20.11-31-58-0066 38
+uav-2018-03-07.17-21-26.17-31-09-0426 118
+uav-2018-03-07.17-30-01.17-37-56-0396 148
+uav-2018-03-09.10-17-15.10-23-05-0066 128
+uav-2018-03-11.11-26-40.11-32-17-0036 85
+uav-2018-03-11.11-26-20.11-31-58-0096 48
+uav-2018-03-07.17-21-26.17-31-09-0456 101
+uav-2018-03-07.17-30-01.17-37-56-0426 138
+uav-2018-03-09.10-17-15.10-23-05-0096 133
+uav-2018-03-11.11-26-40.11-32-17-0066 88
+uav-2018-03-11.11-26-20.11-31-58-0126 47
+uav-2018-03-07.17-21-26.17-31-09-0486 105
+uav-2018-03-07.17-30-01.17-37-56-0456 128
+uav-2018-03-09.10-17-15.10-23-05-0126 128
+uav-2018-03-11.11-26-40.11-32-17-0096 78
+uav-2018-03-11.11-26-20.11-31-58-0156 42
+uav-2018-03-07.17-21-26.17-31-09-0516 113
+uav-2018-03-09.10-17-15.10-23-05-0156 154
+uav-2018-03-11.11-26-40.11-32-17-0126 82
+uav-2018-03-11.11-26-20.11-31-58-0186 43
+uav-2018-03-07.17-21-26.17-31-09-0546 125
+uav-2018-03-09.10-17-15.10-23-05-0186 132
+uav-2018-03-11.11-26-40.11-32-17-0156 84
+uav-2018-03-11.11-26-20.11-31-58-0216 38
+uav-2018-03-07.17-21-26.17-31-09-0576 116
+uav-2018-03-11.11-49-45.12-00-05-0006 0
+uav-2018-03-09.10-17-15.10-23-05-0216 143
+uav-2018-03-11.11-26-40.11-32-17-0186 98
+uav-2018-03-11.11-26-20.11-31-58-0246 41
+uav-2018-03-11.11-49-45.12-00-05-0036 46
+uav-2018-03-09.10-17-15.10-23-05-0246 132
+uav-2018-03-11.11-26-20.11-31-58-0276 20
+uav-2018-03-11.11-26-40.11-32-17-0216 86
+uav-2018-03-11.13-53-44.13-59-09-0006 102
+uav-2018-03-11.11-49-45.12-00-05-0066 67
+uav-2018-03-09.10-17-15.10-23-05-0276 119
+uav-2018-03-11.11-26-40.11-32-17-0246 100
+uav-2018-03-11.11-26-20.11-31-58-0306 9
+uav-2018-03-11.13-53-44.13-59-09-0036 112
+uav-2018-03-09.10-11-39.10-21-38-0006 87
+uav-2018-03-11.11-49-45.12-00-05-0096 75
+uav-2018-03-09.10-17-15.10-23-05-0306 135
+uav-2018-03-11.11-26-20.11-31-58-0336 0
+uav-2018-03-11.11-26-40.11-32-17-0276 97
+uav-2018-03-11.13-53-44.13-59-09-0066 85
+uav-2018-03-09.10-11-39.10-21-38-0036 91
+uav-2018-03-11.11-49-45.12-00-05-0126 71
+uav-2018-03-09.10-17-15.10-23-05-0336 110
+uav-2018-03-11.11-26-40.11-32-17-0306 68
+uav-2018-03-11.13-53-44.13-59-09-0096 107
+uav-2018-03-11.11-49-45.12-00-05-0156 68
+uav-2018-03-09.10-11-39.10-21-38-0066 117
+uav-2018-03-11.13-53-44.13-59-09-0126 100
+uav-2018-03-09.10-11-39.10-21-38-0096 108
+uav-2018-03-11.11-49-45.12-00-05-0186 46
+uav-2018-03-11.14-10-34.14-12-48-0006 91
+uav-2018-03-11.13-53-44.13-59-09-0156 100
+uav-2018-03-09.10-11-39.10-21-38-0126 118
+uav-2018-03-11.11-49-45.12-00-05-0216 72
+uav-2018-03-11.14-10-34.14-12-48-0036 107
+uav-2018-03-11.13-53-44.13-59-09-0186 116
+uav-2018-03-09.10-11-39.10-21-38-0156 108
+uav-2018-03-11.11-49-45.12-00-05-0246 72
+uav-2018-03-11.14-00-20.14-10-27-0006 2
+uav-2018-03-11.14-10-34.14-12-48-0066 93
+uav-2018-03-09.10-11-39.10-21-38-0186 113
+uav-2018-03-11.13-53-44.13-59-09-0216 132
+uav-2018-03-11.11-49-45.12-00-05-0276 80
+uav-2018-03-11.14-00-20.14-10-27-0036 75
+uav-2018-03-11.14-10-34.14-12-48-0096 78
+uav-2018-03-11.13-53-44.13-59-09-0246 110
+uav-2018-03-09.10-11-39.10-21-38-0216 80
+uav-2018-03-11.11-49-45.12-00-05-0306 77
+uav-2018-03-11.13-55-12.13-58-11-0006 46
+uav-2018-03-11.14-00-20.14-10-27-0066 87
+uav-2018-03-11.14-10-34.14-12-48-0126 155
+uav-2018-03-11.13-53-44.13-59-09-0276 107
+uav-2018-03-09.10-11-39.10-21-38-0246 74
+uav-2018-03-11.13-55-12.13-58-11-0036 51
+uav-2018-03-11.11-49-45.12-00-05-0336 55
+uav-2018-03-11.14-00-20.14-10-27-0096 101
+uav-2018-03-09.10-11-39.10-21-38-0276 109
+uav-2018-03-11.13-53-44.13-59-09-0306 95
+uav-2018-03-11.11-49-45.12-00-05-0366 73
+uav-2018-03-11.13-55-12.13-58-11-0066 41
+uav-2018-03-11.14-00-20.14-10-27-0126 95
+uav-2018-03-09.10-11-39.10-21-38-0306 133
+uav-2018-03-11.16-22-06.16-26-36-0006 113
+uav-2018-03-11.11-49-45.12-00-05-0396 50
+uav-2018-03-11.13-55-12.13-58-11-0096 41
+uav-2018-03-11.14-00-20.14-10-27-0156 88
+uav-2018-03-11.17-20-00.17-22-59-0006 70
+uav-2018-03-09.10-11-39.10-21-38-0336 117
+uav-2018-03-11.16-22-06.16-26-36-0036 119
+uav-2018-03-11.11-49-45.12-00-05-0426 55
+uav-2018-03-11.13-55-12.13-58-11-0126 54
+uav-2018-03-11.14-00-20.14-10-27-0186 90
+uav-2018-03-11.17-20-00.17-22-59-0036 82
+uav-2018-03-09.10-11-39.10-21-38-0366 115
+uav-2018-03-11.13-55-12.13-58-11-0156 50
+uav-2018-03-11.11-49-45.12-00-05-0456 56
+uav-2018-03-11.14-00-20.14-10-27-0216 89
+uav-2018-03-11.16-22-06.16-26-36-0066 143
+uav-2018-03-11.17-20-00.17-22-59-0066 61
+uav-2018-03-09.10-11-39.10-21-38-0396 85
+uav-2018-03-11.16-22-06.16-26-36-0096 107
+uav-2018-03-11.11-49-45.12-00-05-0486 46
+uav-2018-03-11.14-00-20.14-10-27-0246 93
+uav-2018-03-11.17-20-00.17-22-59-0096 42
+uav-2018-03-09.10-11-39.10-21-38-0426 91
+uav-2018-03-11.16-22-06.16-26-36-0126 116
+uav-2018-03-12.10-09-25.10-09-54-0006 116
+uav-2018-03-11.11-49-45.12-00-05-0516 60
+uav-2018-03-11.14-00-20.14-10-27-0276 114
+uav-2018-03-11.17-20-00.17-22-59-0126 59
+uav-2018-03-09.10-11-39.10-21-38-0456 81
+uav-2018-03-11.16-22-06.16-26-36-0156 116
+uav-2018-03-11.11-49-45.12-00-05-0546 72
+uav-2018-03-11.14-00-20.14-10-27-0306 92
+uav-2018-03-11.17-20-00.17-22-59-0156 37
+uav-2018-03-09.10-11-39.10-21-38-0486 78
+uav-2018-03-11.16-22-06.16-26-36-0186 110
+uav-2018-03-11.11-49-45.12-00-05-0576 71
+uav-2018-03-11.14-00-20.14-10-27-0336 106
+uav-2018-03-09.10-11-39.10-21-38-0516 88
+uav-2018-03-11.16-22-06.16-26-36-0216 97
+uav-2018-03-12.10-22-19.10-22-49-0006 123
+uav-2018-03-11.14-00-20.14-10-27-0366 87
+uav-2018-03-11.11-49-45.12-00-05-0606 53
+uav-2018-03-09.10-11-39.10-21-38-0546 13
+uav-2018-03-11.16-22-06.16-26-36-0246 79
+uav-2018-03-11.14-00-20.14-10-27-0396 115
+uav-2018-03-09.10-11-39.10-21-38-0576 2
+uav-2018-03-12.10-52-14.10-54-40-0006 92
+uav-2018-03-11.14-00-20.14-10-27-0426 106
+uav-2018-03-12.10-52-14.10-54-40-0036 86
+uav-2018-03-11.14-00-20.14-10-27-0456 116
+uav-2018-03-12.10-41-28.10-52-07-0006 44
+uav-2018-03-12.10-52-14.10-54-40-0066 114
+uav-2018-03-11.14-00-20.14-10-27-0486 82
+uav-2018-03-12.10-41-28.10-52-07-0036 71
+uav-2018-03-12.10-52-14.10-54-40-0096 99
+uav-2018-03-11.14-00-20.14-10-27-0516 106
+uav-2018-03-12.10-41-28.10-52-07-0066 87
+uav-2018-03-12.10-52-14.10-54-40-0126 89
+uav-2018-03-12.10-11-29.10-22-11-0006 13
+uav-2018-03-11.14-00-20.14-10-27-0546 107
+uav-2018-03-12.10-41-28.10-52-07-0096 98
+uav-2018-03-12.10-11-29.10-22-11-0036 81
+uav-2018-03-11.14-00-20.14-10-27-0576 88
+uav-2018-03-12.10-41-28.10-52-07-0126 110
+uav-2018-03-12.11-10-20.11-14-28-0006 116
+uav-2018-03-12.10-11-29.10-22-11-0066 64
+uav-2018-03-12.11-10-20.11-14-28-0036 125
+uav-2018-03-12.10-59-33.11-10-12-0006 64
+uav-2018-03-12.10-41-28.10-52-07-0156 139
+uav-2018-03-13.16-00-14.16-03-38-0006 115
+uav-2018-03-12.10-11-29.10-22-11-0096 97
+uav-2018-03-12.10-59-33.11-10-12-0036 71
+uav-2018-03-12.10-41-28.10-52-07-0186 128
+uav-2018-03-12.11-10-20.11-14-28-0066 114
+uav-2018-03-13.16-00-14.16-03-38-0046 161
+uav-2018-03-12.10-11-29.10-22-11-0126 116
+uav-2018-03-12.10-59-33.11-10-12-0066 61
+uav-2018-03-13.16-00-14.16-03-38-0086 117
+uav-2018-03-12.11-10-20.11-14-28-0096 99
+uav-2018-03-12.10-41-28.10-52-07-0216 126
+uav-2018-03-12.10-11-29.10-22-11-0156 124
+uav-2018-03-13.16-05-09.16-15-55-0006 7
+uav-2018-03-12.10-59-33.11-10-12-0096 67
+uav-2018-03-13.16-00-14.16-03-38-0126 148
+uav-2018-03-12.11-10-20.11-14-28-0126 88
+uav-2018-03-12.10-41-28.10-52-07-0246 117
+uav-2018-03-12.10-11-29.10-22-11-0186 130
+uav-2018-03-13.16-05-09.16-15-55-0046 137
+uav-2018-03-12.10-59-33.11-10-12-0126 63
+uav-2018-03-13.16-00-14.16-03-38-0166 151
+uav-2018-03-12.11-10-20.11-14-28-0156 80
+uav-2018-03-12.10-41-28.10-52-07-0276 121
+uav-2018-03-12.10-11-29.10-22-11-0216 125
+uav-2018-03-12.10-59-33.11-10-12-0156 95
+uav-2018-03-13.16-05-09.16-15-55-0086 154
+uav-2018-03-12.11-10-20.11-14-28-0186 90
+uav-2018-03-12.10-41-28.10-52-07-0306 137
+uav-2018-03-12.10-11-29.10-22-11-0246 127
+uav-2018-03-12.10-59-33.11-10-12-0186 104
+uav-2018-03-13.16-05-09.16-15-55-0126 130
+uav-2018-03-12.11-10-20.11-14-28-0216 72
+uav-2018-03-12.10-41-28.10-52-07-0336 133
+uav-2018-03-12.10-11-29.10-22-11-0276 118
+uav-2018-03-13.16-16-03.16-21-55-0006 119
+uav-2018-03-12.10-59-33.11-10-12-0216 119
+uav-2018-03-13.16-05-09.16-15-55-0166 119
+uav-2018-03-12.11-10-20.11-14-28-0246 43
+uav-2018-03-12.10-41-28.10-52-07-0366 140
+uav-2018-03-12.10-11-29.10-22-11-0306 133
+uav-2018-03-13.16-16-03.16-21-55-0046 149
+uav-2018-03-12.10-59-33.11-10-12-0246 102
+uav-2018-03-13.16-05-09.16-15-55-0206 168
+uav-2018-03-12.10-41-28.10-52-07-0396 120
+uav-2018-03-12.10-11-29.10-22-11-0336 122
+uav-2018-03-13.16-16-03.16-21-55-0086 146
+uav-2018-03-12.10-59-33.11-10-12-0276 116
+uav-2018-03-12.10-41-28.10-52-07-0426 112
+uav-2018-03-13.16-05-09.16-15-55-0246 171
+uav-2018-03-12.10-11-29.10-22-11-0366 140
+uav-2018-03-13.16-16-03.16-21-55-0126 172
+uav-2018-03-12.10-59-33.11-10-12-0306 121
+uav-2018-03-13.17-05-26.17-16-28-0006 23
+uav-2018-03-12.10-41-28.10-52-07-0456 120
+uav-2018-03-12.10-11-29.10-22-11-0396 113
+uav-2018-03-13.16-05-09.16-15-55-0286 171
+uav-2018-03-13.16-16-03.16-21-55-0166 180
+uav-2018-03-12.10-59-33.11-10-12-0336 121
+uav-2018-03-13.17-05-26.17-16-28-0046 66
+uav-2018-03-12.10-41-28.10-52-07-0486 109
+uav-2018-03-12.10-11-29.10-22-11-0426 124
+uav-2018-03-13.16-05-09.16-15-55-0326 167
+uav-2018-03-13.16-16-03.16-21-55-0206 225
+uav-2018-03-12.10-59-33.11-10-12-0366 107
+uav-2018-03-13.17-05-26.17-16-28-0086 30
+uav-2018-03-12.10-41-28.10-52-07-0516 95
+uav-2018-03-13.16-05-09.16-15-55-0366 179
+uav-2018-03-12.10-11-29.10-22-11-0456 131
+uav-2018-03-13.16-16-03.16-21-55-0246 164
+uav-2018-03-12.10-59-33.11-10-12-0396 114
+uav-2018-03-13.17-05-26.17-16-28-0126 43
+uav-2018-03-12.10-11-29.10-22-11-0486 139
+uav-2018-03-12.10-41-28.10-52-07-0546 95
+uav-2018-03-13.16-05-09.16-15-55-0406 159
+uav-2018-03-13.16-16-03.16-21-55-0286 92
+uav-2018-03-12.10-59-33.11-10-12-0426 85
+uav-2018-03-13.17-05-26.17-16-28-0166 59
+uav-2018-03-12.10-41-28.10-52-07-0576 97
+uav-2018-03-12.10-11-29.10-22-11-0516 128
+uav-2018-03-13.16-05-09.16-15-55-0446 136
+uav-2018-03-13.16-16-03.16-21-55-0326 110
+uav-2018-03-12.10-59-33.11-10-12-0456 96
+uav-2018-03-13.17-05-26.17-16-28-0206 60
+uav-2018-03-12.10-41-28.10-52-07-0606 114
+uav-2018-03-12.10-11-29.10-22-11-0546 136
+uav-2018-03-13.16-05-09.16-15-55-0486 138
+uav-2018-03-12.10-59-33.11-10-12-0486 87
+uav-2018-03-13.17-05-26.17-16-28-0246 55
+uav-2018-03-12.10-41-28.10-52-07-0636 97
+uav-2018-03-12.10-11-29.10-22-11-0576 129
+uav-2018-03-13.17-16-34.17-18-19-0006 81
+uav-2018-03-13.16-05-09.16-15-55-0526 127
+uav-2018-03-12.10-59-33.11-10-12-0516 102
+uav-2018-03-13.17-05-26.17-16-28-0286 67
+uav-2018-03-13.17-16-34.17-18-19-0046 75
+uav-2018-03-12.10-11-29.10-22-11-0606 127
+uav-2018-03-13.16-05-09.16-15-55-0566 146
+uav-2018-03-12.10-59-33.11-10-12-0546 98
+uav-2018-03-13.17-05-26.17-16-28-0326 82
+uav-2018-03-13.17-19-42.17-21-22-0006 12
+uav-2018-03-13.17-16-34.17-18-19-0086 95
+uav-2018-03-12.10-11-29.10-22-11-0636 117
+uav-2018-03-13.16-05-09.16-15-55-0606 123
+uav-2018-03-12.10-59-33.11-10-12-0576 121
+uav-2018-03-13.17-05-26.17-16-28-0366 92
+uav-2018-03-13.17-19-42.17-21-22-0046 88
+cam-2018-03-07.17-15-00.17-20-00.school.G299-020 14
+cam-2018-03-07.17-15-00.17-20-00.school.G299-080 16
+cam-2018-03-07.17-15-00.17-20-00.school.G299-140 12
+cam-2018-03-07.17-15-00.17-20-00.school.G299-200 14
+uav-2018-03-12.10-59-33.11-10-12-0606 107
+cam-2018-03-07.17-15-00.17-20-00.school.G299-260 14
+uav-2018-03-13.17-05-26.17-16-28-0406 102
+uav-2018-03-13.17-19-42.17-21-22-0086 125
+cam-2018-03-13.17-20-00.17-25-00.school.G299-020 3
+cam-2018-03-13.17-20-00.17-25-00.school.G299-080 4
+uav-2018-03-12.10-59-33.11-10-12-0636 106
+cam-2018-03-13.17-20-00.17-25-00.school.G299-140 4
+cam-2018-03-13.17-20-00.17-25-00.school.G299-200 4
+uav-2018-03-13.17-05-26.17-16-28-0446 83
+cam-2018-03-07.10-50-00.10-55-00.school.G299-020 31
+cam-2018-03-13.17-20-00.17-25-00.school.G299-260 5
+cam-2018-03-07.10-50-00.10-55-00.school.G299-080 14
+cam-2018-03-07.10-50-00.10-55-00.school.G299-140 14
+uav-2018-03-13.17-22-53.17-29-38-0006 0
+cam-2018-03-07.10-50-00.10-55-00.school.G299-200 16
+cam-2018-03-07.10-50-00.10-55-00.school.G299-260 14
+uav-2018-03-13.17-05-26.17-16-28-0486 78
+cam-2018-03-11.16-30-04.16-35-04.school.G300-020 3
+cam-2018-03-11.16-30-04.16-35-04.school.G300-080 3
+uav-2018-03-13.17-22-53.17-29-38-0046 163
+cam-2018-03-11.16-30-04.16-35-04.school.G300-140 2
+cam-2018-03-07.11-35-06.11-40-06.school.G300-020 6
+cam-2018-03-07.17-20-00.17-25-00.school.G299-020 13
+cam-2018-03-11.16-30-04.16-35-04.school.G300-200 3
+cam-2018-03-07.11-35-06.11-40-06.school.G300-080 5
+cam-2018-03-07.17-20-00.17-25-00.school.G299-080 13
+cam-2018-03-11.16-30-04.16-35-04.school.G300-260 4
+cam-2018-03-07.17-20-00.17-25-00.school.G299-140 15
+cam-2018-03-07.11-35-06.11-40-06.school.G300-140 5
+cam-2018-03-07.17-20-00.17-25-00.school.G299-200 13
+cam-2018-03-07.11-35-06.11-40-06.school.G300-200 5
+cam-2018-03-07.17-20-00.17-25-00.school.G299-260 13
+cam-2018-03-07.11-35-06.11-40-06.school.G300-260 6
+uav-2018-03-13.17-05-26.17-16-28-0526 97
+cam-2018-03-12.10-10-05.10-15-05.school.G300-020 1
+uav-2018-03-13.17-22-53.17-29-38-0086 148
+cam-2018-03-12.10-10-05.10-15-05.school.G300-080 1
+cam-2018-03-12.10-10-05.10-15-05.school.G300-140 1
+cam-2018-03-12.10-10-05.10-15-05.school.G300-200 3
+cam-2018-03-12.10-10-05.10-15-05.school.G300-260 3
+cam-2018-03-07.11-00-06.11-05-06.school.G300-020 3
+cam-2018-03-07.11-00-06.11-05-06.school.G300-080 2
+uav-2018-03-13.17-05-26.17-16-28-0566 78
+cam-2018-03-07.11-00-06.11-05-06.school.G300-140 2
+cam-2018-03-07.17-15-07.17-20-07.hospital.G301-020 4
+cam-2018-03-07.11-00-06.11-05-06.school.G300-200 1
+cam-2018-03-07.17-15-07.17-20-07.hospital.G301-080 5
+cam-2018-03-07.11-00-06.11-05-06.school.G300-260 1
+cam-2018-03-07.17-15-07.17-20-07.hospital.G301-140 5
+uav-2018-03-13.17-22-53.17-29-38-0126 135
+cam-2018-03-15.15-15-07.15-20-07.hospital.G301-020 4
+cam-2018-03-07.17-15-07.17-20-07.hospital.G301-200 5
+cam-2018-03-15.15-15-07.15-20-07.hospital.G301-080 5
+cam-2018-03-07.17-15-07.17-20-07.hospital.G301-260 6
+uav-2018-03-13.17-30-58.17-40-14-0006 22
+cam-2018-03-15.15-15-07.15-20-07.hospital.G301-140 6
+cam-2018-03-15.15-15-07.15-20-07.hospital.G301-200 5
+cam-2018-03-15.15-15-07.15-20-07.hospital.G301-260 6
+uav-2018-03-13.17-05-26.17-16-28-0606 121
+cam-2018-03-12.11-05-00.11-10-00.hospital.G301-020 3
+cam-2018-03-12.11-05-00.11-10-00.hospital.G301-080 2
+cam-2018-03-12.11-05-00.11-10-00.hospital.G301-140 5
+cam-2018-03-12.11-05-00.11-10-00.hospital.G301-200 2
+cam-2018-03-12.11-05-00.11-10-00.hospital.G301-260 1
+uav-2018-03-13.17-22-53.17-29-38-0166 134
+uav-2018-03-13.17-30-58.17-40-14-0046 71
+cam-2018-03-11.16-15-01.16-20-01.admin.G326-020 0
+cam-2018-03-11.16-15-01.16-20-01.admin.G326-080 0
+cam-2018-03-11.16-15-01.16-20-01.admin.G326-140 0
+cam-2018-03-11.16-15-01.16-20-01.admin.G326-200 0
+uav-2018-03-13.17-05-26.17-16-28-0646 89
+cam-2018-03-11.16-15-01.16-20-01.admin.G326-260 0
+cam-2018-03-07.16-55-01.17-00-01.admin.G326-020 0
+cam-2018-03-07.10-55-07.11-00-07.hospital.G301-020 3
+cam-2018-03-07.16-55-01.17-00-01.admin.G326-080 1
+cam-2018-03-07.16-55-01.17-00-01.admin.G326-140 0
+cam-2018-03-07.10-55-07.11-00-07.hospital.G301-080 4
+cam-2018-03-07.16-55-01.17-00-01.admin.G326-200 0
+cam-2018-03-07.10-55-07.11-00-07.hospital.G301-140 5
+uav-2018-03-13.17-22-53.17-29-38-0206 118
+cam-2018-03-07.16-55-01.17-00-01.admin.G326-260 1
+cam-2018-03-07.10-55-07.11-00-07.hospital.G301-200 2
+cam-2018-03-07.11-20-00.11-25-00.admin.G326-020 0
+cam-2018-03-07.10-55-07.11-00-07.hospital.G301-260 3
+uav-2018-03-13.17-30-58.17-40-14-0086 119
+cam-2018-03-07.11-20-00.11-25-00.admin.G326-080 0
+cam-2018-03-07.11-20-00.11-25-00.admin.G326-140 0
+cam-2018-03-07.11-20-00.11-25-00.admin.G326-200 0
+cam-2018-03-07.11-20-00.11-25-00.admin.G326-260 0
+cam-2018-03-13.17-10-01.17-15-01.admin.G326-020 0
+cam-2018-03-13.17-10-01.17-15-01.admin.G326-080 0
+cam-2018-03-13.17-10-01.17-15-01.admin.G326-140 0
+cam-2018-03-07.17-35-01.17-40-01.school.G328-020 28
+cam-2018-03-13.17-10-01.17-15-01.admin.G326-200 0
+cam-2018-03-07.17-35-01.17-40-01.school.G328-080 25
+cam-2018-03-13.17-10-01.17-15-01.admin.G326-260 0
+cam-2018-03-07.17-35-01.17-40-01.school.G328-140 23
+cam-2018-03-07.17-35-01.17-40-01.school.G328-200 27
+uav-2018-03-13.17-22-53.17-29-38-0246 108
+cam-2018-03-07.17-35-01.17-40-01.school.G328-260 29
+cam-2018-03-15.15-10-01.15-15-01.school.G328-020 20
+uav-2018-03-13.17-30-58.17-40-14-0126 120
+cam-2018-03-15.15-10-01.15-15-01.school.G328-080 21
+cam-2018-03-15.15-10-01.15-15-01.school.G328-140 23
+cam-2018-03-15.15-10-01.15-15-01.school.G328-200 25
+cam-2018-03-15.15-10-01.15-15-01.school.G328-260 25
+cam-2018-03-12.10-15-01.10-20-01.school.G328-020 22
+cam-2018-03-12.10-15-01.10-20-01.school.G328-080 22
+cam-2018-03-12.10-15-01.10-20-01.school.G328-140 22
+cam-2018-03-07.11-35-01.11-40-01.admin.G329-020 0
+cam-2018-03-07.09-40-00.09-45-00.school.G328-020 32
+cam-2018-03-12.10-15-01.10-20-01.school.G328-200 24
+cam-2018-03-07.11-35-01.11-40-01.admin.G329-080 0
+cam-2018-03-07.09-40-00.09-45-00.school.G328-080 33
+cam-2018-03-07.11-35-01.11-40-01.admin.G329-140 0
+cam-2018-03-12.10-15-01.10-20-01.school.G328-260 23
+uav-2018-03-13.17-22-53.17-29-38-0286 91
+cam-2018-03-07.09-40-00.09-45-00.school.G328-140 32
+cam-2018-03-11.14-05-01.14-10-01.admin.G329-020 0
+cam-2018-03-07.11-35-01.11-40-01.admin.G329-200 0
+cam-2018-03-07.09-40-00.09-45-00.school.G328-200 32
+uav-2018-03-13.17-30-58.17-40-14-0166 cam-2018-03-11.14-05-01.14-10-01.admin.G329-080 0
+cam-2018-03-07.11-35-01.11-40-01.admin.G329-260 0
+141
+cam-2018-03-07.09-40-00.09-45-00.school.G328-260 31
+cam-2018-03-11.14-05-01.14-10-01.admin.G329-140 0
+cam-2018-03-11.14-05-01.14-10-01.admin.G329-200 0
+cam-2018-03-11.14-05-01.14-10-01.admin.G329-260 0
+cam-2018-03-11.11-45-00.11-49-59.admin.G329-020 0
+cam-2018-03-11.11-45-00.11-49-59.admin.G329-080 0
+cam-2018-03-11.11-45-00.11-49-59.admin.G329-140 0
+cam-2018-03-11.16-20-01.16-25-01.admin.G329-020 6
+cam-2018-03-11.11-45-00.11-49-59.admin.G329-200 0
+uav-2018-03-13.17-22-53.17-29-38-0326 78
+uav-2018-03-13.17-30-58.17-40-14-0206 110
+cam-2018-03-11.16-20-01.16-25-01.admin.G329-080 0
+cam-2018-03-11.11-45-00.11-49-59.admin.G329-260 0
+cam-2018-03-11.16-20-01.16-25-01.admin.G329-140 0
+cam-2018-03-11.16-20-01.16-25-01.admin.G329-200 0
+cam-2018-03-12.10-40-00.10-45-00.school.G330-020 15
+cam-2018-03-11.16-20-01.16-25-01.admin.G329-260 0
+cam-2018-03-12.10-40-00.10-45-00.school.G330-080 22
+cam-2018-03-12.10-40-00.10-45-00.school.G330-140 16
+cam-2018-03-12.10-40-00.10-45-00.school.G330-200 19
+cam-2018-03-12.10-40-00.10-45-00.school.G330-260 29
+cam-2018-03-07.11-15-00.11-20-00.school.G330-020 14
+cam-2018-03-07.11-15-00.11-20-00.school.G330-080 15
+cam-2018-03-05.10-35-00.10-39-59.school.G330-020 23
+cam-2018-03-07.11-15-00.11-20-00.school.G330-140 27
+uav-2018-03-13.17-22-53.17-29-38-0366 83
+cam-2018-03-07.11-15-00.11-20-00.school.G330-200 40
+cam-2018-03-05.10-35-00.10-39-59.school.G330-080 23
+uav-2018-03-13.17-30-58.17-40-14-0246 115
+cam-2018-03-07.11-15-00.11-20-00.school.G330-260 45
+cam-2018-03-05.10-35-00.10-39-59.school.G330-140 24
+cam-2018-03-11.17-25-00.17-30-00.bus.G331-020 17
+cam-2018-03-05.10-35-00.10-39-59.school.G330-200 23
+cam-2018-03-11.17-25-00.17-30-00.bus.G331-080 17
+cam-2018-03-07.10-15-00.10-20-00.school.G330-020 65
+cam-2018-03-11.17-25-00.17-30-00.bus.G331-140 18
+cam-2018-03-05.10-35-00.10-39-59.school.G330-260 24
+cam-2018-03-07.10-15-00.10-20-00.school.G330-080 48
+cam-2018-03-11.17-25-00.17-30-00.bus.G331-200 19
+cam-2018-03-07.10-15-00.10-20-00.school.G330-140 60
+cam-2018-03-11.17-25-00.17-30-00.bus.G331-260 15
+cam-2018-03-07.10-15-00.10-20-00.school.G330-200 69
+cam-2018-03-07.10-15-00.10-20-00.school.G330-260 64
+cam-2018-03-13.15-55-00.16-00-00.bus.G331-020 19
+cam-2018-03-13.15-55-00.16-00-00.bus.G331-080 21
+cam-2018-03-13.15-55-00.16-00-00.bus.G331-140 17
+cam-2018-03-13.15-55-00.16-00-00.bus.G331-200 15
+cam-2018-03-13.15-55-00.16-00-00.bus.G331-260 17
+uav-2018-03-13.17-30-58.17-40-14-0286 107
+cam-2018-03-07.10-30-00.10-35-00.bus.G331-020 18
+cam-2018-03-07.10-30-00.10-35-00.bus.G331-080 20
+cam-2018-03-07.10-30-00.10-35-00.bus.G331-140 18
+cam-2018-03-07.11-20-06.11-25-05.school.G336-020 22
+cam-2018-03-07.10-30-00.10-35-00.bus.G331-200 15
+cam-2018-03-07.11-20-06.11-25-05.school.G336-080 21
+cam-2018-03-11.23-55-00.00-00-00.bus.G331-020 10
+cam-2018-03-07.10-30-00.10-35-00.bus.G331-260 16
+cam-2018-03-07.11-20-06.11-25-05.school.G336-140 22
+cam-2018-03-11.23-55-00.00-00-00.bus.G331-080 9
+cam-2018-03-07.11-20-06.11-25-05.school.G336-200 21
+cam-2018-03-11.23-55-00.00-00-00.bus.G331-140 8
+cam-2018-03-13.16-20-03.16-25-03.school.G336-020 65
+cam-2018-03-07.11-20-06.11-25-05.school.G336-260 21
+cam-2018-03-11.23-55-00.00-00-00.bus.G331-200 9
+cam-2018-03-13.16-20-03.16-25-03.school.G336-080 58
+cam-2018-03-11.23-55-00.00-00-00.bus.G331-260 11
+cam-2018-03-13.16-20-03.16-25-03.school.G336-140 44
+cam-2018-03-09.10-40-00.10-45-00.school.G336-020 12
+uav-2018-03-13.17-30-58.17-40-14-0326 99
+cam-2018-03-13.16-20-03.16-25-03.school.G336-200 6
+cam-2018-03-09.10-40-00.10-45-00.school.G336-080 13
+cam-2018-03-13.16-20-03.16-25-03.school.G336-260 8
+cam-2018-03-09.10-40-00.10-45-00.school.G336-140 14
+cam-2018-03-09.10-40-00.10-45-00.school.G336-200 14
+cam-2018-03-09.10-40-00.10-45-00.school.G336-260 13
+cam-2018-03-12.10-15-03.10-20-02.school.G339-020 5
+cam-2018-03-12.10-15-03.10-20-02.school.G339-080 8
+cam-2018-03-12.10-15-03.10-20-02.school.G339-140 1
+cam-2018-03-12.10-15-03.10-20-02.school.G339-200 18
+cam-2018-03-12.10-15-03.10-20-02.school.G339-260 12
+cam-2018-03-05.10-05-00.10-10-00.school.G339-020 7
+cam-2018-03-13.16-05-03.16-10-03.school.G336-020 29
+cam-2018-03-05.10-05-00.10-10-00.school.G339-080 7
+uav-2018-03-13.17-30-58.17-40-14-0366 94
+cam-2018-03-13.16-05-03.16-10-03.school.G336-080 27
+cam-2018-03-05.10-05-00.10-10-00.school.G339-140 7
+cam-2018-03-07.17-15-06.17-20-06.school.G339-020 11
+cam-2018-03-13.16-05-03.16-10-03.school.G336-140 28
+cam-2018-03-07.17-15-06.17-20-06.school.G339-080 10
+cam-2018-03-05.10-05-00.10-10-00.school.G339-200 7
+cam-2018-03-13.16-05-03.16-10-03.school.G336-200 27
+cam-2018-03-07.17-15-06.17-20-06.school.G339-140 12
+cam-2018-03-05.10-05-00.10-10-00.school.G339-260 7
+cam-2018-03-07.10-50-07.10-55-07.school.G339-020 25
+cam-2018-03-07.17-15-06.17-20-06.school.G339-200 12
+cam-2018-03-13.16-05-03.16-10-03.school.G336-260 28
+cam-2018-03-07.17-15-06.17-20-06.school.G339-260 12
+cam-2018-03-07.10-50-07.10-55-07.school.G339-080 23
+cam-2018-03-11.17-15-08.17-20-08.bus.G340-020 5
+cam-2018-03-07.10-50-07.10-55-07.school.G339-140 29
+cam-2018-03-11.17-15-08.17-20-08.bus.G340-080 6
+cam-2018-03-07.10-50-07.10-55-07.school.G339-200 27
+cam-2018-03-11.17-15-08.17-20-08.bus.G340-140 5
+cam-2018-03-07.10-50-07.10-55-07.school.G339-260 25
+cam-2018-03-11.17-15-08.17-20-08.bus.G340-200 5
+uav-2018-03-13.17-30-58.17-40-14-0406 144
+cam-2018-03-11.17-15-08.17-20-08.bus.G340-260 5
+cam-2018-03-12.10-40-00.10-45-00.bus.G340-020 11
+cam-2018-03-05.10-30-00.10-35-00.bus.G340-020 5
+cam-2018-03-11.11-40-08.11-45-08.bus.G340-020 5
+cam-2018-03-12.10-40-00.10-45-00.bus.G340-080 11
+cam-2018-03-11.11-40-08.11-45-08.bus.G340-080 5
+cam-2018-03-05.10-30-00.10-35-00.bus.G340-080 7
+cam-2018-03-12.10-40-00.10-45-00.bus.G340-140 10
+cam-2018-03-11.11-40-08.11-45-08.bus.G340-140 4
+cam-2018-03-05.10-30-00.10-35-00.bus.G340-140 8
+cam-2018-03-11.11-40-08.11-45-08.hospital.G341-020 4
+cam-2018-03-11.11-40-08.11-45-08.bus.G340-200 5
+cam-2018-03-05.10-30-00.10-35-00.bus.G340-200 6
+cam-2018-03-11.11-40-08.11-45-08.hospital.G341-080 5
+cam-2018-03-11.11-40-08.11-45-08.bus.G340-260 5
+cam-2018-03-12.10-40-00.10-45-00.bus.G340-200 11
+cam-2018-03-05.10-30-00.10-35-00.bus.G340-260 6
+cam-2018-03-12.10-40-00.10-45-00.bus.G340-260 18
+cam-2018-03-11.11-40-08.11-45-08.hospital.G341-140 6
+cam-2018-03-11.11-40-08.11-45-08.hospital.G341-200 4
+uav-2018-03-13.17-30-58.17-40-14-0446 127
+cam-2018-03-11.11-40-08.11-45-08.hospital.G341-260 5
+cam-2018-03-07.10-25-04.10-30-04.hospital.G341-020 6
+cam-2018-03-07.17-25-05.17-30-05.hospital.G341-020 14
+cam-2018-03-07.10-25-04.10-30-04.hospital.G341-080 6
+cam-2018-03-11.17-10-09.17-15-09.hospital.G341-020 4
+cam-2018-03-07.10-50-01.10-55-01.school.G419-020 3
+cam-2018-03-05.11-35-00.11-40-01.school.G419-020 0
+cam-2018-03-07.17-25-05.17-30-05.hospital.G341-080 13
+cam-2018-03-07.10-25-04.10-30-04.hospital.G341-140 5
+cam-2018-03-05.11-35-00.11-40-01.school.G419-080 0
+cam-2018-03-07.10-50-01.10-55-01.school.G419-080 12
+cam-2018-03-11.17-10-09.17-15-09.hospital.G341-080 5
+cam-2018-03-07.17-25-05.17-30-05.hospital.G341-140 12
+cam-2018-03-07.10-50-01.10-55-01.school.G419-140 4
+cam-2018-03-05.11-35-00.11-40-01.school.G419-140 0
+cam-2018-03-07.10-25-04.10-30-04.hospital.G341-200 6
+cam-2018-03-11.17-10-09.17-15-09.hospital.G341-140 4
+cam-2018-03-07.17-25-05.17-30-05.hospital.G341-200 9
+cam-2018-03-07.10-50-01.10-55-01.school.G419-200 7
+cam-2018-03-05.11-35-00.11-40-01.school.G419-200 0
+cam-2018-03-07.10-25-04.10-30-04.hospital.G341-260 6
+cam-2018-03-11.17-10-09.17-15-09.hospital.G341-200 5
+cam-2018-03-05.11-35-00.11-40-01.school.G419-260 0
+cam-2018-03-07.10-50-01.10-55-01.school.G419-260 0
+cam-2018-03-07.17-25-05.17-30-05.hospital.G341-260 12
+uav-2018-03-13.17-30-58.17-40-14-0486 89
+cam-2018-03-11.17-10-09.17-15-09.hospital.G341-260 4
+cam-2018-03-07.17-20-01.17-25-00.school.G419-020 1
+cam-2018-03-07.17-20-01.17-25-00.school.G419-080 0
+cam-2018-03-15.15-40-01.15-45-01.school.G419-020 0
+cam-2018-03-12.11-00-00.11-04-59.school.G420-020 4
+cam-2018-03-07.17-20-01.17-25-00.school.G419-140 0
+cam-2018-03-15.15-40-01.15-45-01.school.G419-080 0
+cam-2018-03-12.11-00-00.11-04-59.school.G420-080 5
+cam-2018-03-07.17-20-01.17-25-00.school.G419-200 0
+cam-2018-03-07.10-55-00.11-00-00.school.G420-020 2
+cam-2018-03-15.15-40-01.15-45-01.school.G419-140 0
+cam-2018-03-12.11-00-00.11-04-59.school.G420-140 4
+cam-2018-03-07.17-20-01.17-25-00.school.G419-260 0
+cam-2018-03-07.10-55-00.11-00-00.school.G420-080 2
+cam-2018-03-15.15-40-01.15-45-01.school.G419-200 0
+cam-2018-03-12.11-00-00.11-04-59.school.G420-200 4
+cam-2018-03-07.10-55-00.11-00-00.school.G420-140 1
+cam-2018-03-12.11-00-00.11-04-59.school.G420-260 6
+cam-2018-03-15.15-40-01.15-45-01.school.G419-260 2
+cam-2018-03-07.10-55-00.11-00-00.school.G420-200 2
+uav-2018-03-13.17-30-58.17-40-14-0526 80
+cam-2018-03-07.10-55-00.11-00-00.school.G420-260 2
+cam-2018-03-09.10-10-01.10-15-01.school.G420-020 5
+cam-2018-03-09.10-10-01.10-15-01.school.G420-080 3
+cam-2018-03-09.10-10-01.10-15-01.school.G420-140 4
+cam-2018-03-09.10-10-01.10-15-01.school.G420-200 7
+cam-2018-03-09.10-10-01.10-15-01.school.G420-260 3
+cam-2018-03-13.16-30-01.16-35-01.school.G420-020 4
+cam-2018-03-13.16-30-01.16-35-01.school.G420-080 7
+cam-2018-03-13.16-30-01.16-35-01.school.G420-140 4
+cam-2018-03-11.17-10-00.17-15-00.school.G423-020 1
+cam-2018-03-13.16-30-01.16-35-01.school.G420-200 5
+cam-2018-03-11.17-10-00.17-15-00.school.G423-080 0
+cam-2018-03-13.16-30-01.16-35-01.school.G420-260 5
+cam-2018-03-11.17-10-00.17-15-00.school.G423-140 2
+cam-2018-03-09.10-15-00.10-20-00.school.G423-020 2
+cam-2018-03-05.10-20-01.10-25-01.school.G423-020 2
+cam-2018-03-11.17-10-00.17-15-00.school.G423-200 2
+cam-2018-03-09.10-15-00.10-20-00.school.G423-080 2
+cam-2018-03-05.10-20-01.10-25-01.school.G423-080 2
+cam-2018-03-11.17-10-00.17-15-00.school.G423-260 2
+cam-2018-03-09.10-15-00.10-20-00.school.G423-140 2
+cam-2018-03-05.10-20-01.10-25-01.school.G423-140 2
+cam-2018-03-09.10-15-00.10-20-00.school.G423-200 8
+cam-2018-03-05.10-20-01.10-25-01.school.G423-200 2
+cam-2018-03-09.10-15-00.10-20-00.school.G423-260 1
+cam-2018-03-05.10-20-01.10-25-01.school.G423-260 1
+cam-2018-03-12.10-05-01.10-10-01.school.G423-020 17
+cam-2018-03-12.10-05-01.10-10-01.school.G423-080 20
+cam-2018-03-12.10-05-01.10-10-01.school.G423-140 22
+cam-2018-03-12.10-05-01.10-10-01.school.G423-200 22
+cam-2018-03-11.11-55-01.12-00-01.bus.G505-020 7
+cam-2018-03-12.10-05-01.10-10-01.school.G423-260 16
+cam-2018-03-11.11-55-01.12-00-01.bus.G505-080 5
+cam-2018-03-11.11-55-01.12-00-01.bus.G505-140 4
+cam-2018-03-11.11-55-01.12-00-01.bus.G505-200 3
+cam-2018-03-05.10-25-01.10-30-01.bus.G505-020 2
+cam-2018-03-11.11-55-01.12-00-01.bus.G505-260 4
+cam-2018-03-05.10-25-01.10-30-01.bus.G505-080 2
+cam-2018-03-05.14-05-00.14-10-00.bus.G505-020 2
+cam-2018-03-07.10-15-01.10-20-01.bus.G505-020 1
+cam-2018-03-05.10-25-01.10-30-01.bus.G505-140 5
+cam-2018-03-05.14-05-00.14-10-00.bus.G505-080 1
+cam-2018-03-07.10-15-01.10-20-01.bus.G505-080 1
+cam-2018-03-05.10-25-01.10-30-01.bus.G505-200 2
+cam-2018-03-05.14-05-00.14-10-00.bus.G505-140 2
+cam-2018-03-13.16-15-00.16-20-00.bus.G506-020 10
+cam-2018-03-07.10-15-01.10-20-01.bus.G505-140 1
+cam-2018-03-05.10-25-01.10-30-01.bus.G505-260 2
+cam-2018-03-05.14-05-00.14-10-00.bus.G505-200 2
+cam-2018-03-13.16-15-00.16-20-00.bus.G506-080 8cam-2018-03-07.10-15-01.10-20-01.bus.G505-200 2
+
+cam-2018-03-05.14-05-00.14-10-00.bus.G505-260 1
+cam-2018-03-13.16-15-00.16-20-00.bus.G506-140 12
+cam-2018-03-07.10-15-01.10-20-01.bus.G505-260 2
+cam-2018-03-13.16-15-00.16-20-00.bus.G506-200 15
+cam-2018-03-07.17-30-00.17-35-00.bus.G506-020 23
+cam-2018-03-13.16-15-00.16-20-00.bus.G506-260 12
+cam-2018-03-07.17-30-00.17-35-00.bus.G506-080 23
+cam-2018-03-07.17-30-00.17-35-00.bus.G506-140 23
+cam-2018-03-07.17-30-00.17-35-00.bus.G506-200 14
+cam-2018-03-07.17-30-00.17-35-00.bus.G506-260 18
+cam-2018-03-13.16-00-00.16-05-00.bus.G506-020 10
+cam-2018-03-05.11-40-00.11-45-00.bus.G506-020 8
+cam-2018-03-11.16-40-01.16-45-00.bus.G508-020 4
+cam-2018-03-13.16-00-00.16-05-00.bus.G506-080 9
+cam-2018-03-11.16-40-01.16-45-00.bus.G508-080 4
+cam-2018-03-13.16-00-00.16-05-00.bus.G506-140 13
+cam-2018-03-05.11-40-00.11-45-00.bus.G506-080 8
+cam-2018-03-11.16-40-01.16-45-00.bus.G508-140 4
+cam-2018-03-13.16-00-00.16-05-00.bus.G506-200 13
+cam-2018-03-05.11-40-00.11-45-00.bus.G506-140 8
+cam-2018-03-11.16-40-01.16-45-00.bus.G508-200 5
+cam-2018-03-13.16-00-00.16-05-00.bus.G506-260 19
+cam-2018-03-05.11-40-00.11-45-00.bus.G506-200 9
+cam-2018-03-11.16-40-01.16-45-00.bus.G508-260 5
+cam-2018-03-13.17-05-00.17-10-00.bus.G508-020 3
+cam-2018-03-13.17-35-00.17-40-00.bus.G508-020 2
+cam-2018-03-05.11-40-00.11-45-00.bus.G506-260 8
+cam-2018-03-13.17-05-00.17-10-00.bus.G508-080 3
+cam-2018-03-13.17-35-00.17-40-00.bus.G508-080 2
+cam-2018-03-11.11-25-00.11-30-00.bus.G508-020 5
+cam-2018-03-13.17-05-00.17-10-00.bus.G508-140 2
+cam-2018-03-13.17-35-00.17-40-00.bus.G508-140 2
+cam-2018-03-11.11-25-00.11-30-00.bus.G508-080 5
+cam-2018-03-13.17-05-00.17-10-00.bus.G508-200 3
+cam-2018-03-13.17-35-00.17-40-00.bus.G508-200 2
+cam-2018-03-11.11-25-00.11-30-00.bus.G508-140 5
+cam-2018-03-13.17-35-00.17-40-00.bus.G508-260 2
+cam-2018-03-13.17-05-00.17-10-00.bus.G508-260 2
+cam-2018-03-11.11-25-00.11-30-00.bus.G508-200 6
+cam-2018-03-11.11-25-00.11-30-00.bus.G508-260 6
+cam-2018-03-13.16-30-00.16-35-00.bus.G509-020 0
+cam-2018-03-07.09-45-01.09-50-01.bus.G509-020 0
+cam-2018-03-13.16-30-00.16-35-00.bus.G509-080 0
+cam-2018-03-07.09-45-01.09-50-01.bus.G509-080 0
+cam-2018-03-13.16-30-00.16-35-00.bus.G509-140 0
+cam-2018-03-07.09-45-01.09-50-01.bus.G509-140 0
+cam-2018-03-07.10-45-01.10-50-01.bus.G509-020 0
+cam-2018-03-13.16-30-00.16-35-00.bus.G509-200 0
+cam-2018-03-07.09-30-01.09-35-01.school.G421-040 28
+cam-2018-03-07.09-45-01.09-50-01.bus.G509-200 0
+cam-2018-03-07.10-45-01.10-50-01.bus.G509-080 0
+cam-2018-03-07.09-30-01.09-35-01.school.G421-160 31
+cam-2018-03-13.16-30-00.16-35-00.bus.G509-260 0
+cam-2018-03-07.09-45-01.09-50-01.bus.G509-260 0
+cam-2018-03-07.10-45-01.10-50-01.bus.G509-140 0
+cam-2018-03-07.09-30-01.09-35-01.school.G421-280 27
+cam-2018-03-07.10-45-01.10-50-01.bus.G509-200 0
+cam-2018-03-07.10-45-01.10-50-01.bus.G509-260 0
+cam-2018-03-07.10-10-01.10-15-01.school.G421-040 32
+cam-2018-03-07.10-10-01.10-15-01.school.G421-160 29
+cam-2018-03-05.11-25-01.11-30-01.bus.G509-020 0
+cam-2018-03-11.14-05-02.14-10-01.school.G424-040 22
+cam-2018-03-07.10-10-01.10-15-01.school.G421-280 31
+cam-2018-03-05.11-25-01.11-30-01.bus.G509-080 0
+cam-2018-03-11.14-05-02.14-10-01.school.G424-160 23
+cam-2018-03-05.11-45-00.11-50-00.school.G424-040 11
+cam-2018-03-05.11-25-01.11-30-01.bus.G509-140 0
+cam-2018-03-11.14-05-02.14-10-01.school.G424-280 25
+cam-2018-03-12.10-50-00.10-55-00.hospital.G436-040 8
+cam-2018-03-05.11-45-00.11-50-00.school.G424-160 11
+cam-2018-03-05.11-25-01.11-30-01.bus.G509-200 0
+cam-2018-03-12.10-50-00.10-55-00.hospital.G436-160 9
+cam-2018-03-05.11-45-00.11-50-00.school.G424-280 11
+cam-2018-03-05.11-25-01.11-30-01.bus.G509-260 0
+cam-2018-03-12.10-50-00.10-55-00.hospital.G436-280 6
+cam-2018-03-13.16-30-02.16-35-02.hospital.G436-040 4
+cam-2018-03-13.16-30-02.16-35-02.hospital.G436-160 2
+cam-2018-03-13.16-30-02.16-35-02.hospital.G436-280 6
+oam-69210ec4ea-00 37
+oam-6aea86f4b3-00 311
+oam-6a8750b751-00 97
+oam-69b6b820d2-00 17
+oam-6aeae13cb3-00 65
+oam-6aea86f4b3-01 137
+oam-6aeae13cb3-01 61
+oam-69210ec4ea-01 88
+oam-69b6b81ed2-00 3
+oam-6a8750b751-01 63
+oam-6aea86f4b3-02 22
+oam-69b6b820d2-01 66
+oam-6aea86f4b3-03 31
+oam-6aeae13cb3-02 92
+oam-69210ec4ea-02 52
+oam-69b6b81ed2-01 4
+oam-6aea86f4b3-04 15
+oam-6aeae13cb3-03 24
+oam-69210ec4ea-03 18
+oam-69b6b820d2-02 57
+oam-6aea86f4b3-05 2
+oam-69b6b81ed2-02 12
+oam-6aea86f4b3-06 9
+oam-6a87532351-00 0
+oam-6aeae13cb3-04 174
+oam-69210ec4ea-04 41
+oam-6aea86f4b3-07 68
+oam-69b6b820d2-03 26
+oam-69210ec4ea-05 25
+oam-6aea86f4b3-08 7
+oam-69b6b81ed2-03 0
+oam-6a87532351-01 65
+oam-6aeae13cb3-05 31
+oam-6aea86f4b3-09 129
+oam-69b6b820d2-04 173
+oam-69210ec4ea-06 35
+oam-6aea86f4b3-10 14
+oam-69b6b81ed2-04 0
+oam-6a87532351-02 7
+oam-6aea86f4b3-11 84
+oam-6aeae13cb3-06 291
+oam-69210ec4ea-07 38
+oam-6aea86f4b3-12 60
+oam-69b6b820d2-05 53
+oam-69b6b81ed2-05 3
+oam-6aea86f4b3-13 5
+oam-6a87532351-03 10
+oam-6aeae13cb3-07 258
+oam-69210ec4ea-08 8
+oam-6aea86f4b3-14 11
+oam-69b6b820d2-06 20
+oam-6aea86f4b3-15 26
+oam-69b6b81ed2-06 6
+oam-6a87532351-04 68
+oam-6aea86f4b3-16 29
+oam-6aeae13cb3-08 131
+oam-69210ec4ea-09 33
+oam-6aea86f4b3-17 10
+oam-69b6b820d2-07 12
+oam-69b6b81ed2-07 13
+oam-6aea86f4b3-18 14
+oam-69210ec4ea-10 13
+oam-6a87532351-05 2
+oam-6aeae13cb3-09 25
+oam-6aea86f4b3-19 8
+oam-6aea86f4b3-20 30
+oam-69b6b820d2-08 12
+oam-69b6b81ed2-08 37
+oam-69210ec4ea-11 48
+oam-6a87532351-06 4
+oam-6aeae13cb3-10 65
+oam-6aea86f4b3-21 59
+oam-69b6b81ed2-09 1
+oam-69b6b820d2-09 1
+oam-69210ec4ea-12 46
+oam-6aeae13cb3-11 51
+oam-6a87532351-07 0
+oam-69210ec4ea-13 11
+oam-69b6b81ed2-10 14
+oam-69b6b820d2-10 6
+oam-6aeae13cb3-12 62
+oam-6a87532351-08 11
+oam-6aeae13cb3-13 23
+oam-69210ec4ea-14 12
+oam-6a6d2904fb-00 11
+oam-69b6b81ed2-11 11
+oam-69b6b820d2-11 1
+oam-6a87532351-09 4
+oam-6aeae13cb3-14 85
+oam-69210ec4ea-15 61
+oam-6a6d2904fb-01 6
+oam-6aeae13cb3-15 78
+oam-69b6b81ed2-12 46
+oam-69b6b820d2-12 5
+oam-6aeae13cb3-16 12
+oam-69210ec4ea-16 31
+oam-6a875a1151-00 31
+oam-6a6d2904fb-02 3
+oam-6aeae13cb3-17 169
+oam-69b6b81ed2-13 25
+oam-69b6b820d2-13 13
+oam-69210ec4ea-17 43
+oam-6a6d2904fb-03 10
+oam-6aeae13cb3-18 221
+oam-69210ec4ea-18 14
+oam-69b6b81ed2-14 1
+oam-6aeae13cb3-19 24
+oam-69b6b820d2-14 2
+oam-69210ec4ea-19 43
+oam-6aa77ed80c-00 45
+oam-6aeae13cb3-20 23
+oam-6a6d2904fb-04 17
+oam-69b6b81ed2-15 13
+oam-6aeae13cb3-21 16
+oam-69b6b820d2-15 144
+oam-6aa77ed80c-01 0
+oam-69210ec4ea-20 90
+oam-6aeae13cb3-22 25
+oam-6a6d2904fb-05 1
+oam-69210ec4ea-21 28
+oam-69b6b81ed2-16 11
+oam-69b6b820d2-16 36
+oam-6aa77ed80c-02 93
+oam-6aeae13cb3-23 302
+oam-69210ec4ea-22 27
+oam-6aeae13cb3-24 21
+oam-69210ec4ea-23 5
+oam-69b6b81ed2-17 4
+oam-6aeae13cb3-25 29
+oam-6aa77ed80c-03 58
+oam-6adc21fda1-00 2
+oam-69b6b820d2-17 18
+oam-6aeae13cb3-26 14
+oam-69210ec4ea-24 28
+oam-69b6b81ed2-18 2
+oam-6aeae13cb3-27 45
+oam-6adc21fda1-01 38
+oam-6aa77ed80c-04 13
+oam-69b6b820d2-18 0
+oam-6aeae13cb3-28 54
+oam-69210ec4ea-25 14
+oam-6aeae13cb3-29 17
+oam-69b6b81ed2-19 7
+oam-6adc21fda1-02 0
+oam-6aa77ed80c-05 94
+oam-6aeae13cb3-30 70
+oam-69b6b820d2-19 10
+oam-6adc21fda1-03 0
+oam-69210ec4ea-26 49
+oam-6aeae13cb3-31 59
+oam-69b6b81ed2-20 4
+oam-6adc21fda1-04 0
+oam-6aa77ed80c-06 83
+oam-69b6b820d2-20 6
+oam-6adc21fda1-05 0
+oam-69210ec4ea-27 40
+oam-6aeae13cb3-32 63
+oam-69b6b81ed2-21 0
+oam-69210ec4ea-28 3
+oam-6aeae13cb3-33 6
+oam-6aa77ed80c-07 25
+oam-69b6b820d2-21 5
+oam-6aeae13cb3-34 26
+oam-69b6b81ed2-22 2
+oam-69210ec4ea-29 40
+oam-69b6b820d2-22 41
+oam-6a628abdab-00 56
+oam-6aea86f4b3-00 83
+oam-69210ec4ea-30 28
+oam-69b6b81ed2-23 2
+oam-6aea86f4b3-01 165
+oam-69b6b820d2-23 58
+oam-6a628abdab-01 30
+oam-69b6b81ed2-24 22
+oam-69210ec4ea-31 43
+oam-6aea86f4b3-02 65
+oam-6aea86f4b3-03 12
+oam-69b6b820d2-24 1
+oam-6a628abdab-02 31
+oam-6aea86f4b3-04 1
+oam-69210ec4ea-32 56
+oam-69b6b81ed2-25 30
+oam-6aea86f4b3-05 139
+oam-6aea86f4b3-06 21
+oam-69b6b820d2-25 5
+oam-6aea86f4b3-07 149
+oam-69210ec4ea-33 15
+oam-69b6b81ed2-26 3
+oam-6aea86f4b3-08 12
+oam-69210ec4ea-34 13
+oam-69b6b820d2-26 5
+oam-6aea86f4b3-09 72
+oam-69b6b81ed2-27 0
+oam-69210ec4ea-35 83
+oam-69b6b820d2-27 2
+oam-69b6b81ed2-28 0
+oam-69210ec4ea-36 23
+oam-69210ec4ea-37 32
+oam-69b6b820d2-28 18
+oam-69b6b81ed2-29 0
+oam-69210ec4ea-38 30
+oam-69b6b820d2-29 9
+oam-69210ec4ea-39 27
+1145 items labeled, 0 errors
+Stopping app - local entrypoint completed.
+[modal-client] 2026-12-17T20:05:32+0000 Timed out waiting for final app logs.
+✓ App completed. View run at https://modal.com/apps/tfritzy/main/ap-YC0icNlCbubNR2w9TGs3XD
