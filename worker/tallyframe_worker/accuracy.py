@@ -12,6 +12,8 @@ ARMS = {
     "open-high": ("open", "high", 0.25, "default"),
     "everyday-loose": ("everyday", "standard", 0.25, "loose"),
     "open-loose": ("open", "standard", 0.25, "loose"),
+    "everyday-high": ("everyday", "high", 0.25, "default"),
+    "everyday-low": ("everyday", "standard", 0.15, "default"),
 }
 
 
