@@ -96,6 +96,9 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
     .map(([l]) => l);
   const allLabels = [...new Set([...labels, ...count.classes])];
   const top = headline(results);
+  const binChoices = [...new Set([defaultBin(duration), ...BIN_OPTIONS.filter((o) => o.seconds < duration).map((o) => o.seconds)])].sort(
+    (a, b) => a - b,
+  );
   const seenText = labels.map((l) => countOf(results.totals[l], l)).join(", ");
   const table = intervalTable(results, regions, duration, bin, labelFilter === "all" ? undefined : labelFilter);
   const regionById = new Map(regions.map((r) => [r.id, r]));
@@ -323,10 +326,9 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
                 ))}
               </select>
             )}
-            <div className="inline-flex rounded-md border border-gray-300 p-0.5" role="group" aria-label="Interval">
-              {[...new Set([defaultBin(duration), ...BIN_OPTIONS.filter((o) => o.seconds < duration).map((o) => o.seconds)])]
-                .sort((a, b) => a - b)
-                .map((s) => (
+            {binChoices.length > 1 && (
+              <div className="inline-flex rounded-md border border-gray-300 p-0.5" role="group" aria-label="Interval">
+                {binChoices.map((s) => (
                   <button
                     key={s}
                     type="button"
@@ -337,7 +339,8 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
                     {binLabel(s)}
                   </button>
                 ))}
-            </div>
+              </div>
+            )}
           </div>
         </div>
         {dateLabel && <p className="mt-1 text-sm text-gray-500">{dateLabel}</p>}
@@ -346,7 +349,7 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
             unit={unitWord}
             title={`Chart of ${unitWord} counted every ${binLabel(bin)}`}
             bins={table.rows.map((row) => ({
-              label: at(row.start, false),
+              label: at(row.start, bin < 60),
               total: row.total,
               parts: table.columns.map((c) => ({ name: c.name, value: row.values[c.key] ?? 0 })),
             }))}
@@ -378,7 +381,7 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
               {table.rows.map((row) => (
                 <tr key={row.start}>
                   <th scope="row" className="whitespace-nowrap px-3 py-1.5 text-left font-normal text-gray-700">
-                    {at(row.start, false)} to {at(row.end, false)}
+                    {at(row.start, bin < 60)} to {at(row.end, bin < 60)}
                   </th>
                   {table.columns.map((c) => (
                     <td key={c.key} className="px-3 py-1.5 text-right">
