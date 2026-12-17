@@ -9,10 +9,12 @@ interface Props {
   note?: string;
 }
 
-const ACCEPT = "video/*,.mp4,.mov,.m4v,.avi,.mkv,.webm,.mts,.m2ts,.3gp,.ts,.asf,.wmv,.flv,.mpg,.mpeg,.dav";
+const ACCEPT = "video/*,.mp4,.mov,.m4v,.avi,.mkv,.webm,.mts,.m2ts,.3gp,.ts,.asf,.wmv,.flv,.mpg,.mpeg";
+
+const recorderOnly = (file: File): boolean => /\.(dav|h264|h265|264|265)$/i.test(file.name);
 
 const looksLikeVideo = (file: File): boolean =>
-  file.type.startsWith("video/") || /\.(mp4|mov|m4v|avi|mkv|webm|mts|m2ts|3gp|wmv|flv|mpg|mpeg|ts|asf|dav)$/i.test(file.name);
+  file.type.startsWith("video/") || /\.(mp4|mov|m4v|avi|mkv|webm|mts|m2ts|3gp|wmv|flv|mpg|mpeg|ts|asf)$/i.test(file.name);
 
 export const Dropzone = ({ onFile, compact = false, note = "Your first minute is free." }: Props) => {
   const input = useRef<HTMLInputElement>(null);
@@ -22,6 +24,10 @@ export const Dropzone = ({ onFile, compact = false, note = "Your first minute is
   const take = (files: FileList | null) => {
     const file = files?.[0];
     if (!file) return;
+    if (recorderOnly(file)) {
+      setError(`${file.name} is a recorder file we can't read. Export the recording as MP4 from your recorder or its player, then upload that.`);
+      return;
+    }
     if (!looksLikeVideo(file)) {
       setError(`${file.name} doesn't look like a video. Choose an MP4, MOV or other video file.`);
       return;

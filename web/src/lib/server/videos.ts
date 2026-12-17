@@ -17,7 +17,7 @@ export type VideoRow = typeof video.$inferSelect;
 
 const MOTION_SECONDS = 6;
 
-const VIDEO_EXTENSIONS = /\.(mp4|m4v|mov|avi|mkv|webm|mts|m2ts|ts|3gp|wmv|flv|mpg|mpeg)$/i;
+const VIDEO_EXTENSIONS = /\.(mp4|m4v|mov|avi|mkv|webm|mts|m2ts|ts|3gp|asf|wmv|flv|mpg|mpeg)$/i;
 
 export const createUploadInput = z.object({
   filename: z.string().trim().min(1).max(255),
