@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import re
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -38,10 +40,62 @@ def download(clip: dict, dest: Path) -> None:
     raise RuntimeError(f"download failed: {error}")
 
 
+VIDEO_EXT = re.compile(r"\.(avi|mpe?g|mp4|wmv|mov|m4v)$", re.I)
+
+
+def fetch(urls: list[str], dest: Path) -> None:
+    error: Exception | None = None
+    for url in urls:
+        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(request, timeout=600) as response, open(dest, "wb") as out:
+                shutil.copyfileobj(response, out, 16 * 1024 * 1024)
+            return
+        except Exception as e:
+            dest.unlink(missing_ok=True)
+            error = e
+    raise RuntimeError(f"download failed: {error}")
+
+
+def camera_of(name: str) -> int | None:
+    found = re.search(r"cam(?:era)?[ _-]*0?(\d+)", name, re.I) or re.search(r"(?:^|[^a-z0-9])c0?(\d)(?:[^0-9]|$)", name, re.I)
+    return int(found.group(1)) if found else None
+
+
+def zip_video(clip: dict, dest: Path) -> None:
+    archive = dest.parent / f"{clip['zipName']}.zip"
+    if not archive.exists():
+        fetch(clip["zip"], archive)
+    names = subprocess.run(["unzip", "-Z1", str(archive)], check=True, capture_output=True, text=True).stdout.splitlines()
+    videos = [n for n in names if VIDEO_EXT.search(n) and not re.search(r"process", n, re.I)]
+    print(f"{clip['id']}: {len(names)} files in archive, {len(videos)} raw videos")
+    for n in videos:
+        print("  ", n)
+    chosen = sorted(n for n in videos if camera_of(n) == clip["camera"])
+    if not chosen and not any(camera_of(n) is not None for n in videos):
+        chosen = sorted(videos)[:2]
+    if not chosen:
+        raise RuntimeError(f"no raw video for camera {clip['camera']}")
+    parts = dest.parent / f"{clip['id']}-parts"
+    parts.mkdir(exist_ok=True)
+    listing = []
+    for i, name in enumerate(chosen):
+        subprocess.run(["unzip", "-o", "-j", "-q", str(archive), name, "-d", str(parts)], check=True)
+        source = parts / Path(name).name
+        part = parts / f"{i:02d}.mp4"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(source), "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", str(part)], check=True)
+        source.unlink()
+        listing.append(f"file '{part.name}'")
+        print("   using", name)
+    (parts / "list.txt").write_text("\n".join(listing) + "\n")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(parts / "list.txt"), "-c", "copy", str(dest)], check=True)
+    shutil.rmtree(parts)
+
+
 def trim(raw: Path, dest: Path, clip: dict) -> None:
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-ss", str(clip["start"]), "-i", str(raw), "-t", str(clip["end"] - clip["start"]),
-         "-vf", "scale='min(1280,iw)':-2", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(dest)],
+         "-vf", "scale='min(1280,iw)':-2", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", str(clip.get("crf", 20)), str(dest)],
         check=True,
     )
 
@@ -100,14 +154,17 @@ def main() -> None:
     for clip in clips:
         if only and clip["id"] not in only:
             continue
-        raw = work / "raw" / f"{clip['id']}.mp4"
+        raw = work / "raw" / f"{clip.get('rawId', clip['id'])}.mp4"
         video = work / "videos" / f"{clip['id']}.mp4"
         try:
             if not raw.exists():
-                download(clip, raw)
+                if "zip" in clip:
+                    zip_video(clip, raw)
+                else:
+                    download(clip, raw)
             trim(raw, video, clip)
             sheet(video, work / "sheets" / f"{clip['id']}.jpg", clip, clip.get("sheetEvery", 1.0))
-            check = camera_motion(video)
+            check = camera_motion(video, clip.get("motionEvery", 0.5))
             motion[clip["id"]] = check
             if not check["still"]:
                 video.unlink()
@@ -119,6 +176,8 @@ def main() -> None:
         except Exception as error:
             print("failed", clip["id"], error)
     (work / "motion.json").write_text(json.dumps(motion, indent=2))
+    for archive in (work / "raw").glob("*.zip"):
+        archive.unlink()
     (work / "clips.json").write_text(json.dumps(expand(clips), indent=2))
 
 

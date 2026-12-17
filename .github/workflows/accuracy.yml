@@ -30,7 +30,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg unzip
       - run: pip install modal pillow opencv-python-headless numpy
       - name: Download and trim clips
         run: python bench/prepare.py bench/clips.json "$WORK" "${{ inputs.only }}" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -50,13 +51,20 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/results"
           cd "$RUNNER_TEMP/results"
           if git rev-parse -q --verify origin/bench-results >/dev/null; then git checkout -q -B bench-results origin/bench-results; else git checkout -q --orphan bench-results && git rm -rqf .; fi
+          rm -rf sheets videos
+          if ls "$WORK"/tracks/*.json >/dev/null 2>&1; then rm -rf tracks; fi
           mkdir -p sheets tracks
           cp "$WORK"/sheets/*.jpg sheets/ 2>/dev/null || true
-          cp "$WORK"/tracks/*.json tracks/ 2>/dev/null || true
+          for f in "$WORK"/tracks/*.json; do
+            [ -e "$f" ] || continue
+            if [ "$(stat -c%s "$f")" -gt 90000000 ]; then echo "skipped $(basename "$f"), too large to publish"; continue; fi
+            cp "$f" tracks/
+          done
           cp "$WORK"/motion.json motion.json 2>/dev/null || true
           mkdir -p videos
           for f in "$WORK"/videos/*.mp4; do
             [ -e "$f" ] || continue
+            case "$f" in *-30min.mp4) continue ;; esac
             ffmpeg -hide_banner -loglevel error -y -i "$f" -an -vf "scale=-2:'min(540,ih)'" -c:v libx264 -preset veryfast -crf 30 "videos/$(basename "$f")"
           done
           cp "$WORK/clips.json" clips.json
