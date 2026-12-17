@@ -27,6 +27,12 @@ const Section = ({ title, description, children }: { title: string; description?
   </section>
 );
 
+const signInMethod = (providers: string[]) => {
+  const names = [providers.includes("google") && "Google", providers.includes("github") && "GitHub"].filter((n): n is string => Boolean(n));
+  if (names.length === 0) return "You sign in with a code we email you.";
+  return `You sign in with ${names.join(" or ")}.`;
+};
+
 export const AccountSettings = ({ email, name, emailVerified }: Props) => {
   const router = useRouter();
   const [displayName, setDisplayName] = useState(name);
@@ -35,11 +41,12 @@ export const AccountSettings = ({ email, name, emailVerified }: Props) => {
   const [next, setNext] = useState("");
   const [passwordStatus, setPasswordStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const [hasPassword, setHasPassword] = useState<boolean | null>(null);
+  const [providers, setProviders] = useState<string[]>([]);
   const [resetSent, setResetSent] = useState(false);
   const [verifySent, setVerifySent] = useState(false);
   const [keys, setKeys] = useState<KeyRow[] | null>(null);
   const [keyName, setKeyName] = useState("");
-  const [newKey, setNewKey] = useState<string | null>(null);
+  const [newKey, setNewKey] = useState<{ id: string; key: string } | null>(null);
   const [keyError, setKeyError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState("");
   const [deleting, setDeleting] = useState(false);
@@ -48,7 +55,10 @@ export const AccountSettings = ({ email, name, emailVerified }: Props) => {
   useEffect(() => {
     let cancelled = false;
     authClient.listAccounts().then(({ data }) => {
-      if (!cancelled && data) setHasPassword(data.some((a) => a.providerId === "credential"));
+      if (!cancelled && data) {
+        setHasPassword(data.some((a) => a.providerId === "credential"));
+        setProviders(data.map((a) => a.providerId));
+      }
     });
     authClient.apiKey.list().then(({ data }) => {
       if (!cancelled && data) setKeys(data.apiKeys);
@@ -92,7 +102,7 @@ export const AccountSettings = ({ email, name, emailVerified }: Props) => {
       setKeyError(error?.message ?? "We couldn't create a key.");
       return;
     }
-    setNewKey(data.key);
+    setNewKey({ id: data.id, key: data.key });
     setKeyName("");
     const list = await authClient.apiKey.list();
     if (list.data) setKeys(list.data.apiKeys);
@@ -102,6 +112,7 @@ export const AccountSettings = ({ email, name, emailVerified }: Props) => {
     if (!window.confirm("Delete this key? Anything using it will stop working.")) return;
     await authClient.apiKey.delete({ keyId: id });
     setKeys((k) => (k ? k.filter((x) => x.id !== id) : k));
+    setNewKey((k) => (k?.id === id ? null : k));
   };
 
   const deleteAccount = async () => {
@@ -175,7 +186,7 @@ export const AccountSettings = ({ email, name, emailVerified }: Props) => {
       <Section title="Password">
         {hasPassword === false ? (
           <div className="text-sm text-gray-700">
-            <p>You sign in with Google or GitHub. To also sign in with a password, we can email you a link to set one.</p>
+            <p>{signInMethod(providers)} To also sign in with a password, we can email you a link to set one.</p>
             <button type="button" className={`${buttonClass("secondary", "sm")} mt-3`} onClick={sendReset} disabled={resetSent}>
               {resetSent ? "Email sent" : "Email me a link"}
             </button>
@@ -207,8 +218,8 @@ export const AccountSettings = ({ email, name, emailVerified }: Props) => {
           <div className="mb-4 rounded-md border border-green-200 bg-green-50 p-3 text-sm">
             <p className="font-medium text-green-900">Copy your new key now. You won&apos;t see it again.</p>
             <div className="mt-2 flex gap-2">
-              <input readOnly value={newKey} className="h-9 min-w-0 flex-1 rounded border border-gray-300 bg-white px-2 font-mono text-xs" onFocus={(e) => e.target.select()} aria-label="New API key" />
-              <button type="button" className={buttonClass("secondary", "sm")} onClick={() => navigator.clipboard?.writeText(newKey)}>
+              <input readOnly value={newKey.key} className="h-9 min-w-0 flex-1 rounded border border-gray-300 bg-white px-2 font-mono text-xs" onFocus={(e) => e.target.select()} aria-label="New API key" />
+              <button type="button" className={buttonClass("secondary", "sm")} onClick={() => navigator.clipboard?.writeText(newKey.key)}>
                 Copy
               </button>
             </div>
