@@ -656,8 +656,8 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
           </button>
         </div>
 
-        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
-          <section aria-labelledby="where-heading" className="min-w-0 space-y-3">
+        <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-x-8 lg:gap-y-3">
+          <section aria-labelledby="where-heading" className="order-1 min-w-0 space-y-3 lg:col-start-1 lg:row-start-1">
             <div className="flex items-baseline justify-between gap-3">
               <h2 id="where-heading" className="text-base font-semibold">
                 Where to count
@@ -776,7 +776,9 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
                 </div>
               </div>
             )}
+          </section>
 
+          <div className="order-3 min-w-0 space-y-3 lg:col-start-1 lg:row-start-2">
             <RegionList regions={regions} selectedId={selectedId} onSelect={setSelectedId} onChange={editRegions} />
 
             {ready && !previewLoading && preview && <GoodCountTipsToggle open={totalFound === 0 || smallObjects} />}
@@ -797,10 +799,10 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
                 )}
               </div>
             )}
-          </section>
+          </div>
 
-          <div className="space-y-7">
-            <section aria-labelledby="what-heading" className="space-y-3">
+          <div className="contents lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block lg:space-y-7">
+            <section aria-labelledby="what-heading" className="order-2 space-y-3">
               <h2 id="what-heading" className="text-base font-semibold">
                 What to count
               </h2>
@@ -816,7 +818,7 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
               {targets.length === 0 && <p className="text-sm text-red-700">Pick at least one thing to count.</p>}
             </section>
 
-            <section className="space-y-2">
+            <section className="order-4 space-y-2">
               <label
                 className={`flex cursor-pointer gap-3 rounded-lg border p-3 ${detail === "high" ? "border-accent bg-accent-soft" : "border-gray-200 bg-white hover:bg-gray-50"}`}
               >
@@ -839,7 +841,7 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
               )}
             </section>
 
-            <details className="group rounded-lg border border-gray-200" open={recordedFromFile || undefined}>
+            <details className="group order-5 rounded-lg border border-gray-200" open={recordedFromFile || undefined}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-2.5 text-sm">
                 <span className="font-medium text-gray-900">Name and recording time</span>
                 <span className="text-gray-500 group-open:hidden">Optional</span>
