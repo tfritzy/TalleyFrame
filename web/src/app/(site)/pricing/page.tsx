@@ -84,7 +84,7 @@ export default function PricingPage() {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-sm text-gray-600">Starter&apos;s 400 minutes cover about six and a half hours of video a month on Standard.</p>
+        <p className="mt-3 text-sm text-gray-600">Starter&apos;s 400 minutes cover about six and a half hours of video a month, or a little over two hours with Small or distant objects turned on.</p>
       </section>
 
       <section className="mx-auto mt-14 max-w-3xl">

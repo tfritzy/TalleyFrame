@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { PAID_PLANS, PLANS, formatCents, type BillingInterval } from "@/lib/core/plans";
 import { buttonClass, cardClass } from "@/components/ui";
+import { authClient } from "@/lib/auth-client";
 
 const Check = () => (
   <svg viewBox="0 0 16 16" className="mt-0.5 h-4 w-4 flex-none text-accent" aria-hidden="true">
@@ -20,6 +21,7 @@ const Feature = ({ children }: { children: React.ReactNode }) => (
 
 export const PlanCards = () => {
   const [interval, setInterval] = useState<BillingInterval>("month");
+  const signedIn = Boolean(authClient.useSession().data?.user);
   const free = PLANS.free;
   return (
     <div>
@@ -76,7 +78,7 @@ export const PlanCards = () => {
                 <Feature>Buy extra minutes any time</Feature>
                 <Feature>API access</Feature>
               </ul>
-              <Link href={`/sign-up?next=${encodeURIComponent("/app/billing")}`} className={`${buttonClass(featured ? "primary" : "secondary", "md")} mt-6 w-full`}>
+              <Link href={signedIn ? "/app/billing" : `/sign-up?next=${encodeURIComponent("/app/billing")}`} className={`${buttonClass(featured ? "primary" : "secondary", "md")} mt-6 w-full`}>
                 Choose {p.name}
               </Link>
             </div>

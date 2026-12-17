@@ -184,7 +184,9 @@ export const AccountSettings = ({ email, name, emailVerified }: Props) => {
       </Section>
 
       <Section title="Password">
-        {hasPassword === false ? (
+        {hasPassword === null ? (
+          <p className="text-sm text-gray-500">Loading…</p>
+        ) : hasPassword === false ? (
           <div className="text-sm text-gray-700">
             <p>{signInMethod(providers)} To also sign in with a password, we can email you a link to set one.</p>
             <button type="button" className={`${buttonClass("secondary", "sm")} mt-3`} onClick={sendReset} disabled={resetSent}>

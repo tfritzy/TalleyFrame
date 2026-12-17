@@ -539,7 +539,7 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
         <div className="mt-6 space-y-4">
           <Dropzone
             onFile={(f) => beginUpload(f)}
-            note={signedIn ? (billing ? `You have ${formatMinutes(remaining)} of counting left.` : "") : undefined}
+            note={session.isPending ? "" : signedIn ? (billing ? `You have ${formatMinutes(remaining)} of counting left.` : "") : undefined}
           />
           <GoodCountTips />
         </div>

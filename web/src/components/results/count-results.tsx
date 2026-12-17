@@ -226,8 +226,11 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
           </p>
         )}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {top.tiles.map((tile) => (
-            <div key={tile.key} className="rounded-lg border border-gray-200 p-4">
+          {top.tiles.map((tile, i) => (
+            <div
+              key={tile.key}
+              className={`rounded-lg border border-gray-200 p-4 ${i === 0 && top.tiles.length % 2 === 1 ? "col-span-2 sm:col-span-1" : ""}`}
+            >
               <p className="truncate text-sm text-gray-600">{tile.label}</p>
               <p className="tabular mt-1 text-3xl font-semibold">{tile.value.toLocaleString("en-US")}</p>
             </div>

@@ -18,7 +18,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: "How is a minute of video counted?",
-    a: "We count the length of the part of the video you choose, rounded up to the next tenth of a minute. A 10-minute video uses 10 minutes on Standard or 30 on High. You can trim a video to count only part of it.",
+    a: "We count the length of the part of the video you choose, rounded up to the next tenth of a minute. A 10-minute video uses 10 minutes, or 30 with Small or distant objects turned on. You can trim a video to count only part of it.",
   },
   {
     q: "What happens if a count fails?",
