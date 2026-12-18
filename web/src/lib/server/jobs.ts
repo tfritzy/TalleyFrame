@@ -60,6 +60,9 @@ const ownerFilter = (owner: Owner) => (owner.userId ? eq(job.userId, owner.userI
 
 const baseName = (filename: string): string => filename.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim().slice(0, 120) || "Untitled count";
 
+export const removedOf = (row: Pick<JobRow, "removed">): string[] =>
+  Array.isArray(row.removed) ? row.removed.filter((k): k is string => typeof k === "string") : [];
+
 const regionsOf = (row: JobRow): Region[] => {
   try {
     return parseRegions(row.regions);
@@ -293,7 +296,7 @@ export const loadTracks = async (row: JobRow): Promise<Tracks | null> => {
 
 const summarize = async (row: JobRow): Promise<CountSummary | null> => {
   const tracks = await loadTracks(row);
-  return tracks ? toSummary(computeCounts(tracks, regionsOf(row))) : null;
+  return tracks ? toSummary(computeCounts(tracks, regionsOf(row), removedOf(row))) : null;
 };
 
 export const appUrl = (path: string): string => `${env().PUBLIC_URL}${path}`;
@@ -443,6 +446,7 @@ export const patchCountInput = z.object({
   recordedAt: z.string().datetime({ offset: true }).nullable().optional(),
   timeZone: z.string().max(64).refine(isTimeZone, "Unknown time zone.").nullable().optional(),
   notify: z.boolean().optional(),
+  removed: z.array(z.string().max(100)).max(5000).optional(),
 });
 
 export const patchCount = async (actor: Actor, id: string, raw: unknown): Promise<JobRow> => {
@@ -461,10 +465,12 @@ export const patchCount = async (actor: Actor, id: string, raw: unknown): Promis
       throw badRequest(error instanceof Error ? error.message : "Check your lines and areas.");
     }
     set.regions = regions;
-    if (row.status === "done") {
-      const tracks = await loadTracks(row);
-      if (tracks) set.summary = toSummary(computeCounts(tracks, regions));
-    }
+    if (input.removed === undefined) set.removed = [];
+  }
+  if (input.removed !== undefined) set.removed = [...new Set(input.removed)];
+  if ((input.regions !== undefined || input.removed !== undefined) && row.status === "done") {
+    const tracks = await loadTracks(row);
+    if (tracks) set.summary = toSummary(computeCounts(tracks, regionsOf({ ...row, regions: set.regions ?? row.regions }), set.removed ?? removedOf(row)));
   }
   const [updated] = await db.update(job).set(set).where(eq(job.id, row.id)).returning();
   return updated;
@@ -624,6 +630,7 @@ export const countJson = async (row: JobRow, options: { urls?: boolean; locked?:
     view: viewOf(row.model, row.prompts),
     detail: row.detail,
     regions: regionsOf(row),
+    removed: removedOf(row),
     durationSeconds: row.durationSeconds,
     trimStart: row.trimStart,
     trimEnd: row.trimEnd,

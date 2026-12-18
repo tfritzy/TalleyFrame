@@ -38,6 +38,7 @@ export interface Tracks {
   duration: number;
   sampleFps: number;
   labels: string[];
+  footage?: { brightness: number | null; saturation: number | null };
   tracks: Track[];
 }
 
@@ -308,7 +309,11 @@ export const suggestLine = (tracks: Track[]): { a: Point; b: Point; crossings: n
   return best && { a: best.a, b: best.b, crossings: best.crossings };
 };
 
-export const computeCounts = (tracks: Tracks, regions: Region[]): CountResults => {
+export const crossingKey = (e: Pick<CountEvent, "regionId" | "trackId" | "kind" | "t">): string =>
+  `${e.regionId ?? ""}:${e.trackId}:${e.kind}:${e.t.toFixed(2)}`;
+
+export const computeCounts = (tracks: Tracks, regions: Region[], removed: readonly string[] = []): CountResults => {
+  const skip = new Set(removed);
   const events: CountEvent[] = [];
   const totals: Record<string, number> = {};
   for (const label of tracks.labels) totals[label] = 0;
@@ -327,6 +332,7 @@ export const computeCounts = (tracks: Tracks, regions: Region[]): CountResults =
       for (const track of live) {
         const label = tracks.labels[track.label] ?? "object";
         for (const c of lineCrossings(region, track)) {
+          if (skip.has(crossingKey({ regionId: region.id, trackId: track.id, kind: c.direction, t: c.t }))) continue;
           byLabel[label] ??= { forward: 0, backward: 0 };
           byLabel[label][c.direction]++;
           if (c.direction === "forward") forward++;

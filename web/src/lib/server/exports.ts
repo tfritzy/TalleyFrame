@@ -1,7 +1,7 @@
 import { computeCounts, eventsCsv, intervalCsv, parseRegions, pickBinSeconds } from "@/lib/core/counting";
 import { forbidden, handle, notFound } from "./errors";
 import { ownerOf, requireActor } from "./actor";
-import { getJob, getShared, loadTracks, type JobRow } from "./jobs";
+import { getJob, getShared, loadTracks, removedOf, type JobRow } from "./jobs";
 import { track } from "./analytics";
 
 const validZone = (tz: string | null): string | undefined => {
@@ -36,7 +36,7 @@ export const exportCsv = (kind: "events" | "intervals") =>
     const tracks = await loadTracks(row);
     if (!tracks) throw notFound("These results are no longer available.");
     const regions = parseRegions(row.regions);
-    const results = computeCounts(tracks, regions);
+    const results = computeCounts(tracks, regions, removedOf(row));
     const options = { start: row.recordedAt ? new Date(row.recordedAt.getTime() + (row.trimStart ?? 0) * 1000) : null, timeZone: validZone(search.get("tz")) ?? validZone(row.timeZone) };
     const duration = row.durationSeconds ?? tracks.duration;
     const requestedBin = Number(search.get("bin"));

@@ -2,7 +2,7 @@
 
 import { directionAngle, type Region } from "@/lib/core/counting";
 import { DirectionArrow } from "./direction-arrow";
-import { regionColor } from "./region-colors";
+import { lineColors, regionColor } from "./region-colors";
 import { inputClass } from "./ui";
 
 interface Props {
@@ -58,7 +58,7 @@ export const RegionList = ({ regions, selectedId, onSelect, onChange, aspect = 1
                   <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
                     <label className="block text-sm">
                       <span className="flex items-center gap-1.5 text-gray-700">
-                        <DirectionArrow angle={directionAngle(r, "forward", aspect)} color={regionColor(i)} label="This direction" />
+                        <DirectionArrow angle={directionAngle(r, "forward", aspect)} color={lineColors(regions, i).forward} label="This direction" />
                         Name, if you want one
                       </span>
                       <input
@@ -80,7 +80,7 @@ export const RegionList = ({ regions, selectedId, onSelect, onChange, aspect = 1
                     </button>
                     <label className="block text-sm">
                       <span className="flex items-center gap-1.5 text-gray-700">
-                        <DirectionArrow angle={directionAngle(r, "backward", aspect)} color={regionColor(i)} label="This direction" />
+                        <DirectionArrow angle={directionAngle(r, "backward", aspect)} color={lineColors(regions, i).backward} label="This direction" />
                         Name, if you want one
                       </span>
                       <input

@@ -1,0 +1,1 @@
+ALTER TABLE "job" ADD COLUMN "removed" jsonb DEFAULT '[]'::jsonb NOT NULL;

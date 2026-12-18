@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  crossingKey,
   areaVisits,
   busiestWindow,
   computeCounts,
@@ -171,6 +172,16 @@ describe("computeCounts", () => {
     expect(area.kind === "area" && [area.total, area.entered, area.peak]).toEqual([1, 1, 1]);
     expect(results.events.filter((e) => e.regionId === "l1")).toHaveLength(2);
     expect(summaryText(results)).toBe("Found 2 cars, 1 person.");
+  });
+
+  it("leaves out crossings removed by hand", () => {
+    const all = computeCounts(tracks, [horizontal]);
+    const first = all.events.find((e) => e.regionId === "l1");
+    if (!first) throw new Error("no crossing");
+    const results = computeCounts(tracks, [horizontal], [crossingKey(first)]);
+    const line = results.regions[0];
+    expect(line.kind === "line" && line.total).toBe(1);
+    expect(results.events.some((e) => e.regionId === "l1" && e.trackId === first.trackId)).toBe(false);
   });
 
   it("writes a CSV with one row per event and escapes formulas", () => {

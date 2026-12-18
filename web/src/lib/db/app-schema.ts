@@ -87,6 +87,7 @@ export const job = pgTable(
     prompts: jsonb("prompts").$type<string[]>().notNull().default([]),
     detail: text("detail").notNull().default("standard"),
     regions: jsonb("regions").$type<unknown[]>().notNull().default([]),
+    removed: jsonb("removed").$type<string[]>().notNull().default([]),
     status: text("status").notNull(),
     step: text("step"),
     progress: real("progress").notNull().default(0),

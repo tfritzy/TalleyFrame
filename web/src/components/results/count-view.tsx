@@ -160,7 +160,14 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
 
   const saveRegions = async (regions: Region[]) => {
     const res = await api<{ count: CountInfo }>(`/api/v1/counts/${count.id}`, { method: "PATCH", json: { regions } });
-    setCount((c) => (c ? { ...c, regions: res.count.regions, summary: res.count.summary } : c));
+    setCount((c) => (c ? { ...c, regions: res.count.regions, removed: res.count.removed, summary: res.count.summary } : c));
+  };
+  const saveRemoved = async (removed: string[]) => {
+    await api(`/api/v1/counts/${count.id}`, { method: "PATCH", json: { removed } });
+  };
+  const saveStart = async (recordedAt: string | null, timeZone: string | null) => {
+    const res = await api<{ count: CountInfo }>(`/api/v1/counts/${count.id}`, { method: "PATCH", json: { recordedAt, timeZone } });
+    setCount((c) => (c ? { ...c, recordedAt: res.count.recordedAt, timeZone: res.count.timeZone } : c));
   };
 
   const setShare = async (enabled: boolean) => {
@@ -211,6 +218,44 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
     setResent(true);
   };
 
+  const ownActions = own ? (
+    <>
+      {!count.shareToken && (
+        <button type="button" className={buttonClass("secondary", "sm")} onClick={() => setShare(true)} disabled={shareBusy}>
+          Share link
+        </button>
+      )}
+      <details className="relative">
+        <summary className={buttonClass("secondary", "sm", "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>More</summary>
+        <div className="absolute left-0 z-20 mt-1 w-44 rounded-md border border-gray-200 bg-white py-1 shadow-sm">
+          <button
+            type="button"
+            className="block w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-gray-50"
+            onClick={(e) => {
+              e.currentTarget.closest("details")?.removeAttribute("open");
+              window.print();
+            }}
+          >
+            Print or save as PDF
+          </button>
+          <button
+            type="button"
+            className="block w-full px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50"
+            onClick={(e) => {
+              e.currentTarget.closest("details")?.removeAttribute("open");
+              remove();
+            }}
+          >
+            Delete count
+          </button>
+        </div>
+      </details>
+    </>
+  ) : (
+    <button type="button" className={buttonClass("secondary", "sm")} onClick={() => window.print()}>
+      Print or save as PDF
+    </button>
+  );
   const shareUrl = count.shareToken && typeof window !== "undefined" ? `${window.location.origin}/share/${count.shareToken}` : null;
   const targetText = count.targets.map((t) => capitalize(plural(t))).join(", ");
   const done = count.status === "done";
@@ -265,40 +310,6 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
               {count.finishedAt ? ` · Counted ${formatDate(count.finishedAt)}` : ` · Created ${formatDate(count.createdAt)}`}
             </p>
           </div>
-          {own && done && !count.locked && (
-            <div className="no-print flex items-center gap-2">
-              {!count.shareToken && (
-                <button type="button" className={buttonClass("secondary", "sm")} onClick={() => setShare(true)} disabled={shareBusy}>
-                  Share
-                </button>
-              )}
-              <details className="relative">
-                <summary className={buttonClass("secondary", "sm", "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>More</summary>
-                <div className="absolute right-0 z-20 mt-1 w-44 rounded-md border border-gray-200 bg-white py-1 shadow-sm">
-                  <button
-                    type="button"
-                    className="block w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-gray-50"
-                    onClick={(e) => {
-                      e.currentTarget.closest("details")?.removeAttribute("open");
-                      window.print();
-                    }}
-                  >
-                    Save as PDF
-                  </button>
-                  <button
-                    type="button"
-                    className="block w-full px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50"
-                    onClick={(e) => {
-                      e.currentTarget.closest("details")?.removeAttribute("open");
-                      remove();
-                    }}
-                  >
-                    Delete count
-                  </button>
-                </div>
-              </details>
-            </div>
-          )}
         </div>
         {own && shareUrl && (
           <div className="no-print flex flex-wrap items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm">
@@ -421,6 +432,9 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
               tracks={tracks}
               editable={own}
               onSaveRegions={own ? saveRegions : undefined}
+              onSaveRemoved={own ? saveRemoved : undefined}
+              onSaveStart={own ? saveStart : undefined}
+              actions={ownActions}
               shareQuery={source.kind === "shared" ? `&share=${source.token}` : ""}
             />
           ) : (

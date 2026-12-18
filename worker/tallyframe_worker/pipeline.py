@@ -230,6 +230,9 @@ def detect(
     tracks: dict[int, TrackBuilder] = {}
     width = height = 0
     i = 0
+    sampled = 0
+    light: list[float] = []
+    colour: list[float] = []
     last_report = 0.0
     while True:
         if i % stride != 0:
@@ -244,6 +247,11 @@ def detect(
         if end is not None and start + t > end:
             break
         height, width = frame.shape[:2]
+        if sampled % 10 == 0:
+            hsv = cv2.cvtColor(cv2.resize(frame, (64, 36)), cv2.COLOR_BGR2HSV)
+            colour.append(float(hsv[:, :, 1].mean()))
+            light.append(float(hsv[:, :, 2].mean()))
+        sampled += 1
         results = m.track(
             frame,
             persist=True,
@@ -285,6 +293,10 @@ def detect(
         "duration": round(duration, 3),
         "sampleFps": round(fps / stride, 3),
         "labels": labels,
+        "footage": {
+            "brightness": round(sum(light) / len(light), 1) if light else None,
+            "saturation": round(sum(colour) / len(colour), 1) if colour else None,
+        },
         "tracks": [{"id": tid, "label": tb.label, "t": tb.t, "b": tb.b} for tid, tb in tracks.items()],
     }
 

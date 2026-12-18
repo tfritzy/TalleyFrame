@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { type AreaRegion, type LineRegion, type Point, type Region } from "@/lib/core/counting";
-import { regionColor } from "./region-colors";
+import { lineColors, regionColor } from "./region-colors";
 
 type Drag =
   | { kind: "a" | "b" | "line"; id: string; start: Point; original: Region[] }
@@ -124,7 +124,8 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
   };
 
   const renderLine = (r: LineRegion, index: number) => {
-    const color = regionColor(index);
+    const colors = lineColors(regions, index);
+    const color = colors.line;
     const a = px(r.a);
     const b = px(r.b);
     const dx = b.x - a.x;
@@ -149,24 +150,29 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
       <g key={r.id}>
         <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="white" strokeWidth={stroke + 3 * unit} strokeLinecap="round" opacity={0.9} />
         <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={stroke} strokeLinecap="round" />
-        {[1, -1].map((sign) => (
-          <g key={sign} pointerEvents="none">
-            <path
-              d={`M ${mid.x + sign * nx * 6 * unit} ${mid.y + sign * ny * 6 * unit} L ${mid.x + sign * nx * tip} ${mid.y + sign * ny * tip}`}
-              stroke="white"
-              strokeWidth={6.5 * unit}
-              strokeLinecap="round"
-            />
-            <path
-              d={`M ${mid.x + sign * nx * 6 * unit} ${mid.y + sign * ny * 6 * unit} L ${mid.x + sign * nx * (tip - 4 * unit)} ${mid.y + sign * ny * (tip - 4 * unit)}`}
-              stroke={color}
-              strokeWidth={3.5 * unit}
-              markerEnd={`url(#arrow-${index % 8})`}
-            />
-          </g>
-        ))}
-        {fwdText && label(fwdText, fwdAt, color, "f", true)}
-        {backText && label(backText, backAt, color, "b", true)}
+        {[1, -1].map((sign) => {
+          const fill = sign === 1 ? colors.forward : colors.backward;
+          const ux = -ny;
+          const uy = nx;
+          const head = 10 * unit;
+          const half = 7 * unit;
+          const tx = mid.x + sign * nx * tip;
+          const ty = mid.y + sign * ny * tip;
+          const bx = tx - sign * nx * head;
+          const by = ty - sign * ny * head;
+          const pts = `${tx},${ty} ${bx + ux * half},${by + uy * half} ${bx - ux * half},${by - uy * half}`;
+          const shaft = `M ${mid.x + sign * nx * 6 * unit} ${mid.y + sign * ny * 6 * unit} L ${bx} ${by}`;
+          return (
+            <g key={sign} pointerEvents="none">
+              <path d={shaft} stroke="white" strokeWidth={7 * unit} strokeLinecap="round" />
+              <polygon points={pts} fill="white" stroke="white" strokeWidth={3 * unit} strokeLinejoin="round" />
+              <path d={shaft} stroke={fill} strokeWidth={4 * unit} strokeLinecap="round" />
+              <polygon points={pts} fill={fill} />
+            </g>
+          );
+        })}
+        {fwdText && label(fwdText, fwdAt, colors.forward, "f", true)}
+        {backText && label(backText, backAt, colors.backward, "b", true)}
         {editable && (
           <>
             <line
@@ -240,13 +246,6 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
         onPointerDown={() => editable && onSelect?.(null)}
         style={{ touchAction: drag ? "none" : "auto" }}
       >
-        <defs>
-          {Array.from({ length: 8 }, (_, i) => (
-            <marker key={i} id={`arrow-${i}`} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill={regionColor(i)} />
-            </marker>
-          ))}
-        </defs>
         {boxes?.map((bx, i) => (
           <g key={`box-${i}`} pointerEvents="none">
             <rect

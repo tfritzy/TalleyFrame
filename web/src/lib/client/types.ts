@@ -52,6 +52,7 @@ export interface CountInfo {
   view: "side" | "overhead";
   detail: "standard" | "high";
   regions: Region[];
+  removed: string[];
   durationSeconds: number | null;
   trimStart: number;
   trimEnd: number | null;
