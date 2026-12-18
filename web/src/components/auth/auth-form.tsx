@@ -154,7 +154,7 @@ export const AuthForm = ({ mode, providers, next, onModeChange, onSuccess, initi
                 Password
               </label>
               {!signUp && (
-                <Link href="/forgot-password" className="text-sm text-accent hover:underline">
+                <Link href="/forgot-password" className="text-sm link">
                   Forgot password?
                 </Link>
               )}
@@ -220,28 +220,28 @@ export const AuthForm = ({ mode, providers, next, onModeChange, onSuccess, initi
             {busy ? (signUp ? "Creating your account…" : "Signing in…") : signUp ? "Create account" : "Sign in"}
           </button>
           <div className="flex justify-between text-sm">
-            <button type="button" className="text-accent hover:underline" onClick={() => switchMethod("code")}>
+            <button type="button" className="link" onClick={() => switchMethod("code")}>
               Use a different email
             </button>
-            <button type="button" className="text-accent hover:underline" disabled={busy} onClick={() => void sendCode()}>
+            <button type="button" className="link" disabled={busy} onClick={() => void sendCode()}>
               Send a new code
             </button>
           </div>
         </form>
       )}
       <p className="text-center text-sm">
-        <button type="button" className="text-accent hover:underline" onClick={() => switchMethod(method === "password" ? "code" : "password")}>
+        <button type="button" className="link" onClick={() => switchMethod(method === "password" ? "code" : "password")}>
           {method === "password" ? (signUp ? "Sign up with an emailed code instead" : "Email me a sign-in code instead") : signUp ? "Sign up with a password instead" : "Sign in with a password instead"}
         </button>
       </p>
       <p className="text-center text-sm text-gray-600">
         {signUp ? "Already have an account? " : "New to Tallyframe? "}
         {onModeChange ? (
-          <button type="button" className="font-medium text-accent hover:underline" onClick={() => switchMode(signUp ? "sign-in" : "sign-up")}>
+          <button type="button" className="font-medium link" onClick={() => switchMode(signUp ? "sign-in" : "sign-up")}>
             {signUp ? "Sign in" : "Create an account"}
           </button>
         ) : (
-          <Link href={`${signUp ? "/sign-in" : "/sign-up"}?next=${encodeURIComponent(next)}`} className="font-medium text-accent hover:underline">
+          <Link href={`${signUp ? "/sign-in" : "/sign-up"}?next=${encodeURIComponent(next)}`} className="font-medium link">
             {signUp ? "Sign in" : "Create an account"}
           </Link>
         )}

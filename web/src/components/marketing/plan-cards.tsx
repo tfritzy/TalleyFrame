@@ -63,7 +63,7 @@ export const PlanCards = () => {
           const featured = id === "starter";
           return (
             <div key={id} className={`${cardClass} relative flex flex-col p-6 ${featured ? "border-accent ring-1 ring-accent" : ""}`}>
-              {featured && <span className="absolute -top-3 left-6 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-white">Most popular</span>}
+              {featured && <span className="absolute -top-3 left-6 rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-white">Recommended</span>}
               <h3 className="font-semibold">{p.name}</h3>
               <p className="mt-1 text-sm text-gray-600">{p.blurb}</p>
               <p className="mt-4">

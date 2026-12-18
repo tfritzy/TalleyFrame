@@ -157,7 +157,7 @@ export const AccountSettings = ({ email, name, emailVerified }: Props) => {
             ) : (
               <button
                 type="button"
-                className="text-accent hover:underline"
+                className="link"
                 disabled={verifySent}
                 onClick={async () => {
                   await authClient.sendVerificationEmail({ email, callbackURL: "/app/counts" });
@@ -257,7 +257,7 @@ export const AccountSettings = ({ email, name, emailVerified }: Props) => {
         </form>
         {keyError && <p className="mt-2 text-sm text-red-700">{keyError}</p>}
         <p className="mt-3 text-sm">
-          <Link href="/docs/api" className="text-accent hover:underline">
+          <Link href="/docs/api" className="link">
             Read the API guide
           </Link>
         </p>

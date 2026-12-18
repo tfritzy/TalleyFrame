@@ -5,7 +5,8 @@ import { useState } from "react";
 import { buttonClass } from "./ui";
 
 const siteLinks = [
-  { href: "/#how-it-works", label: "How it works" },
+  { href: "/demo", label: "Example report" },
+  { href: "/benchmark", label: "Accuracy" },
   { href: "/pricing", label: "Pricing" },
   { href: "/faq", label: "FAQ" },
 ];

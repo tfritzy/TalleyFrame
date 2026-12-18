@@ -14,3 +14,7 @@ export const DirectionArrow = ({ angle, color, size = 16, label }: { angle: numb
     </g>
   </svg>
 );
+
+const WORDS = ["Going right", "Going down and right", "Going down", "Going down and left", "Going left", "Going up and left", "Going up", "Going up and right"];
+
+export const directionWords = (angle: number): string => WORDS[((Math.round(angle / 45) % 8) + 8) % 8];

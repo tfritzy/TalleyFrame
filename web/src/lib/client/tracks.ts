@@ -41,7 +41,7 @@ export const boxesAt = (index: TrackIndex, t: number, highlight?: Set<number>): 
       w: tr.b[i * 4 + 2],
       h: tr.b[i * 4 + 3],
       label: tracks.labels[tr.label] ?? "",
-      color: highlight?.has(tr.id) ? "#22c55e" : undefined,
+      color: highlight?.has(tr.id) ? "#f5c400" : undefined,
     });
   }
   return out;

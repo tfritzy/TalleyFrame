@@ -111,11 +111,11 @@ export default function PricingPage() {
         </dl>
         <p className="mt-8 text-sm text-gray-600">
           More questions? See the{" "}
-          <Link href="/faq" className="text-accent hover:underline">
+          <Link href="/faq" className="link">
             FAQ
           </Link>{" "}
           or email{" "}
-          <a href="mailto:support@tallyframe.app" className="text-accent hover:underline">
+          <a href="mailto:support@tallyframe.app" className="link">
             support@tallyframe.app
           </a>
           .

@@ -33,11 +33,11 @@ export default function FaqPage() {
       </div>
       <p className="mt-8 text-gray-600">
         Didn&apos;t find your answer? Email{" "}
-        <a href="mailto:support@tallyframe.app" className="text-accent hover:underline">
+        <a href="mailto:support@tallyframe.app" className="link">
           support@tallyframe.app
         </a>{" "}
         or{" "}
-        <Link href="/new" className="text-accent hover:underline">
+        <Link href="/new" className="link">
           try a video for free
         </Link>
         .

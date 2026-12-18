@@ -101,7 +101,7 @@ export const CountList = () => {
               <span>
                 {PLANS[billing.plan].name} plan · {formatMinutes(billing.remainingMinutes)} left
               </span>
-              <Link href="/app/billing" className="text-accent hover:underline">
+              <Link href="/app/billing" className="link">
                 {billing.plan === "free" ? "Upgrade" : "Billing"}
               </Link>
             </div>

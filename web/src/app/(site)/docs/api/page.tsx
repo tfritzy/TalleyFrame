@@ -47,13 +47,13 @@ export default function ApiDocsPage() {
         Everything you can do in the app, you can do from your own code. Counts made through the API use the same minutes and prices as the app.
       </p>
       <nav className="mt-6 text-sm">
-        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-accent">
-          <li><a href="#auth" className="hover:underline">Keys</a></li>
-          <li><a href="#upload" className="hover:underline">Upload a video</a></li>
-          <li><a href="#count" className="hover:underline">Start a count</a></li>
-          <li><a href="#results" className="hover:underline">Get results</a></li>
-          <li><a href="#errors" className="hover:underline">Errors</a></li>
-          <li><a href="#reference" className="hover:underline">All endpoints</a></li>
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-gray-700">
+          <li><a href="#auth" className="link">Keys</a></li>
+          <li><a href="#upload" className="link">Upload a video</a></li>
+          <li><a href="#count" className="link">Start a count</a></li>
+          <li><a href="#results" className="link">Get results</a></li>
+          <li><a href="#errors" className="link">Errors</a></li>
+          <li><a href="#reference" className="link">All endpoints</a></li>
         </ul>
       </nav>
 
@@ -61,7 +61,7 @@ export default function ApiDocsPage() {
         <Section id="auth" title="Keys">
           <p>
             Create a key on your{" "}
-            <Link href="/app/account" className="text-accent hover:underline">
+            <Link href="/app/account" className="link">
               Account
             </Link>{" "}
             page and send it in the Authorization header. Keys start with <code className="font-mono text-sm">tf_</code>. Keep them secret, and delete a key you no longer use.

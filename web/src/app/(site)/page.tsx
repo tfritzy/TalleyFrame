@@ -1,141 +1,138 @@
 import Link from "next/link";
 import { HomeDropzone } from "@/components/home-dropzone";
 import { IntervalChart, type ChartBin } from "@/components/interval-chart";
-import { buttonClass } from "@/components/ui";
+import { DemoFrame } from "@/components/marketing/demo-frame";
+import { DIRECTION_COLORS } from "@/components/region-colors";
+import { DirectionRows, LineFrame } from "@/components/results/direction-summary";
+import { buttonClass, cardClass } from "@/components/ui";
+import { byCategory, overall, percent } from "@/lib/core/benchmark";
+import { DEMO } from "@/lib/content/demo";
 import { FAQS } from "@/lib/content/faq";
 import { USE_CASES } from "@/lib/content/use-cases";
 import { PAY_PER_VIDEO, PLANS, formatCents } from "@/lib/core/plans";
+import { loadBenchmark } from "@/lib/server/benchmark";
 
-const SAMPLE: { time: string; north: number; south: number }[] = [
-  { time: "7:00", north: 38, south: 21 },
-  { time: "7:15", north: 52, south: 24 },
-  { time: "7:30", north: 71, south: 29 },
-  { time: "7:45", north: 84, south: 33 },
-  { time: "8:00", north: 79, south: 36 },
-  { time: "8:15", north: 63, south: 31 },
-  { time: "8:30", north: 48, south: 27 },
-  { time: "8:45", north: 41, south: 25 },
-];
+export const dynamic = "force-dynamic";
 
-const sampleBins: ChartBin[] = SAMPLE.map((s) => ({
-  label: s.time,
-  total: s.north + s.south,
-  parts: [
-    { name: "Northbound", value: s.north },
-    { name: "Southbound", value: s.south },
-  ],
-}));
-
-const sampleNorth = SAMPLE.reduce((n, s) => n + s.north, 0);
-const sampleSouth = SAMPLE.reduce((n, s) => n + s.south, 0);
+const demoBins: ChartBin[] = Array.from({ length: 10 }, (_, i) => {
+  const inBin = DEMO.events.filter(([t]) => Math.min(9, Math.floor(t / 120)) === i);
+  const down = inBin.filter(([, d]) => d === "f").length;
+  const up = inBin.length - down;
+  return {
+    label: `${i * 2}:00`,
+    total: inBin.length,
+    parts: [
+      { name: "Going down", value: down, color: DIRECTION_COLORS.forward },
+      { name: "Going up", value: up, color: DIRECTION_COLORS.backward },
+    ],
+  };
+});
 
 const STEPS = [
   {
-    title: "Upload a video",
-    text: "From a phone, a dashcam, a trail camera or a security camera. MP4 and MOV both work.",
+    title: "Upload your video",
+    text: "Security cameras, phones, dashcams and traffic cameras all work, as long as the camera holds still. MP4, MOV and most other files.",
   },
   {
-    title: "Show where to count",
-    text: "Pick what to count and draw a line across the road or an area like a parking lot. You see a preview before anything runs.",
+    title: "Draw a line",
+    text: "Put a line across the road, doorway or path, and pick what to count. We show what we find in a few seconds of your video before you pay anything.",
   },
   {
-    title: "Get your counts",
-    text: "Totals by type and direction, by 15 minutes or hour, and a playback that shows every count. Download a CSV or a PDF.",
+    title: "Get your report",
+    text: "Totals by direction, type and time, with every count marked in the video so you can check it. Download a CSV or a PDF to share.",
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const bench = await loadBenchmark().catch(() => null);
+  const clips = bench?.clips ?? [];
+  const all = clips.length ? overall(clips) : null;
+  const groups = clips.length ? byCategory(clips).sort((a, b) => b.accuracy - a.accuracy) : [];
+
   return (
     <>
-      <section className="border-b border-gray-200 bg-gray-50">
-        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:py-12 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-6">
-          <div className="lg:col-start-1 lg:row-start-1">
-            <h1 className="text-3xl font-semibold tracking-tight text-gray-900 sm:text-4xl">
-              Count cars, people and almost anything else in your videos.
-            </h1>
-            <p className="mt-4 text-lg text-gray-700">
-              Upload a video, draw a line where you want to count, and get totals by direction and time of day. Your first minute is free, with
-              no card needed.
+      <section className="border-b border-gray-200">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-10 sm:py-16 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
+          <div>
+            <h1 className="text-4xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-5xl">Count the cars and people in your video</h1>
+            <p className="mt-5 text-lg text-gray-700">
+              Upload footage from a security camera, phone or traffic camera and draw a line. Tallyframe counts everything that crosses it, by direction, type and time
+              of day.
             </p>
+            <div className="mt-7 grid gap-3 sm:flex">
+              <Link href="/new" className={buttonClass("primary", "lg")}>
+                Count a video
+              </Link>
+              <Link href="/demo" className={buttonClass("secondary", "lg")}>
+                See an example report
+              </Link>
+            </div>
+            <p className="mt-4 text-sm text-gray-600">Your first minute of video is free. No card needed.</p>
           </div>
-          <figure className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
-            <img
-              src="/home-result.webp"
-              width={754}
-              height={423}
-              alt="A parking lot seen from above. A car has a box drawn around it, and a counting line across the lot is labeled Bottom to top 1 and Top to bottom 2."
-              className="w-full rounded-lg border border-gray-200 bg-gray-200"
-            />
-            <figcaption className="mt-2 text-sm text-gray-600">From a real count: 3 cars crossed the line in a 30-second clip, 2 going down and 1 going up.</figcaption>
-          </figure>
-          <div className="space-y-4 lg:col-start-1 lg:row-start-2">
-            <HomeDropzone />
-            <ul className="space-y-1.5 text-gray-700">
-              <li className="flex gap-2">
-                <Check /> Traffic, foot traffic, bikes, wildlife and more
-              </li>
-              <li className="flex gap-2">
-                <Check /> Check any count in a playback with the boxes drawn on
-              </li>
-              <li className="flex gap-2">
-                <Check /> Change your lines later without paying again
-              </li>
+          <DemoFrame />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:py-20" aria-labelledby="report-heading">
+        <div className="max-w-2xl">
+          <h2 id="report-heading" className="text-3xl font-semibold tracking-tight">
+            A report you can check
+          </h2>
+          <p className="mt-3 text-lg text-gray-700">
+            Every number comes with the video and a box around each thing counted. Tap any count to watch it cross. These figures are from the example report.
+          </p>
+        </div>
+        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className={`${cardClass} p-5`}>
+            <p className="text-sm font-medium text-gray-600">Total</p>
+            <p className="tabular mt-2 text-6xl font-semibold leading-none tracking-tight">{DEMO.total}</p>
+            <p className="mt-2 text-gray-700">Vehicles crossed the line</p>
+            <ul className="mt-5 space-y-2.5 border-t border-gray-100 pt-4">
+              {DEMO.types.map((t) => (
+                <li key={t.label}>
+                  <div className="flex items-baseline justify-between text-sm">
+                    <span className="text-gray-700">{t.label}</span>
+                    <span className="tabular font-semibold">{t.value}</span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-100">
+                    <div className="h-full rounded-full bg-gray-800" style={{ width: `${(t.value / DEMO.total) * 100}%` }} />
+                  </div>
+                </li>
+              ))}
             </ul>
           </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:py-16" aria-labelledby="sample-heading">
-        <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:items-start">
-          <div>
-            <h2 id="sample-heading" className="text-2xl font-semibold tracking-tight">
-              What you get back
-            </h2>
-            <p className="mt-3 text-gray-700">
-              Every count comes with totals for each line and direction, a chart and table by time of day, the busiest hour, and a list of every
-              crossing. Click any crossing to see it in the video.
-            </p>
-            <Link href="/new" className={`${buttonClass("primary", "lg")} mt-6`}>
-              Count a video
-            </Link>
-          </div>
-          <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="font-medium">Example: Oak St, weekday morning</p>
-              <p className="text-sm text-gray-500">Cars, 15-minute intervals</p>
+          <div className={`${cardClass} p-5`}>
+            <p className="text-sm font-medium text-gray-600">By direction</p>
+            <div className="mt-3">
+              <LineFrame image={DEMO.image} aspect={DEMO.aspect} line={DEMO.line} forward={DEMO.forward} backward={DEMO.backward} at={0.86} />
             </div>
-            <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
-              <div className="rounded-md bg-gray-50 p-3">
-                <dt className="text-gray-600">Total</dt>
-                <dd className="tabular mt-1 text-xl font-semibold">{(sampleNorth + sampleSouth).toLocaleString("en-US")}</dd>
-              </div>
-              <div className="rounded-md bg-gray-50 p-3">
-                <dt className="text-gray-600">Northbound</dt>
-                <dd className="tabular mt-1 text-xl font-semibold">{sampleNorth}</dd>
-              </div>
-              <div className="rounded-md bg-gray-50 p-3">
-                <dt className="text-gray-600">Southbound</dt>
-                <dd className="tabular mt-1 text-xl font-semibold">{sampleSouth}</dd>
-              </div>
-            </dl>
             <div className="mt-4">
-              <IntervalChart bins={sampleBins} unit="cars" title="Example chart of cars counted every 15 minutes from 7:00 to 9:00 AM" />
+              <DirectionRows aspect={DEMO.aspect} line={DEMO.line} forward={DEMO.forward} backward={DEMO.backward} />
             </div>
-            <p className="mt-2 text-sm text-gray-600">Busiest hour: 7:30 to 8:30 AM, 426 cars.</p>
+          </div>
+          <div className={`${cardClass} p-5 md:col-span-2 lg:col-span-1`}>
+            <p className="text-sm font-medium text-gray-600">Over time</p>
+            <p className="mt-1 text-sm text-gray-600">Vehicles every 2 minutes</p>
+            <div className="mt-3">
+              <IntervalChart bins={demoBins} unit="vehicles" height={200} title="Chart of vehicles counted every 2 minutes in the example video" />
+            </div>
           </div>
         </div>
+        <Link href="/demo" className={`${buttonClass("secondary", "md")} mt-6`}>
+          Open the full example report
+        </Link>
       </section>
 
-      <section id="how-it-works" className="scroll-mt-16 border-y border-gray-200 bg-gray-50" aria-labelledby="how-heading">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
-          <h2 id="how-heading" className="text-2xl font-semibold tracking-tight">
+      <section id="how-it-works" className="scroll-mt-16 border-y border-gray-200 bg-paper" aria-labelledby="how-heading">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
+          <h2 id="how-heading" className="text-3xl font-semibold tracking-tight">
             How it works
           </h2>
-          <ol className="mt-8 grid gap-6 md:grid-cols-3">
+          <ol className="mt-8 grid gap-8 md:grid-cols-3">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="rounded-lg border border-gray-200 bg-white p-5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-soft text-sm font-semibold text-accent">{i + 1}</span>
-                <h3 className="mt-3 font-semibold">{s.title}</h3>
+              <li key={s.title}>
+                <span className="tabular flex h-9 w-9 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white">{i + 1}</span>
+                <h3 className="mt-4 text-lg font-semibold">{s.title}</h3>
                 <p className="mt-1.5 text-gray-700">{s.text}</p>
               </li>
             ))}
@@ -143,83 +140,112 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:py-16" aria-labelledby="uses-heading">
-        <h2 id="uses-heading" className="text-2xl font-semibold tracking-tight">
-          What people count
-        </h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {USE_CASES.map((u) => (
-            <Link key={u.slug} href={`/uses/${u.slug}`} className="group rounded-lg border border-gray-200 p-5 hover:border-gray-300 hover:bg-gray-50">
-              <h3 className="font-semibold group-hover:text-accent">{u.short}</h3>
-              <p className="mt-1.5 text-sm text-gray-700">{u.targets.join(", ")}</p>
-            </Link>
-          ))}
+      {all && (
+        <section className="mx-auto max-w-6xl px-4 py-14 sm:py-20" aria-labelledby="accuracy-heading">
+          <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-start">
+            <div>
+              <h2 id="accuracy-heading" className="text-3xl font-semibold tracking-tight">
+                Tested against hand counts
+              </h2>
+              <p className="mt-3 text-lg text-gray-700">
+                We counted {all.truth} crossings by hand in {all.videos} videos, then ran Tallyframe on the same videos. Here is how close it came, including where it
+                falls short.
+              </p>
+              <Link href="/benchmark" className={`${buttonClass("secondary", "md")} mt-6`}>
+                See every test video
+              </Link>
+            </div>
+            <ul className={`${cardClass} divide-y divide-gray-100`}>
+              {groups.map((g) => (
+                <li key={g.key} className="flex items-center gap-4 px-5 py-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-gray-900">{g.label}</p>
+                    <p className="text-sm text-gray-600">
+                      {g.videos} {g.videos === 1 ? "video" : "videos"}, {g.truth} crossings counted by hand
+                    </p>
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
+                      <div className={`h-full rounded-full ${g.accuracy >= 0.9 ? "bg-gray-800" : "bg-amber-500"}`} style={{ width: `${g.accuracy * 100}%` }} />
+                    </div>
+                  </div>
+                  <p className="tabular w-16 text-right text-2xl font-semibold">{percent(g.accuracy)}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <section className="border-y border-gray-200 bg-paper" aria-labelledby="uses-heading">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
+          <h2 id="uses-heading" className="text-3xl font-semibold tracking-tight">
+            What people count
+          </h2>
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {USE_CASES.map((u) => (
+              <Link key={u.slug} href={`/uses/${u.slug}`} className={`${cardClass} group p-5 hover:border-gray-400`}>
+                <h3 className="font-semibold group-hover:underline">{u.short}</h3>
+                <p className="mt-1.5 text-sm text-gray-700">{u.targets.join(", ")}</p>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="border-y border-gray-200 bg-gray-50" aria-labelledby="price-heading">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:py-16 md:grid-cols-2 md:items-center">
-          <div>
-            <h2 id="price-heading" className="text-2xl font-semibold tracking-tight">
-              Pay for the video you count
-            </h2>
-            <p className="mt-3 text-gray-700">
-              Try {PLANS.free.monthlyMinutes} minutes free each month. After that, pay {PAY_PER_VIDEO.centsPerMinute}¢ per minute of video with
-              no subscription, or choose a plan from {formatCents(PLANS.starter.priceCents)} a month.
-            </p>
-            <Link href="/pricing" className={`${buttonClass("secondary", "md")} mt-6`}>
-              See pricing
-            </Link>
-          </div>
-          <div className="rounded-lg border border-gray-200 bg-white p-5">
-            <p className="text-sm text-gray-600">For example, a 2-hour traffic video</p>
-            <p className="mt-1 text-3xl font-semibold">{formatCents(120 * PAY_PER_VIDEO.centsPerMinute)}</p>
-            <p className="mt-1 text-sm text-gray-600">
-              Pay once, or use 120 of the {PLANS.starter.monthlyMinutes} minutes in a Starter plan.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-3xl px-4 py-12 sm:py-16" aria-labelledby="faq-heading">
-        <h2 id="faq-heading" className="text-2xl font-semibold tracking-tight">
-          Questions
-        </h2>
-        <div className="mt-6 divide-y divide-gray-200 border-y border-gray-200">
-          {FAQS.slice(0, 5).map((f) => (
-            <details key={f.q} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
-                {f.q}
-                <span className="text-gray-400 group-open:rotate-45" aria-hidden="true">
-                  +
-                </span>
-              </summary>
-              <p className="mt-2 text-gray-700">{f.a}</p>
-            </details>
-          ))}
-        </div>
-        <Link href="/faq" className="mt-4 inline-block text-accent hover:underline">
-          All questions
-        </Link>
-      </section>
-
-      <section className="border-t border-gray-200 bg-gray-50">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-4 px-4 py-12 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-xl font-semibold">Have a video to count?</h2>
-            <p className="mt-1 text-gray-700">Your first minute is free. No card needed.</p>
-          </div>
-          <Link href="/new" className={buttonClass("primary", "lg")}>
-            Count a video
+      <section className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:py-20 md:grid-cols-2 md:items-center" aria-labelledby="price-heading">
+        <div>
+          <h2 id="price-heading" className="text-3xl font-semibold tracking-tight">
+            Pay for the video you count
+          </h2>
+          <p className="mt-3 text-lg text-gray-700">
+            Free accounts get {PLANS.free.monthlyMinutes} minutes of video a month. After that, pay {PAY_PER_VIDEO.centsPerMinute}¢ a minute with no subscription, or
+            pick a plan from {formatCents(PLANS.starter.priceCents)} a month.
+          </p>
+          <Link href="/pricing" className={`${buttonClass("secondary", "md")} mt-6`}>
+            See pricing
           </Link>
+        </div>
+        <div className={`${cardClass} p-6`}>
+          <p className="text-sm text-gray-600">A 2-hour traffic video</p>
+          <p className="tabular mt-1 text-4xl font-semibold">{formatCents(120 * PAY_PER_VIDEO.centsPerMinute)}</p>
+          <p className="mt-2 text-sm text-gray-600">Paid once, or 120 of the {PLANS.starter.monthlyMinutes} minutes in a Starter plan.</p>
+        </div>
+      </section>
+
+      <section className="border-t border-gray-200" aria-labelledby="faq-heading">
+        <div className="mx-auto max-w-3xl px-4 py-14 sm:py-20">
+          <h2 id="faq-heading" className="text-3xl font-semibold tracking-tight">
+            Questions
+          </h2>
+          <div className="mt-6 divide-y divide-gray-200 border-y border-gray-200">
+            {FAQS.slice(0, 6).map((f) => (
+              <details key={f.q} className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
+                  {f.q}
+                  <span className="text-xl leading-none text-gray-400 transition-transform group-open:rotate-45" aria-hidden="true">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-2 text-gray-700">{f.a}</p>
+              </details>
+            ))}
+          </div>
+          <Link href="/faq" className="link mt-4 inline-block text-gray-900">
+            All questions
+          </Link>
+        </div>
+      </section>
+
+      <section className="bg-ink text-white">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:py-16 md:grid-cols-2 md:items-center">
+          <div>
+            <h2 className="text-3xl font-semibold tracking-tight">Have a video to count?</h2>
+            <p className="mt-3 text-lg text-gray-300">Drop it here to start. Your first minute is free, and you see what we find before you pay.</p>
+          </div>
+          <div className="rounded-xl bg-white p-2 text-gray-900">
+            <HomeDropzone />
+          </div>
         </div>
       </section>
     </>
   );
 }
-
-const Check = () => (
-  <svg viewBox="0 0 16 16" className="mt-1 h-4 w-4 shrink-0 text-accent" aria-hidden="true">
-    <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);

@@ -13,7 +13,7 @@
     ],
     "lines": [
       {
-        "name": "road",
+        "name": "Road",
         "a": {
           "x": 0.35,
           "y": 0.4
@@ -25,7 +25,7 @@
       }
     ],
     "truth": {
-      "road": {
+      "Road": {
         "bus": 1
       }
     },
@@ -34,7 +34,11 @@
     "checked": "hand-counted twice over the full clip",
     "models": [
       "yolo11x-640-all"
-    ]
+    ],
+    "title": "Bus on a suburban road",
+    "category": "Street video",
+    "public": true,
+    "credit": "Pexels"
   },
   {
     "id": "mk-61-crossing-high-angle",
@@ -63,7 +67,7 @@
     "security": true,
     "lines": [
       {
-        "name": "line",
+        "name": "Crosswalk",
         "a": {
           "x": 0.65,
           "y": 0.56
@@ -75,7 +79,7 @@
       }
     ],
     "truth": {
-      "line": {
+      "Crosswalk": {
         "person": 5
       }
     },
@@ -83,7 +87,12 @@
     "checked": "hand-counted twice over the full clip",
     "models": [
       "yolo11x-640-all"
-    ]
+    ],
+    "title": "People crossing at a city traffic light",
+    "category": "Street video",
+    "public": true,
+    "page": "https://mixkit.co/",
+    "credit": "Mixkit"
   },
   {
     "id": "mk-4451-tokyo-night-street",
@@ -109,7 +118,7 @@
     "security": true,
     "lines": [
       {
-        "name": "line",
+        "name": "Walkway",
         "a": {
           "x": 0.45,
           "y": 0.58
@@ -121,7 +130,7 @@
       }
     ],
     "truth": {
-      "line": {
+      "Walkway": {
         "person": 9
       }
     },
@@ -129,7 +138,12 @@
     "checked": "hand-counted twice over the full clip",
     "models": [
       "yolo11x-640-all"
-    ]
+    ],
+    "title": "Office workers on a busy walkway",
+    "category": "Street video",
+    "public": true,
+    "page": "https://mixkit.co/",
+    "credit": "Mixkit"
   },
   {
     "id": "mk-4348-paris-street",
@@ -175,7 +189,7 @@
     "security": true,
     "lines": [
       {
-        "name": "line",
+        "name": "Sidewalk",
         "a": {
           "x": 0.6,
           "y": 0.28
@@ -187,7 +201,7 @@
       }
     ],
     "truth": {
-      "line": {
+      "Sidewalk": {
         "person": 1
       }
     },
@@ -195,7 +209,11 @@
     "checked": "hand-counted twice over the full clip",
     "models": [
       "yolo11x-640-all"
-    ]
+    ],
+    "title": "Pedestrian on a city sidewalk",
+    "category": "Street video",
+    "public": true,
+    "credit": "Pexels"
   },
   {
     "id": "meva-g436-cars-20min",
@@ -210,7 +228,7 @@
     "end": 1200,
     "lines": [
       {
-        "name": "drive",
+        "name": "Driveway",
         "a": {
           "x": 0.3,
           "y": 0.55
@@ -222,7 +240,7 @@
       }
     ],
     "truth": {
-      "drive": {
+      "Driveway": {
         "vehicle": 18
       }
     },
@@ -240,7 +258,10 @@
     "motionEvery": 30,
     "type": "entrance",
     "checked": "counted twice over the full clip; disagreements settled from frames",
-    "models": []
+    "models": [],
+    "title": "Vehicles at a driveway checkpoint",
+    "category": "Security camera, daytime",
+    "public": true
   },
   {
     "id": "meva-g436-may18-1035",
@@ -252,7 +273,7 @@
     "end": 300,
     "lines": [
       {
-        "name": "drive",
+        "name": "Driveway",
         "a": {
           "x": 0.3,
           "y": 0.55
@@ -264,7 +285,7 @@
       }
     ],
     "truth": {
-      "drive": {
+      "Driveway": {
         "vehicle": 12
       }
     },
@@ -282,7 +303,10 @@
     "motionEvery": 5,
     "type": "entrance",
     "checked": "counted twice over the full clip; disagreements settled from frames",
-    "models": []
+    "models": [],
+    "title": "Vehicles at a driveway checkpoint, spring morning",
+    "category": "Security camera, daytime",
+    "public": true
   },
   {
     "id": "meva-g436-may18-1100",
@@ -336,7 +360,7 @@
     "end": 300,
     "lines": [
       {
-        "name": "drive",
+        "name": "Driveway",
         "a": {
           "x": 0.3,
           "y": 0.55
@@ -348,7 +372,7 @@
       }
     ],
     "truth": {
-      "drive": {
+      "Driveway": {
         "vehicle": 6
       }
     },
@@ -366,7 +390,10 @@
     "motionEvery": 5,
     "type": "entrance",
     "checked": "counted twice over the full clip; disagreements settled from frames",
-    "models": []
+    "models": [],
+    "title": "Vehicles at a driveway checkpoint, late morning",
+    "category": "Security camera, daytime",
+    "public": true
   },
   {
     "id": "meva-g475-ir-10min",
@@ -379,7 +406,7 @@
     "end": 599,
     "lines": [
       {
-        "name": "road",
+        "name": "Road",
         "a": {
           "x": 0.5,
           "y": 0.3
@@ -391,7 +418,7 @@
       }
     ],
     "truth": {
-      "road": {
+      "Road": {
         "vehicle": 12
       }
     },
@@ -409,7 +436,10 @@
     "motionEvery": 10,
     "type": "security-ir",
     "checked": "counted twice over the full clip; disagreements settled from frames",
-    "models": []
+    "models": [],
+    "title": "Road at night",
+    "category": "Thermal camera, night",
+    "public": true
   },
   {
     "id": "meva-g474-ir-walkers-20min",
@@ -424,7 +454,7 @@
     "end": 1200,
     "lines": [
       {
-        "name": "path",
+        "name": "Path",
         "a": {
           "x": 0.4,
           "y": 0.55
@@ -447,11 +477,14 @@
     "motionEvery": 10,
     "label": true,
     "truth": {
-      "path": {
+      "Path": {
         "person": 17
       }
     },
-    "checked": "counted on a line strip and on motion candidates over the full clip; a group of 3 and a pair settled on zoomed frames"
+    "checked": "counted on a line strip and on motion candidates over the full clip; a group of 3 and a pair settled on zoomed frames",
+    "title": "Walkers on a path at night",
+    "category": "Thermal camera, night",
+    "public": true
   },
   {
     "id": "meva-g474-ir-column-10min",
@@ -597,7 +630,7 @@
     "end": 600,
     "lines": [
       {
-        "name": "lot",
+        "name": "Lot",
         "a": {
           "x": 0.8,
           "y": 0.1
@@ -608,7 +641,7 @@
         }
       },
       {
-        "name": "road",
+        "name": "Road",
         "a": {
           "x": 0.7,
           "y": 0.32
@@ -636,12 +669,15 @@
     "motionEvery": 10,
     "label": true,
     "truth": {
-      "lot": {
+      "Lot": {
         "person": 1,
         "vehicle": 1
       },
-      "road": {}
-    }
+      "Road": {}
+    },
+    "title": "Parking lot with moving tree shadows",
+    "category": "Security camera, daytime",
+    "public": true
   },
   {
     "id": "meva-g424-lot-20min",
@@ -656,7 +692,7 @@
     "end": 1200,
     "lines": [
       {
-        "name": "lotroad",
+        "name": "Lot road",
         "a": {
           "x": 0.45,
           "y": 0.25
@@ -667,7 +703,7 @@
         }
       },
       {
-        "name": "farroad",
+        "name": "Far road",
         "a": {
           "x": 0.3,
           "y": 0.15
@@ -693,13 +729,16 @@
     "motionEvery": 10,
     "label": true,
     "truth": {
-      "lotroad": {
+      "Lot road": {
         "vehicle": 4
       },
-      "farroad": {
+      "Far road": {
         "vehicle": 10
       }
-    }
+    },
+    "title": "Parking lot and road",
+    "category": "Security camera, daytime",
+    "public": true
   },
   {
     "id": "meva-g341-transit-10min",
@@ -712,7 +751,7 @@
     "end": 600,
     "lines": [
       {
-        "name": "east",
+        "name": "Path",
         "a": {
           "x": 0.95,
           "y": 0.24
@@ -735,10 +774,13 @@
     "motionEvery": 10,
     "label": true,
     "truth": {
-      "east": {
+      "Path": {
         "person": 38
       }
-    }
+    },
+    "title": "Walkers past a bus shelter, seen from high up",
+    "category": "Security camera, daytime",
+    "public": true
   },
   {
     "id": "c-17526711",

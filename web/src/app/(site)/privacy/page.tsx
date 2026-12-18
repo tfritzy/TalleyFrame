@@ -54,7 +54,7 @@ export default function PrivacyPage() {
 
       <h2>Contact</h2>
       <p>
-        Questions or requests go to <a href="mailto:support@tallyframe.app" className="text-accent hover:underline">support@tallyframe.app</a>.
+        Questions or requests go to <a href="mailto:support@tallyframe.app" className="link">support@tallyframe.app</a>.
       </p>
     </LegalPage>
   );

@@ -11,6 +11,8 @@ export interface GroupRow extends Tally {
   missed: number;
   extra: number;
   share: number;
+  off: number;
+  accuracy: number;
   fewVideos: boolean;
 }
 
@@ -25,6 +27,10 @@ export const objectName = (key: string): string => OBJECT_NAMES[key] ?? key.char
 
 export const shareMatched = (t: Tally): number => (t.truth > 0 ? t.matched / t.truth : t.counted === 0 ? 1 : 0);
 
+export const offBy = (t: Tally): number => t.truth - t.matched + (t.counted - t.matched);
+
+export const accuracy = (t: Tally): number => (t.truth > 0 ? Math.max(0, 1 - offBy(t) / t.truth) : t.counted === 0 ? 1 : 0);
+
 export const percent = (value: number): string => `${Math.round(value * 100)}%`;
 
 const finish = (key: string, label: string, t: Tally, videos: number): GroupRow => ({
@@ -35,6 +41,8 @@ const finish = (key: string, label: string, t: Tally, videos: number): GroupRow 
   missed: t.truth - t.matched,
   extra: t.counted - t.matched,
   share: shareMatched(t),
+  off: offBy(t),
+  accuracy: accuracy(t),
   fewVideos: videos < 3,
 });
 

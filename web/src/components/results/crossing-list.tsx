@@ -65,7 +65,7 @@ export const CrossingList = ({ events, regions, tracks, aspect, time, removed, v
           ))}
         </div>
       )}
-      <ol className="mt-3 min-h-0 flex-1 divide-y divide-gray-100 overflow-y-auto rounded-lg border border-gray-200 lg:max-h-[30rem]">
+      <ol className="mt-3 min-h-0 flex-1 divide-y divide-gray-100 overflow-y-auto rounded-lg border border-gray-200 max-h-[26rem] lg:max-h-[30rem]">
         {shown.length === 0 && <li className="px-3 py-8 text-center text-sm text-gray-500">Nothing crossed yet.</li>}
         {shown.slice(0, limit).map((e) => {
           const key = crossingKey(e);

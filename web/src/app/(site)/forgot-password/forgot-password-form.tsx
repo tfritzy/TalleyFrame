@@ -32,7 +32,7 @@ export const ForgotPasswordForm = () => {
         </p>
         <p className="text-sm text-gray-600">
           Nothing after a few minutes? Check your spam folder, or{" "}
-          <button type="button" className="text-accent hover:underline" onClick={() => setSent(false)}>
+          <button type="button" className="link" onClick={() => setSent(false)}>
             try another email
           </button>
           .
@@ -54,7 +54,7 @@ export const ForgotPasswordForm = () => {
         {busy ? "Sending…" : "Send reset link"}
       </button>
       <p className="text-center text-sm">
-        <Link href="/sign-in" className="text-accent hover:underline">
+        <Link href="/sign-in" className="link">
           Back to sign in
         </Link>
       </p>

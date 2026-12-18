@@ -103,7 +103,7 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
   const px = (p: Point) => ({ x: p.x * W, y: p.y * H });
   const handleR = 7 * unit;
   const hitR = 20 * unit;
-  const stroke = 3 * unit;
+  const stroke = 3.5 * unit;
   const font = 13 * unit;
 
   const labelSize = (text: string, big = false) => {
@@ -148,7 +148,7 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
     const backAt = { x: mid.x - nx * away(backText), y: mid.y - ny * away(backText) };
     return (
       <g key={r.id}>
-        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="white" strokeWidth={stroke + 3 * unit} strokeLinecap="round" opacity={0.9} />
+        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#16181d" strokeWidth={stroke + 3 * unit} strokeLinecap="round" opacity={0.85} />
         <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={stroke} strokeLinecap="round" />
         {[1, -1].map((sign) => {
           const fill = sign === 1 ? colors.forward : colors.backward;
@@ -254,10 +254,10 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
               width={bx.w * W}
               height={bx.h * H}
               fill="none"
-              stroke={bx.color ?? "#facc15"}
-              strokeWidth={2 * unit}
+              stroke={bx.color ?? "rgba(255,255,255,0.9)"}
+              strokeWidth={(bx.color ? 2.5 : 1.5) * unit}
             />
-            <text x={bx.x * W + 3 * unit} y={bx.y * H - 4 * unit} fontSize={11 * unit} fontWeight={600} fill={bx.color ?? "#facc15"} stroke="black" strokeWidth={0.6 * unit} paintOrder="stroke">
+            <text x={bx.x * W + 3 * unit} y={bx.y * H - 4 * unit} fontSize={11 * unit} fontWeight={600} fill={bx.color ?? "white"} stroke="black" strokeWidth={0.6 * unit} paintOrder="stroke">
               {bx.label}
             </text>
           </g>

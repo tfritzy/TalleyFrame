@@ -11,7 +11,7 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/re
   if (!token || params.error) {
     return (
       <AuthCard title="This link has expired" description="Reset links work once and only for an hour.">
-        <Link href="/forgot-password" className="text-accent hover:underline">
+        <Link href="/forgot-password" className="link">
           Send a new link
         </Link>
       </AuthCard>

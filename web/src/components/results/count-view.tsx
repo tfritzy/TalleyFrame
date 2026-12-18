@@ -230,16 +230,6 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
         <div className="absolute left-0 z-20 mt-1 w-44 rounded-md border border-gray-200 bg-white py-1 shadow-sm">
           <button
             type="button"
-            className="block w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-gray-50"
-            onClick={(e) => {
-              e.currentTarget.closest("details")?.removeAttribute("open");
-              window.print();
-            }}
-          >
-            Print or save as PDF
-          </button>
-          <button
-            type="button"
             className="block w-full px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50"
             onClick={(e) => {
               e.currentTarget.closest("details")?.removeAttribute("open");
@@ -251,13 +241,10 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
         </div>
       </details>
     </>
-  ) : (
-    <button type="button" className={buttonClass("secondary", "sm")} onClick={() => window.print()}>
-      Print or save as PDF
-    </button>
-  );
+  ) : null;
   const shareUrl = count.shareToken && typeof window !== "undefined" ? `${window.location.origin}/share/${count.shareToken}` : null;
-  const targetText = count.targets.map((t) => capitalize(plural(t))).join(", ");
+  const targetNames = count.targets.map((t) => plural(t));
+  const targetText = capitalize(targetNames.length > 1 ? `${targetNames.slice(0, -1).join(", ")} and ${targetNames[targetNames.length - 1]}` : (targetNames[0] ?? ""));
   const done = count.status === "done";
 
   return (
@@ -288,7 +275,7 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
               </form>
             ) : (
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h1 className="min-w-0 break-words text-2xl font-semibold tracking-tight">{count.name}</h1>
+                <h1 className="min-w-0 break-words text-2xl font-semibold tracking-tight sm:text-3xl">{count.name}</h1>
                 {own && (
                   <button
                     type="button"
@@ -307,7 +294,7 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
               {targetText}
               {count.durationSeconds ? ` · ${formatDuration(count.durationSeconds)} of video` : ""}
               {count.detail === "high" ? " · Small or distant objects" : ""}
-              {count.finishedAt ? ` · Counted ${formatDate(count.finishedAt)}` : ` · Created ${formatDate(count.createdAt)}`}
+              {count.finishedAt ? ` · Counted ${formatDay(count.finishedAt)}` : ` · Created ${formatDate(count.createdAt)}`}
             </p>
           </div>
         </div>

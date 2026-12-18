@@ -578,8 +578,8 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
           />
           <p className="text-sm text-gray-600">
             Drone, moving-camera and low-resolution videos don&apos;t count well, and neither do people on thermal cameras.{" "}
-            <Link href="/accuracy" className="text-accent hover:underline">
-              See what counts well and what doesn&apos;t
+            <Link href="/benchmark" className="link">
+              See how accurate it is on test videos
             </Link>
           </p>
         </div>
@@ -781,7 +781,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
                 </div>
                 <TrimSlider duration={duration} start={trim.start} end={trim.end} onChange={onTrim} />
                 {(trim.start > 0 || trim.end < duration - 0.01) && (
-                  <button type="button" className="text-sm text-accent hover:underline" onClick={() => setTrim({ start: 0, end: duration })}>
+                  <button type="button" className="text-sm link" onClick={() => setTrim({ start: 0, end: duration })}>
                     Count the whole video
                   </button>
                 )}
@@ -920,13 +920,13 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
               {tooLong && trim && (
                 <button
                   type="button"
-                  className="font-medium text-accent hover:underline"
+                  className="font-medium link"
                   onClick={() => onTrim(trim.start, Math.min(duration, trim.start + plan.maxVideoSeconds), "end")}
                 >
                   Count {formatDuration(trim.start)} to {formatDuration(Math.min(duration, trim.start + plan.maxVideoSeconds))} instead
                 </button>
               )}
-              <Link href={signedIn ? "/app/billing" : "/pricing"} className="font-medium text-accent hover:underline">
+              <Link href={signedIn ? "/app/billing" : "/pricing"} className="font-medium link">
                 See plans
               </Link>
             </div>
