@@ -52,9 +52,12 @@ BENCH_WEIGHTS = {
 }
 
 
+BUILTIN_TRACKERS = {"botsort", "ocsort", "tracktrack", "deepocsort", "fasttrack"}
+
+
 def tracker_config(name: str) -> str:
-    if name == "botsort":
-        return "botsort.yaml"
+    if name in BUILTIN_TRACKERS:
+        return f"{name}.yaml"
     if name not in TRACKERS:
         return "bytetrack.yaml"
     path = Path(tempfile.gettempdir()) / f"tallyframe-{name}.yaml"
