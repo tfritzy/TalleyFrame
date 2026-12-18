@@ -76,5 +76,53 @@
     "shift": 0.003,
     "scale": 0.0055,
     "reason": ""
+  },
+  "meva-g474-ir-walkers-20min": {
+    "still": true,
+    "shift": 0.001,
+    "scale": 0.0037,
+    "reason": ""
+  },
+  "meva-g474-ir-column-10min": {
+    "still": true,
+    "shift": 0.0022,
+    "scale": 0.0078,
+    "reason": ""
+  },
+  "meva-g336-crowd-3min": {
+    "still": true,
+    "shift": 0.0001,
+    "scale": 0.0006,
+    "reason": ""
+  },
+  "meva-g336-path-10min": {
+    "still": false,
+    "shift": 0.0017,
+    "scale": 0.1302,
+    "reason": "camera moves"
+  },
+  "meva-g421-lobby-10min": {
+    "still": true,
+    "shift": null,
+    "scale": null,
+    "reason": "checked by hand"
+  },
+  "meva-g340-lot-7min": {
+    "still": true,
+    "shift": 0.0006,
+    "scale": 0.0009,
+    "reason": ""
+  },
+  "meva-g424-lot-20min": {
+    "still": true,
+    "shift": 0.0012,
+    "scale": 0.0029,
+    "reason": ""
+  },
+  "meva-g341-transit-10min": {
+    "still": true,
+    "shift": 0.0015,
+    "scale": 0.0018,
+    "reason": ""
   }
 }

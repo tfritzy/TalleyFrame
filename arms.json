@@ -9,33 +9,6 @@
     "group": "current"
   },
   {
-    "name": "everyday-high",
-    "model": "everyday",
-    "imgsz": 1280,
-    "fps": 30,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "current"
-  },
-  {
-    "name": "open",
-    "model": "open",
-    "imgsz": 640,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "current"
-  },
-  {
-    "name": "yolo11l-640",
-    "model": "yolo11l",
-    "imgsz": 640,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "detector"
-  },
-  {
     "name": "yolo11x-640",
     "model": "yolo11x",
     "imgsz": 640,
@@ -45,201 +18,19 @@
     "group": "detector"
   },
   {
-    "name": "yolo26m-640",
-    "model": "yolo26m",
-    "imgsz": 640,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "detector"
-  },
-  {
-    "name": "yolo26l-640",
-    "model": "yolo26l",
-    "imgsz": 640,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "detector"
-  },
-  {
-    "name": "yolo26x-640",
-    "model": "yolo26x",
-    "imgsz": 640,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "detector"
-  },
-  {
-    "name": "rtdetr-l-640",
-    "model": "rtdetr-l",
-    "imgsz": 640,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "detector"
-  },
-  {
-    "name": "rtdetr-x-640",
-    "model": "rtdetr-x",
-    "imgsz": 640,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "detector"
-  },
-  {
-    "name": "yolo11x-960",
+    "name": "yolo11x-640-all",
     "model": "yolo11x",
-    "imgsz": 960,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "input size"
-  },
-  {
-    "name": "yolo11x-1280",
-    "model": "yolo11x",
-    "imgsz": 1280,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "input size"
-  },
-  {
-    "name": "yolo26x-960",
-    "model": "yolo26x",
-    "imgsz": 960,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "input size"
-  },
-  {
-    "name": "yolo26x-1280",
-    "model": "yolo26x",
-    "imgsz": 1280,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "input size"
-  },
-  {
-    "name": "rtdetr-x-960",
-    "model": "rtdetr-x",
-    "imgsz": 960,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "input size"
-  },
-  {
-    "name": "everyday-botsort",
-    "model": "everyday",
     "imgsz": 640,
     "fps": 10,
     "conf": 0.25,
-    "tracker": "botsort",
-    "group": "tracking"
-  },
-  {
-    "name": "everyday-buffer60",
-    "model": "everyday",
-    "imgsz": 640,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "buffer60",
-    "group": "tracking"
-  },
-  {
-    "name": "everyday-conf15",
-    "model": "everyday",
-    "imgsz": 640,
-    "fps": 10,
-    "conf": 0.15,
     "tracker": "default",
-    "group": "tracking"
-  },
-  {
-    "name": "everyday-fps5",
-    "model": "everyday",
-    "imgsz": 640,
-    "fps": 5,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "tracking"
-  },
-  {
-    "name": "everyday-fps15",
-    "model": "everyday",
-    "imgsz": 640,
-    "fps": 15,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "tracking"
-  },
-  {
-    "name": "everyday-fps30",
-    "model": "everyday",
-    "imgsz": 640,
-    "fps": 30,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "tracking"
-  },
-  {
-    "name": "yolo26x-960-botsort",
-    "model": "yolo26x",
-    "imgsz": 960,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "botsort",
-    "group": "tracking"
-  },
-  {
-    "name": "yolo26x-960-buffer60",
-    "model": "yolo26x",
-    "imgsz": 960,
-    "fps": 10,
-    "conf": 0.25,
-    "tracker": "buffer60",
-    "group": "tracking"
-  },
-  {
-    "name": "yolo26x-960-conf15",
-    "model": "yolo26x",
-    "imgsz": 960,
-    "fps": 10,
-    "conf": 0.15,
-    "tracker": "default",
-    "group": "tracking"
-  },
-  {
-    "name": "yolo26x-960-fps5",
-    "model": "yolo26x",
-    "imgsz": 960,
-    "fps": 5,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "tracking"
-  },
-  {
-    "name": "yolo26x-960-fps15",
-    "model": "yolo26x",
-    "imgsz": 960,
-    "fps": 15,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "tracking"
-  },
-  {
-    "name": "yolo26x-960-fps30",
-    "model": "yolo26x",
-    "imgsz": 960,
-    "fps": 30,
-    "conf": 0.25,
-    "tracker": "default",
-    "group": "tracking"
+    "group": "helpers",
+    "assist": {
+      "gate": true,
+      "rescue": true,
+      "tile": true,
+      "stitch": true,
+      "verify": "yolo26x"
+    }
   }
 ]
