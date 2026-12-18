@@ -23,3 +23,4 @@ meva-g639-2018-05-16-1605,MEVA,security-day,lens partly blocked by a dark object
 meva-may-g508-g330-g507-g336,MEVA,indoor,"busy only from seated or milling people, or trees moving in rain; no steady crossings",counting thread
 meva-g508-2018-03-07-1055,MEVA,indoor,people drift along the hallway instead of crossing any line; counts unreliable,counting thread
 meva-g436-2018-05-18-1035-people,drop-5-mevid G436 10:35,security-day,parked trucks cover the sidewalk for about 90 s and groups bunch; person truth not reliable,frames
+meva-g328-dusk-5min,MEVA updates-r13 G328 2018-03-13 20:05,security-night,checked all 5 minutes: nothing crosses the scene; the camera also switches from color to infrared at 1:40,counting thread

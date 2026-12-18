@@ -636,31 +636,5 @@
     "sheetEvery": 20,
     "motionEvery": 10,
     "label": true
-  },
-  {
-    "id": "meva-g328-dusk-5min",
-    "parts": [
-      "https://mevadata-public-01.s3.amazonaws.com/updates-r13/2018-03-13.20-05-01.20-10-01.school.G328.r13.avi"
-    ],
-    "scene": "campus camera at dusk in night mode, 5 minutes",
-    "start": 0,
-    "end": 300,
-    "lines": [],
-    "classes": [
-      "person",
-      "bicycle",
-      "car",
-      "truck",
-      "bus",
-      "motorcycle"
-    ],
-    "type": "security-night",
-    "page": "https://mevadata.org",
-    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
-    "security": false,
-    "crf": 22,
-    "sheetEvery": 20,
-    "motionEvery": 10,
-    "label": true
   }
 ]
