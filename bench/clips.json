@@ -31,7 +31,10 @@
     },
     "security": true,
     "type": "street",
-    "checked": "hand-counted twice over the full clip"
+    "checked": "hand-counted twice over the full clip",
+    "models": [
+      "yolo11x-640-all"
+    ]
   },
   {
     "id": "mk-61-crossing-high-angle",
@@ -42,7 +45,8 @@
     "classes": [
       "person"
     ],
-    "security": true
+    "security": true,
+    "models": []
   },
   {
     "id": "mk-4272-traffic-light",
@@ -76,7 +80,10 @@
       }
     },
     "type": "street",
-    "checked": "hand-counted twice over the full clip"
+    "checked": "hand-counted twice over the full clip",
+    "models": [
+      "yolo11x-640-all"
+    ]
   },
   {
     "id": "mk-4451-tokyo-night-street",
@@ -87,7 +94,8 @@
     "classes": [
       "car",
       "person"
-    ]
+    ],
+    "models": []
   },
   {
     "id": "mk-4169-building-walkers",
@@ -118,7 +126,10 @@
       }
     },
     "type": "street",
-    "checked": "hand-counted twice over the full clip"
+    "checked": "hand-counted twice over the full clip",
+    "models": [
+      "yolo11x-640-all"
+    ]
   },
   {
     "id": "mk-4348-paris-street",
@@ -130,7 +141,8 @@
       "car",
       "person",
       "bicycle"
-    ]
+    ],
+    "models": []
   },
   {
     "id": "px-2980656-london-traffic",
@@ -145,7 +157,8 @@
     ],
     "start": 0,
     "end": 20,
-    "security": true
+    "security": true,
+    "models": []
   },
   {
     "id": "px-36149368-chongqing-street",
@@ -179,7 +192,10 @@
       }
     },
     "type": "street",
-    "checked": "hand-counted twice over the full clip"
+    "checked": "hand-counted twice over the full clip",
+    "models": [
+      "yolo11x-640-all"
+    ]
   },
   {
     "id": "meva-g436-cars-20min",
@@ -223,7 +239,8 @@
     "sheetEvery": 60,
     "motionEvery": 30,
     "type": "entrance",
-    "checked": "counted twice over the full clip; disagreements settled from frames"
+    "checked": "counted twice over the full clip; disagreements settled from frames",
+    "models": []
   },
   {
     "id": "meva-g436-may18-1035",
@@ -264,7 +281,8 @@
     "sheetEvery": 10,
     "motionEvery": 5,
     "type": "entrance",
-    "checked": "counted twice over the full clip; disagreements settled from frames"
+    "checked": "counted twice over the full clip; disagreements settled from frames",
+    "models": []
   },
   {
     "id": "meva-g436-may18-1100",
@@ -305,7 +323,8 @@
     "sheetEvery": 10,
     "motionEvery": 5,
     "type": "entrance",
-    "checked": "counted twice over the full clip; disagreements settled from frames"
+    "checked": "counted twice over the full clip; disagreements settled from frames",
+    "models": []
   },
   {
     "id": "meva-g436-may18-1110",
@@ -346,7 +365,8 @@
     "sheetEvery": 10,
     "motionEvery": 5,
     "type": "entrance",
-    "checked": "counted twice over the full clip; disagreements settled from frames"
+    "checked": "counted twice over the full clip; disagreements settled from frames",
+    "models": []
   },
   {
     "id": "meva-g475-ir-10min",
@@ -388,7 +408,8 @@
     "sheetEvery": 20,
     "motionEvery": 10,
     "type": "security-ir",
-    "checked": "counted twice over the full clip; disagreements settled from frames"
+    "checked": "counted twice over the full clip; disagreements settled from frames",
+    "models": []
   },
   {
     "id": "meva-g474-ir-walkers-20min",
