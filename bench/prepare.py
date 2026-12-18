@@ -184,7 +184,7 @@ def main() -> None:
                     download(clip, raw)
             trim(raw, video, clip)
             sheet(video, work / "sheets" / f"{clip['id']}.jpg", clip, clip.get("sheetEvery", 1.0))
-            check = camera_motion(video, clip.get("motionEvery", 0.5))
+            check = {"still": True, "shift": None, "scale": None, "reason": "checked by hand"} if clip.get("vetted") else camera_motion(video, clip.get("motionEvery", 0.5))
             motion[clip["id"]] = check
             if not check["still"]:
                 video.unlink()

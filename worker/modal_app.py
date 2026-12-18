@@ -125,7 +125,7 @@ def accuracy(clips: str, videos: str, out: str, arms: str) -> None:
             batch.put_file(str(Path(videos) / f"{c['id']}.mp4"), f"/{c['id']}.mp4")
     jobs = []
     for c in items:
-        default = [a["name"] for a in grid] if c.get("truth") else ["everyday"]
+        default = [a["name"] for a in grid] if c.get("truth") or c.get("label") else ["everyday"]
         for name in c.get("models", default):
             if name in by_name:
                 jobs.append((c, by_name[name]))

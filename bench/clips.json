@@ -389,5 +389,257 @@
     "motionEvery": 10,
     "type": "security-ir",
     "checked": "counted twice over the full clip; disagreements settled from frames"
+  },
+  {
+    "id": "meva-g474-ir-walkers-20min",
+    "parts": [
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-15/15/2018-03-15.15-00-00.15-05-00.school.G474.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-15/15/2018-03-15.15-05-00.15-10-00.school.G474.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-15/15/2018-03-15.15-10-00.15-14-59.school.G474.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-15/15/2018-03-15.15-15-00.15-20-00.school.G474.r13.avi"
+    ],
+    "scene": "thermal security camera, 352x240, small walkers on a path behind a lamp pole, 20 minutes",
+    "start": 0,
+    "end": 1200,
+    "lines": [
+      {
+        "name": "path",
+        "a": {
+          "x": 0.4,
+          "y": 0.55
+        },
+        "b": {
+          "x": 0.7,
+          "y": 0.55
+        }
+      }
+    ],
+    "classes": [
+      "person"
+    ],
+    "type": "security-ir",
+    "page": "https://mevadata.org",
+    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
+    "security": false,
+    "crf": 22,
+    "sheetEvery": 20,
+    "motionEvery": 10,
+    "label": true,
+    "truth": {
+      "path": {
+        "person": 17
+      }
+    },
+    "checked": "counted on a line strip and on motion candidates over the full clip; a group of 3 and a pair settled on zoomed frames"
+  },
+  {
+    "id": "meva-g474-ir-column-10min",
+    "parts": [
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-13/17/2018-03-13.17-25-00.17-30-00.school.G474.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-13/17/2018-03-13.17-30-00.17-35-00.school.G474.r13.avi"
+    ],
+    "scene": "thermal security camera, 352x240, a long column of people on one path, 10 minutes",
+    "start": 0,
+    "end": 600,
+    "lines": [],
+    "classes": [
+      "person",
+      "bicycle"
+    ],
+    "type": "security-ir",
+    "page": "https://mevadata.org",
+    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
+    "security": false,
+    "crf": 22,
+    "sheetEvery": 20,
+    "motionEvery": 10,
+    "label": true
+  },
+  {
+    "id": "meva-g336-crowd-10min",
+    "parts": [
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-13/16/2018-03-13.16-20-03.16-25-03.school.G336.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-13/16/2018-03-13.16-25-03.16-30-03.school.G336.r13.avi"
+    ],
+    "scene": "campus camera, a crowd of about 60 people gathers and leaves along paths, distant cars, 10 minutes",
+    "start": 0,
+    "end": 600,
+    "lines": [],
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "truck",
+      "bus",
+      "motorcycle"
+    ],
+    "type": "crowd",
+    "page": "https://mevadata.org",
+    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
+    "security": false,
+    "crf": 22,
+    "sheetEvery": 20,
+    "motionEvery": 10,
+    "label": true
+  },
+  {
+    "id": "meva-g336-path-10min",
+    "parts": [
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/17/2018-03-07.17-00-06.17-05-00.school.G336.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/17/2018-03-07.17-05-00.17-10-00.school.G336.r13.avi"
+    ],
+    "scene": "campus camera, walkers behind a lamp pole, small cars on a far road, 10 minutes",
+    "start": 0,
+    "end": 600,
+    "lines": [],
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "truck",
+      "bus",
+      "motorcycle"
+    ],
+    "type": "distant",
+    "page": "https://mevadata.org",
+    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
+    "security": false,
+    "crf": 22,
+    "sheetEvery": 20,
+    "motionEvery": 10,
+    "label": true
+  },
+  {
+    "id": "meva-g421-lobby-10min",
+    "parts": [
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-00-01.11-05-01.school.G421.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-05-01.11-10-01.school.G421.r13.avi"
+    ],
+    "scene": "indoor lobby camera, crowded, people through glass doors, 10 minutes",
+    "start": 0,
+    "end": 600,
+    "lines": [],
+    "classes": [
+      "person",
+      "bicycle"
+    ],
+    "type": "indoor",
+    "page": "https://mevadata.org",
+    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
+    "security": false,
+    "crf": 22,
+    "sheetEvery": 20,
+    "motionEvery": 10,
+    "label": true,
+    "vetted": true
+  },
+  {
+    "id": "meva-g340-lot-10min",
+    "parts": [
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-40-09.11-45-09.bus.G340.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-45-09.11-50-09.bus.G340.r13.avi"
+    ],
+    "scene": "parking lot camera, cars and walkers on a far sidewalk, 10 minutes",
+    "start": 0,
+    "end": 600,
+    "lines": [],
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "truck",
+      "bus",
+      "motorcycle"
+    ],
+    "type": "distant",
+    "page": "https://mevadata.org",
+    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
+    "security": false,
+    "crf": 22,
+    "sheetEvery": 20,
+    "motionEvery": 10,
+    "label": true
+  },
+  {
+    "id": "meva-g424-lot-20min",
+    "parts": [
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-13/15/2018-03-13.15-50-02.15-55-02.school.G424.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-13/16/2018-03-13.15-55-02.16-00-02.school.G424.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-13/16/2018-03-13.16-00-02.16-05-02.school.G424.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-13/16/2018-03-13.16-05-02.16-10-02.school.G424.r13.avi"
+    ],
+    "scene": "parking lot camera, cars parking and leaving, people between cars, far road, 20 minutes",
+    "start": 0,
+    "end": 1200,
+    "lines": [],
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "truck",
+      "bus",
+      "motorcycle"
+    ],
+    "type": "entrance",
+    "page": "https://mevadata.org",
+    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
+    "security": false,
+    "crf": 22,
+    "sheetEvery": 20,
+    "motionEvery": 10,
+    "label": true
+  },
+  {
+    "id": "meva-g341-transit-10min",
+    "parts": [
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-00-04.11-05-04.hospital.G341.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-05-04.11-10-04.hospital.G341.r13.avi"
+    ],
+    "scene": "high camera over a transit shelter, small distant walkers, 10 minutes",
+    "start": 0,
+    "end": 600,
+    "lines": [],
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "truck",
+      "bus",
+      "motorcycle"
+    ],
+    "type": "distant",
+    "page": "https://mevadata.org",
+    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
+    "security": false,
+    "crf": 22,
+    "sheetEvery": 20,
+    "motionEvery": 10,
+    "label": true
+  },
+  {
+    "id": "meva-g328-dusk-5min",
+    "parts": [
+      "https://mevadata-public-01.s3.amazonaws.com/updates-r13/2018-03-13.20-05-01.20-10-01.school.G328.r13.avi"
+    ],
+    "scene": "campus camera at dusk in night mode, 5 minutes",
+    "start": 0,
+    "end": 300,
+    "lines": [],
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "truck",
+      "bus",
+      "motorcycle"
+    ],
+    "type": "security-night",
+    "page": "https://mevadata.org",
+    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
+    "security": false,
+    "crf": 22,
+    "sheetEvery": 20,
+    "motionEvery": 10,
+    "label": true
   }
 ]

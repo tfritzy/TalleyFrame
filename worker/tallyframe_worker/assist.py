@@ -26,7 +26,7 @@ class Assist:
         return cls(
             gate=bool(a.get("gate")),
             rescue=bool(a.get("rescue")),
-            tile=int(a.get("tile") or 0),
+            tile=640 if a.get("tile") is True else int(a.get("tile") or 0),
             stitch=bool(a.get("stitch")),
             verify=str(a.get("verify") or ""),
             verify_below=float(a.get("verifyBelow", 0.45)),
