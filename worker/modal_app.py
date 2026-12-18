@@ -68,26 +68,73 @@ def benchmark(url: str, seconds: int = 120) -> None:
     print(json.dumps(bench.remote(url, seconds), indent=2))
 
 
-@app.function(gpu=GPU, cpu=4.0, memory=8192, timeout=60 * 60)
-def accuracy_clip(clip: dict, data: bytes) -> dict:
-    from tallyframe_worker.accuracy import run_clip
+BENCH_WEIGHTS = {
+    name: f"https://github.com/ultralytics/assets/releases/download/{release}/{name}"
+    for name, release in [
+        ("yolo11l.pt", "v8.3.0"),
+        ("yolo11x.pt", "v8.3.0"),
+        ("yolo26m.pt", "v8.4.0"),
+        ("yolo26l.pt", "v8.4.0"),
+        ("yolo26x.pt", "v8.4.0"),
+        ("rtdetr-l.pt", "v8.3.0"),
+        ("rtdetr-x.pt", "v8.3.0"),
+    ]
+}
 
-    return run_clip(clip, data)
+
+def fetch_bench_weights() -> None:
+    import urllib.request
+
+    for name, url in BENCH_WEIGHTS.items():
+        urllib.request.urlretrieve(url, f"/weights/{name}")
+
+
+bench_image = image.run_function(fetch_bench_weights)
+bench_videos = modal.Volume.from_name("tallyframe-bench-videos", create_if_missing=True)
+BENCH_CONTAINERS = int(os.environ.get("MODAL_BENCH_CONTAINERS", "8"))
+
+
+@app.function(
+    image=bench_image,
+    gpu=GPU,
+    cpu=4.0,
+    memory=8192,
+    timeout=3 * 60 * 60,
+    max_containers=BENCH_CONTAINERS,
+    scaledown_window=60,
+    volumes={"/videos": bench_videos},
+)
+def accuracy_arm(clip: dict, arm: dict) -> dict:
+    from pathlib import Path
+
+    from tallyframe_worker.accuracy import run_arm
+
+    return run_arm(clip, arm, Path("/videos") / f"{clip['id']}.mp4")
 
 
 @app.local_entrypoint()
-def accuracy(clips: str, videos: str, out: str) -> None:
+def accuracy(clips: str, videos: str, out: str, arms: str) -> None:
     import json
     from pathlib import Path
 
+    grid = json.loads(Path(arms).read_text())
+    by_name = {a["name"]: a for a in grid}
     items = [c for c in json.loads(Path(clips).read_text()) if (Path(videos) / f"{c['id']}.mp4").exists()]
+    with bench_videos.batch_upload(force=True) as batch:
+        for c in items:
+            batch.put_file(str(Path(videos) / f"{c['id']}.mp4"), f"/{c['id']}.mp4")
+    jobs = []
+    for c in items:
+        default = [a["name"] for a in grid] if c.get("truth") else ["everyday"]
+        for name in c.get("models", default):
+            if name in by_name:
+                jobs.append((c, by_name[name]))
     folder = Path(out)
     folder.mkdir(parents=True, exist_ok=True)
-    args = [(c, (Path(videos) / f"{c['id']}.mp4").read_bytes()) for c in items]
-    for result in accuracy_clip.starmap(args, return_exceptions=True):
+    print(f"{len(jobs)} runs over {len(items)} clips")
+    for result in accuracy_arm.starmap(jobs, return_exceptions=True, order_outputs=False):
         if isinstance(result, BaseException):
             print(f"failed: {result}")
             continue
-        for model, data in result["models"].items():
-            (folder / f"{result['id']}-{model}.json").write_text(json.dumps(data["tracks"]))
-            print(result["id"], model, len(data["tracks"]["tracks"]), "tracks", data["seconds"], "s")
+        (folder / f"{result['id']}-{result['arm']}.json").write_text(json.dumps(result["tracks"]))
+        print(result["id"], result["arm"], len(result["tracks"]["tracks"]), "tracks", result["tracks"]["gpuSeconds"], "s")

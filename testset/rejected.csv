@@ -1,0 +1,25 @@
+candidate,source,footage_type,reason,checked_by
+ngsim-us101-cam,US DOT NGSIM,entrance,overhead traffic camera looking straight down a highway; not a security view,counting thread
+px-39745133,pexels,street,camera pans: the lamp post shifts between frames,counting thread
+px-36553218,pexels,street,handheld from a bridge; 11 s and mostly empty,counting thread
+px-32803390-car-park-entrance,pexels,entrance,camera moves (failed the stillness check),counting thread
+px-12774361-highway-high-angle,pexels,street,camera moves (failed the stillness check),counting thread
+px-35330813-night-intersection,pexels,security-night,camera moves (failed the stillness check),counting thread
+px-3700915-subway-escalator,pexels,indoor,camera moves (failed the stillness check),counting thread
+mk-4343-crossroads-traffic,mixkit,street,timelapse: the scene jumps every 0.2 s so nothing can be tracked,counting thread
+mk-4338-junction-night,mixkit,security-night,timelapse with light trails,counting thread
+mk-4251-las-vegas-avenue,mixkit,street,timelapse with motion trails; under 15 s,counting thread
+mk-3429-trolleybus-night,mixkit,security-night,long-exposure blur and about 7 s long,counting thread
+mk-4331-rainy-night-traffic,mixkit,security-night,about 12 s with 2 crossings at eye level,counting thread
+mk-4231-tokyo-walk,mixkit,street,dense crowd overlapping at every possible line,counting thread
+mk-4401-people-cross-junction,mixkit,street,scramble crossing crowd; people overlap at every possible line,counting thread
+mk-2013-crosswalk-night,mixkit,security-night,two hand counts disagreed and replay could not settle them,counting thread
+meva-g421-5min (2018-03-07 10:10),MEVA G421,indoor,lobby too crowded at the doors to count crossings by hand,counting thread
+meva-g436-30min (2018-03-07 10:00),MEVA G436,entrance,only 3 cars in 30 minutes; hand counts of people disagreed,counting thread
+meva-g420-2018-03-07-1715,MEVA,indoor,a crowd stands at the doors for the whole clip; a person cannot count crossings reliably,counting thread
+meva-g509-2018-03-07-1055,MEVA,security-day,people stay in the dark underpass at the bottom of the stair; almost no line crossings,counting thread
+meva-g474-2018-03-13-1725,MEVA,security-ir,dense column of dozens of people on one path; too crowded to hand count twice,counting thread
+meva-g639-2018-05-16-1605,MEVA,security-day,lens partly blocked by a dark object,counting thread
+meva-may-g508-g330-g507-g336,MEVA,indoor,"busy only from seated or milling people, or trees moving in rain; no steady crossings",counting thread
+meva-g508-2018-03-07-1055,MEVA,indoor,people drift along the hallway instead of crossing any line; counts unreliable,counting thread
+meva-g436-2018-05-18-1035-people,drop-5-mevid G436 10:35,security-day,parked trucks cover the sidewalk for about 90 s and groups bunch; person truth not reliable,frames

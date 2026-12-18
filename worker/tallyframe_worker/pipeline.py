@@ -26,22 +26,40 @@ DETAIL = {
 
 Report = Callable[[str, float], None]
 
-LOOSE_TRACKER = """tracker_type: bytetrack
-track_high_thresh: 0.25
-track_low_thresh: 0.1
-new_track_thresh: 0.25
-track_buffer: 60
-match_thresh: 0.95
-fuse_score: True
-"""
+BYTETRACK = {
+    "tracker_type": "bytetrack",
+    "track_high_thresh": 0.25,
+    "track_low_thresh": 0.1,
+    "new_track_thresh": 0.25,
+    "track_buffer": 30,
+    "match_thresh": 0.8,
+    "fuse_score": True,
+}
+
+TRACKERS = {
+    "loose": {**BYTETRACK, "track_buffer": 60, "match_thresh": 0.95},
+    "buffer60": {**BYTETRACK, "track_buffer": 60},
+}
+
+BENCH_WEIGHTS = {
+    "yolo11l": "yolo11l.pt",
+    "yolo11x": "yolo11x.pt",
+    "yolo26m": "yolo26m.pt",
+    "yolo26l": "yolo26l.pt",
+    "yolo26x": "yolo26x.pt",
+    "rtdetr-l": "rtdetr-l.pt",
+    "rtdetr-x": "rtdetr-x.pt",
+}
 
 
 def tracker_config(name: str) -> str:
-    if name != "loose":
+    if name == "botsort":
+        return "botsort.yaml"
+    if name not in TRACKERS:
         return "bytetrack.yaml"
-    path = Path(tempfile.gettempdir()) / "tallyframe-bytetrack-loose.yaml"
+    path = Path(tempfile.gettempdir()) / f"tallyframe-{name}.yaml"
     if not path.exists():
-        path.write_text(LOOSE_TRACKER)
+        path.write_text("".join(f"{k}: {v}\n" for k, v in TRACKERS[name].items()))
     return str(path)
 
 
@@ -73,21 +91,27 @@ def use_local_weights() -> None:
 
 
 def load_model(model: str, classes: list[str]):
-    from ultralytics import YOLO, YOLOE
+    from ultralytics import RTDETR, YOLO, YOLOE
 
     use_local_weights()
-    if model == "everyday":
-        if "everyday" not in _models:
-            _models["everyday"] = YOLO(weights_path(EVERYDAY_WEIGHTS))
-        m = _models["everyday"]
-        names = {v: k for k, v in m.names.items()}
-        indices = [names[c] for c in classes if c in names]
-        if not indices:
-            raise UserFacingError("None of the chosen things can be counted with this model.")
-        return m, indices, [m.names[i] for i in indices]
-    m = YOLOE(weights_path(OPEN_WEIGHTS))
-    m.set_classes(classes, m.get_text_pe(classes))
-    return m, None, list(classes)
+    if model == "open":
+        m = YOLOE(weights_path(OPEN_WEIGHTS))
+        m.set_classes(classes, m.get_text_pe(classes))
+        return m, None, list(classes)
+    if model not in _models:
+        if model == "everyday":
+            _models[model] = YOLO(weights_path(EVERYDAY_WEIGHTS))
+        elif model in BENCH_WEIGHTS:
+            loader = RTDETR if model.startswith("rtdetr") else YOLO
+            _models[model] = loader(weights_path(BENCH_WEIGHTS[model]))
+        else:
+            raise UserFacingError("This model isn't available.")
+    m = _models[model]
+    names = {v: k for k, v in m.names.items()}
+    indices = [names[c] for c in classes if c in names]
+    if not indices:
+        raise UserFacingError("None of the chosen things can be counted with this model.")
+    return m, indices, [m.names[i] for i in indices]
 
 
 def download(url: str, dest: Path, report: Report | None = None) -> None:
@@ -183,8 +207,14 @@ def detect(
     report: Report,
     conf: float = 0.25,
     tracker: str = "default",
+    imgsz: int | None = None,
+    sample_fps: float | None = None,
 ) -> dict:
-    settings = DETAIL.get(detail, DETAIL["standard"])
+    settings = {**DETAIL.get(detail, DETAIL["standard"])}
+    if imgsz:
+        settings["imgsz"] = imgsz
+    if sample_fps:
+        settings["sample_fps"] = sample_fps
     m, indices, labels = load_model(model, classes)
     label_index = {name: i for i, name in enumerate(labels)}
     cap, fps, frame_count = open_video(path)
