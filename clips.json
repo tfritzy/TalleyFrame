@@ -13,7 +13,7 @@
     ],
     "lines": [
       {
-        "name": "road",
+        "name": "Road",
         "a": {
           "x": 0.35,
           "y": 0.4
@@ -25,7 +25,7 @@
       }
     ],
     "truth": {
-      "road": {
+      "Road": {
         "bus": 1
       }
     },
@@ -34,7 +34,11 @@
     "checked": "hand-counted twice over the full clip",
     "models": [
       "yolo11x-640-all"
-    ]
+    ],
+    "title": "Bus on a suburban road",
+    "category": "Street video",
+    "public": true,
+    "credit": "Pexels"
   },
   {
     "id": "suburban-bus--cctv",
@@ -50,7 +54,7 @@
     ],
     "lines": [
       {
-        "name": "road",
+        "name": "Road",
         "a": {
           "x": 0.35,
           "y": 0.4
@@ -62,7 +66,7 @@
       }
     ],
     "truth": {
-      "road": {
+      "Road": {
         "bus": 1
       }
     },
@@ -72,6 +76,10 @@
     "models": [
       "yolo11x-640-all"
     ],
+    "title": "Bus on a suburban road",
+    "category": "Street video",
+    "public": true,
+    "credit": "Pexels",
     "base": "suburban-bus"
   },
   {
@@ -114,7 +122,7 @@
     "security": true,
     "lines": [
       {
-        "name": "line",
+        "name": "Crosswalk",
         "a": {
           "x": 0.65,
           "y": 0.56
@@ -126,7 +134,7 @@
       }
     ],
     "truth": {
-      "line": {
+      "Crosswalk": {
         "person": 5
       }
     },
@@ -134,7 +142,12 @@
     "checked": "hand-counted twice over the full clip",
     "models": [
       "yolo11x-640-all"
-    ]
+    ],
+    "title": "People crossing at a city traffic light",
+    "category": "Street video",
+    "public": true,
+    "page": "https://mixkit.co/",
+    "credit": "Mixkit"
   },
   {
     "id": "mk-4272-traffic-light--cctv",
@@ -151,7 +164,7 @@
     "security": true,
     "lines": [
       {
-        "name": "line",
+        "name": "Crosswalk",
         "a": {
           "x": 0.65,
           "y": 0.56
@@ -163,7 +176,7 @@
       }
     ],
     "truth": {
-      "line": {
+      "Crosswalk": {
         "person": 5
       }
     },
@@ -172,6 +185,11 @@
     "models": [
       "yolo11x-640-all"
     ],
+    "title": "People crossing at a city traffic light",
+    "category": "Street video",
+    "public": true,
+    "page": "https://mixkit.co/",
+    "credit": "Mixkit",
     "base": "mk-4272-traffic-light"
   },
   {
@@ -198,7 +216,7 @@
     "security": true,
     "lines": [
       {
-        "name": "line",
+        "name": "Walkway",
         "a": {
           "x": 0.45,
           "y": 0.58
@@ -210,7 +228,7 @@
       }
     ],
     "truth": {
-      "line": {
+      "Walkway": {
         "person": 9
       }
     },
@@ -218,7 +236,12 @@
     "checked": "hand-counted twice over the full clip",
     "models": [
       "yolo11x-640-all"
-    ]
+    ],
+    "title": "Office workers on a busy walkway",
+    "category": "Street video",
+    "public": true,
+    "page": "https://mixkit.co/",
+    "credit": "Mixkit"
   },
   {
     "id": "mk-4169-building-walkers--cctv",
@@ -232,7 +255,7 @@
     "security": true,
     "lines": [
       {
-        "name": "line",
+        "name": "Walkway",
         "a": {
           "x": 0.45,
           "y": 0.58
@@ -244,7 +267,7 @@
       }
     ],
     "truth": {
-      "line": {
+      "Walkway": {
         "person": 9
       }
     },
@@ -253,6 +276,11 @@
     "models": [
       "yolo11x-640-all"
     ],
+    "title": "Office workers on a busy walkway",
+    "category": "Street video",
+    "public": true,
+    "page": "https://mixkit.co/",
+    "credit": "Mixkit",
     "base": "mk-4169-building-walkers"
   },
   {
@@ -316,7 +344,7 @@
     "security": true,
     "lines": [
       {
-        "name": "line",
+        "name": "Sidewalk",
         "a": {
           "x": 0.6,
           "y": 0.28
@@ -328,7 +356,7 @@
       }
     ],
     "truth": {
-      "line": {
+      "Sidewalk": {
         "person": 1
       }
     },
@@ -336,7 +364,11 @@
     "checked": "hand-counted twice over the full clip",
     "models": [
       "yolo11x-640-all"
-    ]
+    ],
+    "title": "Pedestrian on a city sidewalk",
+    "category": "Street video",
+    "public": true,
+    "credit": "Pexels"
   },
   {
     "id": "px-36149368-chongqing-street--cctv",
@@ -353,7 +385,7 @@
     "security": true,
     "lines": [
       {
-        "name": "line",
+        "name": "Sidewalk",
         "a": {
           "x": 0.6,
           "y": 0.28
@@ -365,7 +397,7 @@
       }
     ],
     "truth": {
-      "line": {
+      "Sidewalk": {
         "person": 1
       }
     },
@@ -374,6 +406,10 @@
     "models": [
       "yolo11x-640-all"
     ],
+    "title": "Pedestrian on a city sidewalk",
+    "category": "Street video",
+    "public": true,
+    "credit": "Pexels",
     "base": "px-36149368-chongqing-street"
   },
   {
@@ -389,7 +425,7 @@
     "end": 1200,
     "lines": [
       {
-        "name": "drive",
+        "name": "Driveway",
         "a": {
           "x": 0.3,
           "y": 0.55
@@ -401,13 +437,14 @@
       }
     ],
     "truth": {
-      "drive": {
+      "Driveway": {
         "vehicle": 18
       }
     },
     "page": "https://mevadata.org",
     "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
     "classes": [
+      "person",
       "car",
       "truck",
       "bus",
@@ -419,7 +456,12 @@
     "motionEvery": 30,
     "type": "entrance",
     "checked": "counted twice over the full clip; disagreements settled from frames",
-    "models": []
+    "models": [
+      "everyday"
+    ],
+    "title": "Vehicles at a driveway checkpoint",
+    "category": "Security camera, daytime",
+    "public": true
   },
   {
     "id": "meva-g436-may18-1035",
@@ -431,7 +473,7 @@
     "end": 300,
     "lines": [
       {
-        "name": "drive",
+        "name": "Driveway",
         "a": {
           "x": 0.3,
           "y": 0.55
@@ -443,7 +485,7 @@
       }
     ],
     "truth": {
-      "drive": {
+      "Driveway": {
         "vehicle": 12
       }
     },
@@ -461,7 +503,10 @@
     "motionEvery": 5,
     "type": "entrance",
     "checked": "counted twice over the full clip; disagreements settled from frames",
-    "models": []
+    "models": [],
+    "title": "Vehicles at a driveway checkpoint, spring morning",
+    "category": "Security camera, daytime",
+    "public": true
   },
   {
     "id": "meva-g436-may18-1100",
@@ -515,7 +560,7 @@
     "end": 300,
     "lines": [
       {
-        "name": "drive",
+        "name": "Driveway",
         "a": {
           "x": 0.3,
           "y": 0.55
@@ -527,7 +572,7 @@
       }
     ],
     "truth": {
-      "drive": {
+      "Driveway": {
         "vehicle": 6
       }
     },
@@ -545,7 +590,10 @@
     "motionEvery": 5,
     "type": "entrance",
     "checked": "counted twice over the full clip; disagreements settled from frames",
-    "models": []
+    "models": [],
+    "title": "Vehicles at a driveway checkpoint, late morning",
+    "category": "Security camera, daytime",
+    "public": true
   },
   {
     "id": "meva-g475-ir-10min",
@@ -558,7 +606,7 @@
     "end": 599,
     "lines": [
       {
-        "name": "road",
+        "name": "Road",
         "a": {
           "x": 0.5,
           "y": 0.3
@@ -570,7 +618,7 @@
       }
     ],
     "truth": {
-      "road": {
+      "Road": {
         "vehicle": 12
       }
     },
@@ -588,7 +636,10 @@
     "motionEvery": 10,
     "type": "security-ir",
     "checked": "counted twice over the full clip; disagreements settled from frames",
-    "models": []
+    "models": [],
+    "title": "Road at night",
+    "category": "Thermal camera, night",
+    "public": true
   },
   {
     "id": "meva-g474-ir-walkers-20min",
@@ -603,7 +654,7 @@
     "end": 1200,
     "lines": [
       {
-        "name": "path",
+        "name": "Path",
         "a": {
           "x": 0.4,
           "y": 0.55
@@ -626,11 +677,14 @@
     "motionEvery": 10,
     "label": true,
     "truth": {
-      "path": {
+      "Path": {
         "person": 17
       }
     },
-    "checked": "counted on a line strip and on motion candidates over the full clip; a group of 3 and a pair settled on zoomed frames"
+    "checked": "counted on a line strip and on motion candidates over the full clip; a group of 3 and a pair settled on zoomed frames",
+    "title": "Walkers on a path at night",
+    "category": "Thermal camera, night",
+    "public": true
   },
   {
     "id": "meva-g474-ir-column-10min",
@@ -690,7 +744,30 @@
     "scene": "campus camera, walkers behind a lamp pole, small cars on a far road, 10 minutes",
     "start": 0,
     "end": 600,
-    "lines": [],
+    "lines": [
+      {
+        "name": "path",
+        "a": {
+          "x": 0.46,
+          "y": 0.45
+        },
+        "b": {
+          "x": 0.58,
+          "y": 0.45
+        }
+      },
+      {
+        "name": "road",
+        "a": {
+          "x": 0.25,
+          "y": 0.36
+        },
+        "b": {
+          "x": 0.25,
+          "y": 0.58
+        }
+      }
+    ],
     "classes": [
       "person",
       "bicycle",
@@ -706,7 +783,17 @@
     "crf": 22,
     "sheetEvery": 20,
     "motionEvery": 10,
-    "label": true
+    "label": true,
+    "truth": {
+      "path": {
+        "person": 10
+      },
+      "road": {
+        "person": 2,
+        "vehicle": 6
+      }
+    },
+    "vetted": true
   },
   {
     "id": "meva-g421-lobby-10min",
@@ -741,7 +828,30 @@
     "scene": "parking lot and campus road on a sunny day with moving tree shadows, few crossings, 7 minutes",
     "start": 180,
     "end": 600,
-    "lines": [],
+    "lines": [
+      {
+        "name": "Lot",
+        "a": {
+          "x": 0.8,
+          "y": 0.1
+        },
+        "b": {
+          "x": 0.8,
+          "y": 0.26
+        }
+      },
+      {
+        "name": "Road",
+        "a": {
+          "x": 0.7,
+          "y": 0.32
+        },
+        "b": {
+          "x": 0.7,
+          "y": 0.49
+        }
+      }
+    ],
     "classes": [
       "person",
       "bicycle",
@@ -757,7 +867,17 @@
     "crf": 22,
     "sheetEvery": 20,
     "motionEvery": 10,
-    "label": true
+    "label": true,
+    "truth": {
+      "Lot": {
+        "person": 1,
+        "vehicle": 1
+      },
+      "Road": {}
+    },
+    "title": "Parking lot with moving tree shadows",
+    "category": "Security camera, daytime",
+    "public": true
   },
   {
     "id": "meva-g424-lot-20min",
@@ -770,10 +890,31 @@
     "scene": "parking lot camera, cars parking and leaving, people between cars, far road, 20 minutes",
     "start": 0,
     "end": 1200,
-    "lines": [],
+    "lines": [
+      {
+        "name": "Lot road",
+        "a": {
+          "x": 0.45,
+          "y": 0.25
+        },
+        "b": {
+          "x": 0.45,
+          "y": 0.35
+        }
+      },
+      {
+        "name": "Far road",
+        "a": {
+          "x": 0.3,
+          "y": 0.15
+        },
+        "b": {
+          "x": 0.3,
+          "y": 0.24
+        }
+      }
+    ],
     "classes": [
-      "person",
-      "bicycle",
       "car",
       "truck",
       "bus",
@@ -786,7 +927,18 @@
     "crf": 22,
     "sheetEvery": 20,
     "motionEvery": 10,
-    "label": true
+    "label": true,
+    "truth": {
+      "Lot road": {
+        "vehicle": 4
+      },
+      "Far road": {
+        "vehicle": 10
+      }
+    },
+    "title": "Parking lot and road",
+    "category": "Security camera, daytime",
+    "public": true
   },
   {
     "id": "meva-g341-transit-10min",
@@ -797,14 +949,21 @@
     "scene": "high camera over a transit shelter, small distant walkers, 10 minutes",
     "start": 0,
     "end": 600,
-    "lines": [],
+    "lines": [
+      {
+        "name": "Path",
+        "a": {
+          "x": 0.95,
+          "y": 0.24
+        },
+        "b": {
+          "x": 0.95,
+          "y": 0.62
+        }
+      }
+    ],
     "classes": [
-      "person",
-      "bicycle",
-      "car",
-      "truck",
-      "bus",
-      "motorcycle"
+      "person"
     ],
     "type": "distant",
     "page": "https://mevadata.org",
@@ -813,6 +972,665 @@
     "crf": 22,
     "sheetEvery": 20,
     "motionEvery": 10,
-    "label": true
+    "label": true,
+    "truth": {
+      "Path": {
+        "person": 38
+      }
+    },
+    "title": "Walkers past a bus shelter, seen from high up",
+    "category": "Security camera, daytime",
+    "public": true
+  },
+  {
+    "id": "c-17526711",
+    "pexels": 17526711,
+    "page": "https://www.pexels.com/video/17526711/",
+    "scene": "busy crosswalk in front of shops, slightly raised fixed camera",
+    "type": "daytime street",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-17526709",
+    "pexels": 17526709,
+    "page": "https://www.pexels.com/video/17526709/",
+    "scene": "city street with cars and people, same corner",
+    "type": "daytime street",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-37439355",
+    "pexels": 37439355,
+    "page": "https://www.pexels.com/video/37439355/",
+    "scene": "busy intersection with commuters, trams and cyclists",
+    "type": "daytime street",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-41133259",
+    "pexels": 41133259,
+    "page": "https://www.pexels.com/video/41133259/",
+    "scene": "busy crosswalk seen from above at an angle",
+    "type": "daytime street",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-41120803",
+    "pexels": 41120803,
+    "page": "https://www.pexels.com/video/41120803/",
+    "scene": "busy intersection with pedestrians and traffic",
+    "type": "daytime street",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-41112978",
+    "pexels": 41112978,
+    "page": "https://www.pexels.com/video/41112978/",
+    "scene": "busy intersection with pedestrians",
+    "type": "daytime street",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-41113049",
+    "pexels": 41113049,
+    "page": "https://www.pexels.com/video/41113049/",
+    "scene": "crosswalk with pedestrians and vehicles",
+    "type": "daytime street",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-41120130",
+    "pexels": 41120130,
+    "page": "https://www.pexels.com/video/41120130/",
+    "scene": "crosswalk with many pedestrians",
+    "type": "daytime street",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-18511664",
+    "pexels": 18511664,
+    "page": "https://www.pexels.com/video/18511664/",
+    "scene": "group of people walking across a street, high angle",
+    "type": "daytime street",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-36366349",
+    "pexels": 36366349,
+    "page": "https://www.pexels.com/video/36366349/",
+    "scene": "busy intersection in Wroclaw",
+    "type": "daytime street",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-33865608",
+    "pexels": 33865608,
+    "page": "https://www.pexels.com/video/33865608/",
+    "scene": "busy city intersection, pedestrians crossing",
+    "type": "daytime street",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-33980357",
+    "pexels": 33980357,
+    "page": "https://www.pexels.com/video/33980357/",
+    "scene": "street with pedestrians and traffic, eye level",
+    "type": "daytime street",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-12144112",
+    "pexels": 12144112,
+    "page": "https://www.pexels.com/video/12144112/",
+    "scene": "pedestrians crossing downtown Montreal",
+    "type": "daytime street",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-38045690",
+    "pexels": 38045690,
+    "page": "https://www.pexels.com/video/38045690/",
+    "scene": "pedestrians crossing a busy street in summer",
+    "type": "daytime street",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-35957836",
+    "pexels": 35957836,
+    "page": "https://www.pexels.com/video/35957836/",
+    "scene": "pedestrians walking by a historic wall",
+    "type": "walkway",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-13187247",
+    "pexels": 13187247,
+    "page": "https://www.pexels.com/video/13187247/",
+    "scene": "people walking along a Montreal street",
+    "type": "walkway",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-19527870",
+    "pexels": 19527870,
+    "page": "https://www.pexels.com/video/19527870/",
+    "scene": "people walking on a city sidewalk",
+    "type": "walkway",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-39986797",
+    "pexels": 39986797,
+    "page": "https://www.pexels.com/video/39986797/",
+    "scene": "sidewalk walkers on a cloudy day",
+    "type": "walkway",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-3552512",
+    "pexels": 3552512,
+    "page": "https://www.pexels.com/video/3552512/",
+    "scene": "pedestrian-only shopping street",
+    "type": "walkway",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-27380698",
+    "pexels": 27380698,
+    "page": "https://www.pexels.com/video/27380698/",
+    "scene": "pedestrian paths in Bogota",
+    "type": "walkway",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-35150263",
+    "pexels": 35150263,
+    "page": "https://www.pexels.com/video/35150263/",
+    "scene": "European street with shops and pedestrians",
+    "type": "walkway",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-5878090",
+    "pexels": 5878090,
+    "page": "https://www.pexels.com/video/5878090/",
+    "scene": "cars on a city road, fixed camera",
+    "type": "traffic",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-35019938",
+    "pexels": 35019938,
+    "page": "https://www.pexels.com/video/35019938/",
+    "scene": "quiet urban road with cars passing",
+    "type": "traffic",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-4791734",
+    "pexels": 4791734,
+    "page": "https://www.pexels.com/video/4791734/",
+    "scene": "traffic flow through an intersection",
+    "type": "traffic",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-4791196",
+    "pexels": 4791196,
+    "page": "https://www.pexels.com/video/4791196/",
+    "scene": "traffic at a controlled intersection",
+    "type": "traffic",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-6187935",
+    "pexels": 6187935,
+    "page": "https://www.pexels.com/video/6187935/",
+    "scene": "city traffic at night",
+    "type": "night",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-5932805",
+    "pexels": 5932805,
+    "page": "https://www.pexels.com/video/5932805/",
+    "scene": "London street at night",
+    "type": "night",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-35330813",
+    "pexels": 35330813,
+    "page": "https://www.pexels.com/video/35330813/",
+    "scene": "night intersection with cars passing",
+    "type": "night",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-6187731",
+    "pexels": 6187731,
+    "page": "https://www.pexels.com/video/6187731/",
+    "scene": "people walking in the street at night",
+    "type": "night",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-4062994",
+    "pexels": 4062994,
+    "page": "https://www.pexels.com/video/4062994/",
+    "scene": "car park at night",
+    "type": "night",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
+  },
+  {
+    "id": "c-5108891",
+    "pexels": 5108891,
+    "page": "https://www.pexels.com/video/5108891/",
+    "scene": "city traffic at night",
+    "type": "night",
+    "start": 0,
+    "end": 90,
+    "classes": [
+      "person",
+      "bicycle",
+      "car",
+      "motorcycle",
+      "bus",
+      "truck"
+    ],
+    "security": false,
+    "candidate": true,
+    "sheetEvery": 6,
+    "models": []
   }
 ]
