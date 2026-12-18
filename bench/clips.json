@@ -511,7 +511,30 @@
     "scene": "campus camera, walkers behind a lamp pole, small cars on a far road, 10 minutes",
     "start": 0,
     "end": 600,
-    "lines": [],
+    "lines": [
+      {
+        "name": "path",
+        "a": {
+          "x": 0.46,
+          "y": 0.45
+        },
+        "b": {
+          "x": 0.58,
+          "y": 0.45
+        }
+      },
+      {
+        "name": "road",
+        "a": {
+          "x": 0.25,
+          "y": 0.36
+        },
+        "b": {
+          "x": 0.25,
+          "y": 0.58
+        }
+      }
+    ],
     "classes": [
       "person",
       "bicycle",
@@ -527,7 +550,17 @@
     "crf": 22,
     "sheetEvery": 20,
     "motionEvery": 10,
-    "label": true
+    "label": true,
+    "truth": {
+      "path": {
+        "person": 10
+      },
+      "road": {
+        "person": 2,
+        "vehicle": 6
+      }
+    },
+    "vetted": true
   },
   {
     "id": "meva-g421-lobby-10min",
@@ -562,7 +595,30 @@
     "scene": "parking lot and campus road on a sunny day with moving tree shadows, few crossings, 7 minutes",
     "start": 180,
     "end": 600,
-    "lines": [],
+    "lines": [
+      {
+        "name": "lot",
+        "a": {
+          "x": 0.8,
+          "y": 0.1
+        },
+        "b": {
+          "x": 0.8,
+          "y": 0.26
+        }
+      },
+      {
+        "name": "road",
+        "a": {
+          "x": 0.7,
+          "y": 0.32
+        },
+        "b": {
+          "x": 0.7,
+          "y": 0.49
+        }
+      }
+    ],
     "classes": [
       "person",
       "bicycle",
@@ -578,7 +634,14 @@
     "crf": 22,
     "sheetEvery": 20,
     "motionEvery": 10,
-    "label": true
+    "label": true,
+    "truth": {
+      "lot": {
+        "person": 1,
+        "vehicle": 1
+      },
+      "road": {}
+    }
   },
   {
     "id": "meva-g424-lot-20min",
@@ -591,10 +654,31 @@
     "scene": "parking lot camera, cars parking and leaving, people between cars, far road, 20 minutes",
     "start": 0,
     "end": 1200,
-    "lines": [],
+    "lines": [
+      {
+        "name": "lotroad",
+        "a": {
+          "x": 0.45,
+          "y": 0.25
+        },
+        "b": {
+          "x": 0.45,
+          "y": 0.35
+        }
+      },
+      {
+        "name": "farroad",
+        "a": {
+          "x": 0.3,
+          "y": 0.15
+        },
+        "b": {
+          "x": 0.3,
+          "y": 0.24
+        }
+      }
+    ],
     "classes": [
-      "person",
-      "bicycle",
       "car",
       "truck",
       "bus",
@@ -607,7 +691,15 @@
     "crf": 22,
     "sheetEvery": 20,
     "motionEvery": 10,
-    "label": true
+    "label": true,
+    "truth": {
+      "lotroad": {
+        "vehicle": 4
+      },
+      "farroad": {
+        "vehicle": 10
+      }
+    }
   },
   {
     "id": "meva-g341-transit-10min",
@@ -618,14 +710,21 @@
     "scene": "high camera over a transit shelter, small distant walkers, 10 minutes",
     "start": 0,
     "end": 600,
-    "lines": [],
+    "lines": [
+      {
+        "name": "east",
+        "a": {
+          "x": 0.95,
+          "y": 0.24
+        },
+        "b": {
+          "x": 0.95,
+          "y": 0.62
+        }
+      }
+    ],
     "classes": [
-      "person",
-      "bicycle",
-      "car",
-      "truck",
-      "bus",
-      "motorcycle"
+      "person"
     ],
     "type": "distant",
     "page": "https://mevadata.org",
@@ -634,6 +733,11 @@
     "crf": 22,
     "sheetEvery": 20,
     "motionEvery": 10,
-    "label": true
+    "label": true,
+    "truth": {
+      "east": {
+        "person": 38
+      }
+    }
   }
 ]
