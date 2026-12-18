@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: "%s · Tallyframe",
   },
   description:
-    "Upload a video and get counts of cars, people, bikes and almost anything else, by direction and by time of day. Free accounts get 15 minutes of video a month.",
+    "Upload a video, draw a line, and count the cars, people and bikes that cross it, by direction and time of day. Free accounts count 15 minutes of video a month.",
   applicationName: "Tallyframe",
   openGraph: {
     type: "website",

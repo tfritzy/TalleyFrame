@@ -17,7 +17,7 @@ const recorderOnly = (file: File): boolean => /\.(dav|h264|h265|264|265)$/i.test
 const looksLikeVideo = (file: File): boolean =>
   file.type.startsWith("video/") || /\.(mp4|mov|m4v|avi|mkv|webm|mts|m2ts|3gp|wmv|flv|mpg|mpeg|ts|asf)$/i.test(file.name);
 
-export const Dropzone = ({ onFile, compact = false, note = "Free accounts get 15 minutes of video a month." }: Props) => {
+export const Dropzone = ({ onFile, compact = false, note = "Free accounts count 15 minutes of video a month." }: Props) => {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);

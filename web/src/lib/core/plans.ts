@@ -21,7 +21,7 @@ export const PLANS: Record<PlanId, Plan> = {
     priceCents: 0,
     yearlyPriceCents: 0,
     monthlyMinutes: 15,
-    maxVideoSeconds: 60,
+    maxVideoSeconds: 15 * 60,
     maxStreamMinutes: 0,
     concurrentJobs: 1,
     retentionDays: 30,

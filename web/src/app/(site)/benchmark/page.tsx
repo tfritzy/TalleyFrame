@@ -252,7 +252,7 @@ export default async function BenchmarkPage() {
       <div className="mt-12 flex flex-col items-start gap-4 rounded-xl bg-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-lg font-semibold">Try it on your own video</p>
-          <p className="mt-1 text-gray-300">Free accounts get 15 minutes of video a month.</p>
+          <p className="mt-1 text-gray-300">Free accounts count 15 minutes of video a month.</p>
         </div>
         <Link href="/new" className={buttonClass("secondary", "lg", "border-0")}>
           Count a video

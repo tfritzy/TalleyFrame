@@ -49,7 +49,7 @@ export const PlanCards = () => {
           </p>
           <ul className="mt-4 flex-1 space-y-2 text-sm text-gray-700">
             <Feature>{free.monthlyMinutes} minutes of video a month</Feature>
-            <Feature>Videos up to 1 minute</Feature>
+            <Feature>Videos up to 15 minutes</Feature>
             <Feature>Pay for longer videos one at a time</Feature>
             <Feature>Full results, playback and CSV</Feature>
           </ul>

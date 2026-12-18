@@ -36,7 +36,7 @@ export const USE_CASES: UseCase[] = [
     tips: [
       "Mount the camera high and keep it still. A pole, a window or a tripod works well.",
       "Keep the whole road in view, with the line away from the edges of the frame.",
-      "Daylight gives the best results. Night video works if the road is lit.",
+      "Daylight gives the best results. For night video, check the preview frames before you start.",
     ],
   },
   {
@@ -118,33 +118,6 @@ export const USE_CASES: UseCase[] = [
       "Film from the side of the path, a little above head height.",
       "Avoid pointing the camera into the sun.",
       "A riding bike is counted as a bike, and its rider as a person.",
-    ],
-  },
-  {
-    slug: "wildlife",
-    short: "Wildlife and birds",
-    title: "Count birds and animals in trail camera video",
-    description:
-      "Count birds, deer, dogs and other animals in your trail camera or feeder video, with a playback to check every sighting.",
-    headline: "Count birds and animals in your video",
-    intro:
-      "Upload trail camera or feeder footage and choose what to count. Common animals are counted with our standard model. You can also type a specific animal to try our open model.",
-    targets: ["Birds", "Deer", "Dogs", "Cats"],
-    setup: [
-      "Choose the animals to count, or type one that isn't in the list.",
-      "Leave out lines to count each animal seen, or draw an area around a feeder or a crossing.",
-      "Check the preview frames to see whether the animal is being found before you start.",
-    ],
-    outputs: [
-      "How many of each animal were seen",
-      "When each one appeared, in a list you can click to jump to it",
-      "Counts by hour",
-      "A CSV of every sighting",
-    ],
-    tips: [
-      "Animals that fill more of the frame are found more reliably.",
-      "Specific species, like a cardinal, use our open model, which is in beta.",
-      "Night infrared video works for larger animals.",
     ],
   },
 ];

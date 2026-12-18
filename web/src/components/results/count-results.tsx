@@ -125,6 +125,8 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
     for (const [l, v] of Object.entries(r.byLabel)) split.set(l, (split.get(l) ?? 0) + (typeof v === "number" ? v : v.forward + v.backward));
   }
   const parts = [...split.entries()].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  const asked = count.classes.length <= 6 ? count.classes : [];
+  const rows: [string, number][] = [...parts, ...asked.filter((c) => !parts.some(([l]) => l === c)).map((c): [string, number] => [c, 0])];
   const single = parts.length === 1 ? parts[0][0] : null;
   const group = single ?? (parts.length > 0 && parts.every(([l]) => VEHICLES.has(l)) ? "vehicle" : null);
   const caption = (() => {
@@ -449,16 +451,16 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
           <h2 className="text-sm font-medium text-gray-600">Total</h2>
           <p className="tabular mt-2 text-5xl font-semibold leading-none tracking-tight text-gray-900 sm:text-6xl">{counted.toLocaleString("en-US")}</p>
           <p className="mt-2 text-gray-700">{caption}</p>
-          {parts.length > 1 && (
+          {rows.length > 1 && (
             <ul className="mt-5 space-y-2.5 border-t border-gray-100 pt-4">
-              {parts.map(([label, n]) => (
+              {rows.map(([label, n]) => (
                 <li key={label}>
                   <div className="flex items-baseline justify-between text-sm">
                     <span className="text-gray-700">{capitalize(plural(label))}</span>
                     <span className="tabular font-semibold text-gray-900">{n.toLocaleString("en-US")}</span>
                   </div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-100">
-                    <div className="h-full rounded-full bg-gray-800" style={{ width: `${Math.max(2, (n / Math.max(1, counted)) * 100)}%` }} />
+                    <div className="h-full rounded-full bg-gray-800" style={{ width: `${n === 0 ? 0 : Math.max(2, (n / Math.max(1, counted)) * 100)}%` }} />
                   </div>
                 </li>
               ))}

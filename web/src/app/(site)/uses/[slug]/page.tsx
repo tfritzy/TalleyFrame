@@ -39,6 +39,14 @@ export default async function UseCasePage({ params }: PageProps<"/uses/[slug]">)
           <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">{useCase.headline}</h1>
           <p className="mt-4 text-lg text-gray-700">{useCase.intro}</p>
           <p className="mt-4 text-sm text-gray-600">Counts: {useCase.targets.join(", ")}</p>
+          <p className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <Link href="/demo" className="link font-medium text-gray-900">
+              See an example report
+            </Link>
+            <Link href="/benchmark" className="link font-medium text-gray-900">
+              How accurate it is
+            </Link>
+          </p>
         </div>
         <HomeDropzone />
       </div>
@@ -59,7 +67,7 @@ export default async function UseCasePage({ params }: PageProps<"/uses/[slug]">)
       </div>
 
       <div className="mt-14 rounded-lg bg-gray-50 px-6 py-8 text-center">
-        <p className="text-lg font-medium">Try it on your own video. Free accounts get 15 minutes a month.</p>
+        <p className="text-lg font-medium">Try it on your own video. Free accounts count 15 minutes of video a month.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
           <Link href="/new" className={buttonClass("primary", "lg")}>
             Count a video

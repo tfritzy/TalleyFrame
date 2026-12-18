@@ -377,6 +377,16 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
               Email me when it&apos;s done
             </label>
           )}
+          {own && session.data?.user && !session.data.user.emailVerified && (
+            <div className="mt-4 rounded-md bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+              <p>
+                Confirm your email address while you wait, so you can see the results when they&apos;re ready. We sent a link to {session.data.user.email}.
+              </p>
+              <button type="button" className="mt-1 font-medium underline" onClick={resend} disabled={resent}>
+                {resent ? "Sent. Check your inbox." : "Send the link again"}
+              </button>
+            </div>
+          )}
         </div>
       )}
 

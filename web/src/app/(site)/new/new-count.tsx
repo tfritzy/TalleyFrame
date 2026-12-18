@@ -603,7 +603,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
 
   const limitNote = (() => {
     if (!ready || !trim || !needsPay) return null;
-    if (tooLong && onFree) return "Free counts cover up to 1 minute of video.";
+    if (tooLong && onFree) return `Free counts cover up to ${formatDuration(plan.maxVideoSeconds)} of video.`;
     if (tooLong) return `Your ${plan.name} plan counts up to ${formatDuration(plan.maxVideoSeconds)} of video at a time.`;
     if (onFree) return `You have ${formatMinutes(remaining)} of free counting left this month.`;
     return `You have ${formatMinutes(remaining)} left this period.`;

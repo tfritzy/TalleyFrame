@@ -29,6 +29,17 @@ const demoBins: ChartBin[] = Array.from({ length: 10 }, (_, i) => {
   };
 });
 
+const HOME_FAQ_QUESTIONS = [
+  "What can Tallyframe count?",
+  "How accurate are the counts?",
+  "Do I need an account?",
+  "Is my video private?",
+  "Which video files work?",
+  "What happens if a count fails?",
+];
+
+const HOME_FAQS = HOME_FAQ_QUESTIONS.flatMap((q) => FAQS.filter((f) => f.q === q));
+
 const STEPS = [
   {
     title: "Upload your video",
@@ -57,8 +68,8 @@ export default async function HomePage() {
           <div>
             <h1 className="text-4xl font-semibold leading-tight tracking-tight text-gray-900 sm:text-5xl">Count the cars and people in your video</h1>
             <p className="mt-5 text-lg text-gray-700">
-              Upload footage from a security camera, phone or traffic camera and draw a line. Tallyframe counts everything that crosses it, by direction, type and time
-              of day.
+              Upload footage from a security camera, phone or traffic camera and draw a line. Tallyframe counts the vehicles and people that cross it, by direction,
+              type and time of day.
             </p>
             <div className="mt-7 grid gap-3 sm:flex">
               <Link href="/new" className={buttonClass("primary", "lg")}>
@@ -68,7 +79,7 @@ export default async function HomePage() {
                 See an example report
               </Link>
             </div>
-            <p className="mt-4 text-sm text-gray-600">Free accounts get 15 minutes of video a month. No card needed.</p>
+            <p className="mt-4 text-sm text-gray-600">Count {PLANS.free.monthlyMinutes} minutes of video free every month. No card needed.</p>
           </div>
           <DemoFrame />
         </div>
@@ -179,9 +190,9 @@ export default async function HomePage() {
       <section className="border-y border-gray-200 bg-paper" aria-labelledby="uses-heading">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
           <h2 id="uses-heading" className="text-3xl font-semibold tracking-tight">
-            What people count
+            What you can count
           </h2>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {USE_CASES.map((u) => (
               <Link key={u.slug} href={`/uses/${u.slug}`} className={`${cardClass} group p-5 hover:border-gray-400`}>
                 <h3 className="font-semibold group-hover:underline">{u.short}</h3>
@@ -218,7 +229,7 @@ export default async function HomePage() {
             Questions
           </h2>
           <div className="mt-6 divide-y divide-gray-200 border-y border-gray-200">
-            {FAQS.slice(0, 6).map((f) => (
+            {HOME_FAQS.map((f) => (
               <details key={f.q} className="group py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
                   {f.q}
