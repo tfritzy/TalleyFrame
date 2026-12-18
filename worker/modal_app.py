@@ -22,7 +22,7 @@ def fetch_weights() -> None:
         urllib.request.urlretrieve(url, f"/weights/{name}")
 
 
-image = (
+base_image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("ffmpeg", "libgl1", "libglib2.0-0", "git")
     .pip_install(
@@ -34,8 +34,8 @@ image = (
     )
     .env({"TALLYFRAME_WEIGHTS": "/weights", "YOLO_OFFLINE": "1", "YOLO_CONFIG_DIR": "/tmp/ultralytics"})
     .run_function(fetch_weights)
-    .add_local_python_source("tallyframe_worker")
 )
+image = base_image.add_local_python_source("tallyframe_worker")
 
 app = modal.App(APP_NAME, image=image)
 
@@ -89,7 +89,7 @@ def fetch_bench_weights() -> None:
         urllib.request.urlretrieve(url, f"/weights/{name}")
 
 
-bench_image = image.run_function(fetch_bench_weights)
+bench_image = base_image.run_function(fetch_bench_weights).add_local_python_source("tallyframe_worker")
 bench_videos = modal.Volume.from_name("tallyframe-bench-videos", create_if_missing=True)
 BENCH_CONTAINERS = int(os.environ.get("MODAL_BENCH_CONTAINERS", "8"))
 
