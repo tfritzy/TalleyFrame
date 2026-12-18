@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DirectionArrow } from "../direction-arrow";
+import { DirectionArrow, directionWords } from "../direction-arrow";
 import { DIRECTION_COLORS } from "../region-colors";
 import { LineFrame } from "../results/direction-summary";
 import { DEMO } from "@/lib/content/demo";
@@ -12,9 +12,9 @@ export const DemoFrame = () => (
       line={DEMO.line}
       forward={DEMO.forward}
       backward={DEMO.backward}
+      heading={DEMO.heading}
       at={0.86}
-      scale={0.85}
-      alt="A security camera view of a driveway, with a yellow counting line across it and two cars crossing in opposite directions"
+      alt="A security camera view of a driveway, with a counting line across it and two cars crossing in opposite directions"
       boxes={DEMO.boxes.map((b) => ({ ...b, color: DIRECTION_COLORS[b.dir] }))}
     />
     <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
@@ -23,11 +23,11 @@ export const DemoFrame = () => (
         <span className="text-sm text-gray-700">vehicles in {DEMO.minutes} minutes</span>
         <span className="tabular flex items-center gap-2 text-sm text-gray-600">
           <span className="flex items-center gap-0.5">
-            <DirectionArrow angle={90} color={DIRECTION_COLORS.forward} size={14} label="Going down" />
+            <DirectionArrow angle={DEMO.heading.forward} color={DIRECTION_COLORS.forward} size={14} label={directionWords(DEMO.heading.forward)} />
             {DEMO.forward}
           </span>
           <span className="flex items-center gap-0.5">
-            <DirectionArrow angle={270} color={DIRECTION_COLORS.backward} size={14} label="Going up" />
+            <DirectionArrow angle={DEMO.heading.backward} color={DIRECTION_COLORS.backward} size={14} label={directionWords(DEMO.heading.backward)} />
             {DEMO.backward}
           </span>
         </span>

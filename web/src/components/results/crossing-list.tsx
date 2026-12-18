@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { crossingKey, directionAngle, videoTime, type CountEvent, type LineRegion, type Region, type Tracks } from "@/lib/core/counting";
 import { capitalize, countOf, plural } from "@/lib/core/text";
-import { DirectionArrow } from "../direction-arrow";
+import { DirectionArrow, directionWords } from "../direction-arrow";
 import { lineColors, regionColor } from "../region-colors";
 import { useThumbnails } from "./use-thumbnails";
 
@@ -94,10 +94,10 @@ export const CrossingList = ({ events, regions, tracks, aspect, time, removed, v
                     <span className="font-medium text-gray-900">{capitalize(e.label)}</span>
                     {line && dir && (
                       <DirectionArrow
-                        angle={directionAngle(line, dir, aspect)}
+                        angle={e.heading ?? directionAngle(line, dir, aspect)}
                         color={gone ? "#9ca3af" : dir === "forward" ? colors.forward : colors.backward}
                         size={15}
-                        label={name ? undefined : "Direction"}
+                        label={name ? undefined : directionWords(e.heading ?? directionAngle(line, dir, aspect))}
                       />
                     )}
                     {name && <span className="truncate text-gray-600">{name}</span>}

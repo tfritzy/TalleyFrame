@@ -307,7 +307,7 @@ const summaryLines = (summary: CountSummary, regions: Region[]): string[] => {
     if (r.kind !== "line") return `${r.name}: ${r.entered} entered, up to ${r.peak} at once.`;
     const source = regions.find((x) => x.id === r.id);
     if (source?.kind !== "line") return `${r.name}: ${r.total} crossed.`;
-    const names = directionNames(source);
+    const names = directionNames(source, 16 / 9, r.heading);
     return `${r.name}: ${r.total} crossed (${r.forward} ${names.forward}, ${r.backward} ${names.backward}).`;
   });
   if (summary.total > 0) lines.push(`Seen anywhere in the video: ${summaryText(summary).replace(/^Found /, "")}`);

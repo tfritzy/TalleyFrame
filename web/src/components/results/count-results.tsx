@@ -6,7 +6,7 @@ import {
   busiestWindow,
   clockTime,
   computeCounts,
-  directionAngle,
+  travelAngle,
   intervalTable,
   suggestLine,
   videoTime,
@@ -19,6 +19,7 @@ import type { CountInfo } from "@/lib/client/types";
 import { boxesAt, indexTracks } from "@/lib/client/tracks";
 import { DirectionArrow, directionWords } from "../direction-arrow";
 import { IntervalChart, type ChartBin } from "../interval-chart";
+import { Menu } from "../menu";
 import { RegionEditor } from "../region-editor";
 import { RegionList } from "../region-list";
 import { lineColors, regionColor } from "../region-colors";
@@ -81,6 +82,8 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
   const [saveError, setSaveError] = useState<string | null>(null);
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [frameReady, setFrameReady] = useState(false);
+  const [buffering, setBuffering] = useState(false);
   const [rate, setRate] = useState(1);
   const [showTable, setShowTable] = useState(false);
   const [settingStart, setSettingStart] = useState(false);
@@ -99,6 +102,14 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
 
   const removedSet = useMemo(() => new Set(removed), [removed]);
   const results = useMemo(() => computeCounts(tracks, regions, removed), [tracks, regions, removed]);
+  const travel = (line: LineRegion, kind: "forward" | "backward"): number => {
+    const r = results.regions.find((x) => x.id === line.id);
+    return travelAngle(line, kind, aspect, r?.kind === "line" ? r : null);
+  };
+  const headings = useMemo(
+    () => Object.fromEntries(results.regions.flatMap((r) => (r.kind === "line" ? [[r.id, r.heading] as const] : []))),
+    [results],
+  );
   const everything = useMemo(() => computeCounts(tracks, regions), [tracks, regions]);
   const index = useMemo(() => indexTracks(tracks), [tracks]);
   const notes = useMemo(() => footageNotes(tracks), [tracks]);
@@ -164,15 +175,41 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
       cancelAnimationFrame(frame);
       setTime(v.currentTime);
     };
-    const onSeek = () => setTime(v.currentTime);
+    const onSeek = () => {
+      setTime(v.currentTime);
+      if (v.readyState >= 2) {
+        setFrameReady(true);
+        setBuffering(false);
+      }
+    };
+    const onWaiting = () => setBuffering(true);
+    const onSeeking = () => {
+      if (v.readyState < 3) setBuffering(true);
+    };
+    const onLoaded = () => setBuffering(false);
+    const onReady = () => setBuffering(false);
+    const onPlaying = () => {
+      setFrameReady(true);
+      setBuffering(false);
+    };
     v.addEventListener("play", onPlay);
     v.addEventListener("pause", onPause);
     v.addEventListener("seeked", onSeek);
+    v.addEventListener("seeking", onSeeking);
+    v.addEventListener("waiting", onWaiting);
+    v.addEventListener("loadeddata", onLoaded);
+    v.addEventListener("playing", onPlaying);
+    v.addEventListener("canplay", onReady);
     return () => {
       cancelAnimationFrame(frame);
       v.removeEventListener("play", onPlay);
       v.removeEventListener("pause", onPause);
       v.removeEventListener("seeked", onSeek);
+      v.removeEventListener("seeking", onSeeking);
+      v.removeEventListener("waiting", onWaiting);
+      v.removeEventListener("loadeddata", onLoaded);
+      v.removeEventListener("playing", onPlaying);
+      v.removeEventListener("canplay", onReady);
     };
   }, []);
 
@@ -190,7 +227,8 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
     const v = videoRef.current;
     if (!v) return;
     v.currentTime = Math.max(0, t - 1.5);
-    v.play().catch(() => undefined);
+    if (v.readyState < 3) setBuffering(true);
+    v.play().catch(() => setBuffering(false));
     const rect = playerRef.current?.getBoundingClientRect();
     if (rect && (rect.bottom < 80 || rect.top > window.innerHeight - 80)) playerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -198,8 +236,10 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
   const togglePlay = () => {
     const v = videoRef.current;
     if (!v) return;
-    if (v.paused) v.play().catch(() => undefined);
-    else v.pause();
+    if (v.paused) {
+      if (v.readyState < 3) setBuffering(true);
+      v.play().catch(() => setBuffering(false));
+    } else v.pause();
   };
 
   const toggleRemoved = (key: string) => {
@@ -257,7 +297,7 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
     const kind = c.kind === "forward" || c.kind === "backward" ? c.kind : null;
     if (r?.kind === "line" && kind) {
       const custom = (kind === "forward" ? r.forwardName : r.backwardName)?.trim();
-      const words = custom || directionWords(directionAngle(r, kind, aspect));
+      const words = custom || directionWords(travel(r, kind));
       const colors = lineColors(regions, i);
       if (regions.length > 1) return { name: `${r.name}: ${words.toLowerCase()}`, color: kind === "forward" ? colors.forward : `${colors.backward}99` };
       return { name: words, color: kind === "forward" ? colors.forward : colors.backward };
@@ -354,13 +394,16 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
   return (
     <div className="space-y-6">
       <div className="no-print flex flex-wrap items-center gap-2">
-        <details className="relative">
-          <summary className={buttonClass("secondary", "sm", "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
-            Download
-            <Caret />
-          </summary>
-          <div className="absolute left-0 z-20 mt-1 w-60 rounded-md border border-gray-200 bg-white py-1 shadow-sm">
-            <a className="block px-3 py-2 text-sm text-gray-800 hover:bg-gray-50" href={`/api/v1/counts/${count.id}/intervals.csv?${csvTz}${shareQuery}`}>
+        <Menu
+          width="w-60"
+          label={
+            <>
+              Download
+              <Caret />
+            </>
+          }
+        >
+          <a className="block px-3 py-2 text-sm text-gray-800 hover:bg-gray-50" href={`/api/v1/counts/${count.id}/intervals.csv?${csvTz}${shareQuery}`}>
               Totals over time (CSV)
             </a>
             <a className="block px-3 py-2 text-sm text-gray-800 hover:bg-gray-50" href={`/api/v1/counts/${count.id}/events.csv?${csvTz}${shareQuery}`}>
@@ -369,15 +412,11 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
             <button
               type="button"
               className="block w-full px-3 py-2 text-left text-sm text-gray-800 hover:bg-gray-50"
-              onClick={(e) => {
-                e.currentTarget.closest("details")?.removeAttribute("open");
-                window.print();
-              }}
+              onClick={() => window.print()}
             >
               Print or save as PDF
             </button>
-          </div>
-        </details>
+        </Menu>
         {actions}
         {editable && !editing && (
           <button type="button" className={buttonClass("secondary", "sm")} onClick={startEditing}>
@@ -441,10 +480,10 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
           <div className={`${cardClass} p-5`}>
             <h2 className="text-sm font-medium text-gray-600">By direction</h2>
             <div className="mt-3">
-              <LineFrame image={count.posterUrl} aspect={aspect} line={onlyLine} forward={onlyResult.forward} backward={onlyResult.backward} />
+              <LineFrame image={count.posterUrl} aspect={aspect} line={onlyLine} forward={onlyResult.forward} backward={onlyResult.backward} heading={onlyResult.heading} />
             </div>
             <div className="mt-4">
-              <DirectionRows aspect={aspect} line={onlyLine} forward={onlyResult.forward} backward={onlyResult.backward} />
+              <DirectionRows aspect={aspect} line={onlyLine} forward={onlyResult.forward} backward={onlyResult.backward} heading={onlyResult.heading} />
             </div>
           </div>
         ) : regions.length > 1 ? (
@@ -461,11 +500,11 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
                     {r.kind === "line" && source?.kind === "line" && (
                       <span className="tabular flex items-center gap-2 text-gray-600">
                         <span className="flex items-center gap-0.5">
-                          <DirectionArrow angle={directionAngle(source, "forward", aspect)} color={colors.forward} size={13} />
+                          <DirectionArrow angle={travel(source, "forward")} color={colors.forward} size={13} />
                           {r.forward}
                         </span>
                         <span className="flex items-center gap-0.5">
-                          <DirectionArrow angle={directionAngle(source, "backward", aspect)} color={colors.backward} size={13} />
+                          <DirectionArrow angle={travel(source, "backward")} color={colors.backward} size={13} />
                           {r.backward}
                         </span>
                       </span>
@@ -490,8 +529,19 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
               onChange={editing ? (next) => setRegions(next) : undefined}
               selectedId={editing ? selectedId : null}
               onSelect={editing ? setSelectedId : undefined}
-              boxes={hasVideo ? boxes : []}
+              boxes={hasVideo && frameReady && !buffering ? boxes : []}
               counts={regionCounts}
+              headings={editing ? undefined : headings}
+              overlay={
+                buffering && (
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/25 print:hidden" role="status">
+                    <span className="flex items-center gap-2 rounded-full bg-gray-900/85 px-3 py-1.5 text-sm text-white">
+                      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
+                      Loading video
+                    </span>
+                  </div>
+                )
+              }
             >
               {hasVideo && count.previewUrl ? (
                 <>
@@ -659,7 +709,7 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
                           <span className="inline-flex items-center gap-1">
                             {regions.length > 1 && <span className="text-gray-500">{r.name}</span>}
                             <DirectionArrow
-                              angle={directionAngle(r, kind, aspect)}
+                              angle={travel(r, kind)}
                               color={kind === "forward" ? lineColors(regions, i).forward : lineColors(regions, i).backward}
                               size={15}
                               label={columnName(c.key).name}

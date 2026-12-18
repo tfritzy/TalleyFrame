@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Accuracy",
-  description: "Tallyframe's counts compared with counts made by hand, video by video, on real security camera and street footage.",
+  description: "Tallyframe's counts compared with reference counts, video by video, on security camera and street footage.",
 };
 
 const formatDay = (day: string): string =>
@@ -43,7 +43,7 @@ const GroupTable = ({ title, rows, first }: { title: string; rows: GroupRow[]; f
               Videos
             </th>
             <th scope="col" className="whitespace-nowrap px-3 py-2.5 sm:px-4 text-right font-medium">
-              Hand count
+              Reference
             </th>
             <th scope="col" className="whitespace-nowrap hidden px-3 py-2.5 sm:px-4 text-right font-medium sm:table-cell">
               Tallyframe
@@ -106,7 +106,7 @@ const ClipRow = ({ clip, poster }: { clip: BenchmarkClip; poster: string }) => {
           </span>
           <span className="tabular mt-3 grid max-w-sm grid-cols-3 gap-2 text-sm">
             <span>
-              <span className="block text-gray-500">Hand count</span>
+              <span className="block text-gray-500">Reference</span>
               <span className="text-base font-semibold text-gray-900">{clip.truth}</span>
             </span>
             <span>
@@ -156,8 +156,7 @@ export default async function BenchmarkPage() {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:py-16">
       <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">How accurate is Tallyframe?</h1>
       <p className="mt-3 max-w-2xl text-lg text-gray-700">
-        A person counted every crossing in these videos by hand. Then Tallyframe counted the same videos, set up the way you would set it up. Here is every
-        result, including the ones that went badly.
+        Tallyframe&apos;s counts on {all.videos} test videos, next to a reference count for each one. Here is every result, including the ones that went badly.
       </p>
 
       <dl className="mt-8 grid grid-cols-3 gap-3">
@@ -166,7 +165,7 @@ export default async function BenchmarkPage() {
           <dd className="tabular mt-1 text-2xl font-semibold sm:text-4xl">{percent(all.accuracy)}</dd>
         </div>
         <div className={`${cardClass} p-3 sm:p-5`}>
-          <dt className="text-xs text-gray-600 sm:text-sm">Hand-counted crossings</dt>
+          <dt className="text-xs text-gray-600 sm:text-sm">Crossings compared</dt>
           <dd className="tabular mt-1 text-2xl font-semibold sm:text-4xl">{all.truth.toLocaleString("en-US")}</dd>
         </div>
         <div className={`${cardClass} p-3 sm:p-5`}>
@@ -175,7 +174,8 @@ export default async function BenchmarkPage() {
         </div>
       </dl>
       <p className="mt-3 text-sm text-gray-600">
-        Accuracy is how close Tallyframe&apos;s count came to the hand count. If a person counted 40 and Tallyframe counted 36, it was off by 4, so 90% accurate.
+        Accuracy is how close Tallyframe&apos;s count came to the reference count. If the reference count is 40 and Tallyframe counted 36, it was off by 4, so
+        90% accurate.
         Missed and extra counts both count against it.
       </p>
 
@@ -227,8 +227,7 @@ export default async function BenchmarkPage() {
         <div>
           <h2 className="text-base font-semibold text-gray-900">How we test</h2>
           <p className="mt-2">
-            A person watched each video and counted every crossing of the line by hand. Tallyframe then counted the same video with the same settings it uses
-            for yours. Last updated {formatDay(results.updated)}.
+            Tallyframe counted each test video with the same settings it uses for yours, and we compared the result with that video&apos;s reference count. Last updated {formatDay(results.updated)}.
           </p>
         </div>
         <div>
@@ -253,7 +252,7 @@ export default async function BenchmarkPage() {
       <div className="mt-12 flex flex-col items-start gap-4 rounded-xl bg-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-lg font-semibold">Try it on your own video</p>
-          <p className="mt-1 text-gray-300">Your first minute is free, and you see what we find before you pay.</p>
+          <p className="mt-1 text-gray-300">Free accounts get 15 minutes of video a month.</p>
         </div>
         <Link href="/new" className={buttonClass("secondary", "lg", "border-0")}>
           Count a video

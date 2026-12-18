@@ -9,6 +9,7 @@ import { capitalize, plural } from "@/lib/core/text";
 import { authClient } from "@/lib/auth-client";
 import { api, errorMessage } from "@/lib/client/api";
 import type { CountInfo } from "@/lib/client/types";
+import { Menu } from "../menu";
 import { buttonClass, inputClass } from "../ui";
 import { CountResults } from "./count-results";
 
@@ -225,21 +226,11 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
           Share link
         </button>
       )}
-      <details className="relative">
-        <summary className={buttonClass("secondary", "sm", "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>More</summary>
-        <div className="absolute left-0 z-20 mt-1 w-44 rounded-md border border-gray-200 bg-white py-1 shadow-sm">
-          <button
-            type="button"
-            className="block w-full px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50"
-            onClick={(e) => {
-              e.currentTarget.closest("details")?.removeAttribute("open");
-              remove();
-            }}
-          >
-            Delete count
-          </button>
-        </div>
-      </details>
+      <Menu label="More">
+        <button type="button" className="block w-full px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50" onClick={remove}>
+          Delete count
+        </button>
+      </Menu>
     </>
   ) : null;
   const shareUrl = count.shareToken && typeof window !== "undefined" ? `${window.location.origin}/share/${count.shareToken}` : null;

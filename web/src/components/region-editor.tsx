@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { type AreaRegion, type LineRegion, type Point, type Region } from "@/lib/core/counting";
 import { lineColors, regionColor } from "./region-colors";
 
@@ -29,11 +29,15 @@ interface Props {
   boxes?: OverlayBox[];
   children: ReactNode;
   counts?: Record<string, { forward?: number; backward?: number; entered?: number }>;
+  headings?: Record<string, { forward: number | null; backward: number | null }>;
+  markAt?: number;
+  overlay?: ReactNode;
 }
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
-export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, boxes, children, counts }: Props) => {
+export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, boxes, children, counts, headings, markAt = 0.5, overlay }: Props) => {
+  const shadowId = `shadow${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const svgRef = useRef<SVGSVGElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   const [width, setWidth] = useState(600);
@@ -104,21 +108,42 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
   const handleR = 7 * unit;
   const hitR = 20 * unit;
   const stroke = 3.5 * unit;
-  const font = 13 * unit;
 
-  const labelSize = (text: string, big = false) => {
-    const size = big ? font * 1.25 : font;
-    return { size, w: text.length * size * 0.6 + 12 * unit, h: size + 9 * unit };
+  const chipH = 24 * unit;
+  const chipFont = 13 * unit;
+
+  const chipSize = (text: string, arrow: boolean) => {
+    if (!text) return { w: chipH, h: chipH };
+    const icon = arrow ? 17 * unit : 0;
+    return { w: 18 * unit + icon + text.length * chipFont * 0.62, h: chipH };
   };
 
-  const label = (text: string, at: { x: number; y: number }, color: string, key: string, big = false) => {
-    const { size, w, h } = labelSize(text, big);
+  const chip = (key: string, at: Point, color: string, text: string, angle?: number) => {
+    const { w, h } = chipSize(text, angle !== undefined);
+    const left = at.x - w / 2;
+    const iconX = text ? left + 9 * unit + 6 * unit : at.x;
     return (
-      <g key={key} pointerEvents="none">
-        <rect x={at.x - w / 2} y={at.y - h / 2} width={w} height={h} rx={4 * unit} fill="white" opacity={0.92} />
-        <text x={at.x} y={at.y + size * 0.35} textAnchor="middle" fontSize={size} fontWeight={700} fill={color}>
-          {text}
-        </text>
+      <g key={key} pointerEvents="none" filter={`url(#${shadowId})`}>
+        <rect x={left} y={at.y - h / 2} width={w} height={h} rx={h / 2} fill={color} stroke="white" strokeWidth={1.5 * unit} />
+        {angle !== undefined && (
+          <g transform={`translate(${iconX} ${at.y}) rotate(${angle}) scale(${unit})`}>
+            <path d="M-5 0 H2" stroke="white" strokeWidth={2.2} strokeLinecap="round" />
+            <path d="M0.5 -4.5 L6 0 L0.5 4.5 Z" fill="white" />
+          </g>
+        )}
+        {text && (
+          <text
+            x={angle !== undefined ? iconX + 10 * unit : at.x}
+            y={at.y + chipFont * 0.36}
+            textAnchor={angle !== undefined ? "start" : "middle"}
+            fontSize={chipFont}
+            fontWeight={650}
+            fill="white"
+            style={{ fontVariantNumeric: "tabular-nums" }}
+          >
+            {text}
+          </text>
+        )}
       </g>
     );
   };
@@ -131,48 +156,30 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len;
-    const ny = dx / len;
-    const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-    const arrow = 22 * unit;
+    const n = { x: -dy / len, y: dx / len };
+    const anchor = { x: a.x + dx * markAt, y: a.y + dy * markAt };
     const selected = selectedId === r.id;
     const c = counts?.[r.id];
-    const fwdText = [c ? (c.forward ?? 0).toLocaleString("en-US") : "", r.forwardName?.trim() ?? ""].filter(Boolean).join(" ");
-    const backText = [c ? (c.backward ?? 0).toLocaleString("en-US") : "", r.backwardName?.trim() ?? ""].filter(Boolean).join(" ");
-    const tip = 8 * unit + arrow;
-    const away = (text: string) => {
-      const box = labelSize(text, true);
-      return tip + 6 * unit + Math.abs(nx) * (box.w / 2) + Math.abs(ny) * (box.h / 2);
-    };
-    const fwdAt = { x: mid.x + nx * away(fwdText), y: mid.y + ny * away(fwdText) };
-    const backAt = { x: mid.x - nx * away(backText), y: mid.y - ny * away(backText) };
+    const normalAngle = (sign: 1 | -1) => (Math.atan2(sign * n.y, sign * n.x) * 180) / Math.PI;
+    const marks = ([1, -1] as const).map((sign) => {
+      const dir = sign === 1 ? "forward" : "backward";
+      const value = c?.[dir];
+      const name = (sign === 1 ? r.forwardName : r.backwardName)?.trim() ?? "";
+      const shortName = name.length > 16 ? `${name.slice(0, 15)}…` : name;
+      const text = [c ? (value ?? 0).toLocaleString("en-US") : "", shortName].filter(Boolean).join(" ");
+      const angle = headings?.[r.id]?.[dir] ?? normalAngle(sign);
+      const size = chipSize(text, true);
+      const dist = 7 * unit + stroke / 2 + Math.abs(n.x) * (size.w / 2) + Math.abs(n.y) * (size.h / 2);
+      const at = { x: anchor.x + sign * n.x * dist, y: anchor.y + sign * n.y * dist };
+      return chip(dir, at, sign === 1 ? colors.forward : colors.backward, text, angle);
+    });
     return (
       <g key={r.id}>
-        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#16181d" strokeWidth={stroke + 3 * unit} strokeLinecap="round" opacity={0.85} />
+        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#0f1115" strokeOpacity={0.55} strokeWidth={stroke + 3 * unit} strokeLinecap="round" />
         <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={stroke} strokeLinecap="round" />
-        {[1, -1].map((sign) => {
-          const fill = sign === 1 ? colors.forward : colors.backward;
-          const ux = -ny;
-          const uy = nx;
-          const head = 10 * unit;
-          const half = 7 * unit;
-          const tx = mid.x + sign * nx * tip;
-          const ty = mid.y + sign * ny * tip;
-          const bx = tx - sign * nx * head;
-          const by = ty - sign * ny * head;
-          const pts = `${tx},${ty} ${bx + ux * half},${by + uy * half} ${bx - ux * half},${by - uy * half}`;
-          const shaft = `M ${mid.x + sign * nx * 6 * unit} ${mid.y + sign * ny * 6 * unit} L ${bx} ${by}`;
-          return (
-            <g key={sign} pointerEvents="none">
-              <path d={shaft} stroke="white" strokeWidth={7 * unit} strokeLinecap="round" />
-              <polygon points={pts} fill="white" stroke="white" strokeWidth={3 * unit} strokeLinejoin="round" />
-              <path d={shaft} stroke={fill} strokeWidth={4 * unit} strokeLinecap="round" />
-              <polygon points={pts} fill={fill} />
-            </g>
-          );
-        })}
-        {fwdText && label(fwdText, fwdAt, colors.forward, "f", true)}
-        {backText && label(backText, backAt, colors.backward, "b", true)}
+        {!editable &&
+          [a, b].map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={4.5 * unit} fill={color} stroke="white" strokeWidth={1.5 * unit} pointerEvents="none" />)}
+        {marks}
         {editable && (
           <>
             <line
@@ -220,7 +227,7 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
           style={editable ? { cursor: "move", touchAction: "none" } : undefined}
           onPointerDown={editable ? (e) => begin(e, { kind: "area", id: r.id }) : undefined}
         />
-        {label(c ? `${r.name}: ${c.entered ?? 0}` : r.name, { x: cx, y: cy }, color, "n")}
+        {chip("n", { x: cx, y: cy }, color, c ? `${r.name}: ${(c.entered ?? 0).toLocaleString("en-US")}` : r.name)}
         {editable &&
           pts.map((p, i) => (
             <g key={i} style={{ cursor: "grab", touchAction: "none" }} onPointerDown={(e) => begin(e, { kind: "vertex", id: r.id, index: i })}>
@@ -246,6 +253,11 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
         onPointerDown={() => editable && onSelect?.(null)}
         style={{ touchAction: drag ? "none" : "auto" }}
       >
+        <defs>
+          <filter id={shadowId} x="-20%" y="-40%" width="140%" height="180%">
+            <feDropShadow dx={0} dy={unit} stdDeviation={1.5 * unit} floodColor="#000" floodOpacity={0.35} />
+          </filter>
+        </defs>
         {boxes?.map((bx, i) => (
           <g key={`box-${i}`} pointerEvents="none">
             <rect
@@ -257,13 +269,16 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
               stroke={bx.color ?? "rgba(255,255,255,0.9)"}
               strokeWidth={(bx.color ? 2.5 : 1.5) * unit}
             />
+            {bx.label && (
             <text x={bx.x * W + 3 * unit} y={bx.y * H - 4 * unit} fontSize={11 * unit} fontWeight={600} fill={bx.color ?? "white"} stroke="black" strokeWidth={0.6 * unit} paintOrder="stroke">
               {bx.label}
             </text>
+            )}
           </g>
         ))}
         {regions.map((r, i) => (r.kind === "line" ? renderLine(r, i) : renderArea(r, i)))}
       </svg>
+      {overlay}
     </div>
   );
 };

@@ -6,6 +6,7 @@ import { DIRECTION_COLORS } from "@/components/region-colors";
 import { DirectionRows, LineFrame } from "@/components/results/direction-summary";
 import { buttonClass, cardClass } from "@/components/ui";
 import { byCategory, overall, percent } from "@/lib/core/benchmark";
+import { directionWords } from "@/components/direction-arrow";
 import { DEMO } from "@/lib/content/demo";
 import { FAQS } from "@/lib/content/faq";
 import { USE_CASES } from "@/lib/content/use-cases";
@@ -22,8 +23,8 @@ const demoBins: ChartBin[] = Array.from({ length: 10 }, (_, i) => {
     label: `${i * 2}:00`,
     total: inBin.length,
     parts: [
-      { name: "Going down", value: down, color: DIRECTION_COLORS.forward },
-      { name: "Going up", value: up, color: DIRECTION_COLORS.backward },
+      { name: directionWords(DEMO.heading.forward), value: down, color: DIRECTION_COLORS.forward },
+      { name: directionWords(DEMO.heading.backward), value: up, color: DIRECTION_COLORS.backward },
     ],
   };
 });
@@ -67,7 +68,7 @@ export default async function HomePage() {
                 See an example report
               </Link>
             </div>
-            <p className="mt-4 text-sm text-gray-600">Your first minute of video is free. No card needed.</p>
+            <p className="mt-4 text-sm text-gray-600">Free accounts get 15 minutes of video a month. No card needed.</p>
           </div>
           <DemoFrame />
         </div>
@@ -104,10 +105,10 @@ export default async function HomePage() {
           <div className={`${cardClass} p-5`}>
             <p className="text-sm font-medium text-gray-600">By direction</p>
             <div className="mt-3">
-              <LineFrame image={DEMO.image} aspect={DEMO.aspect} line={DEMO.line} forward={DEMO.forward} backward={DEMO.backward} at={0.86} />
+              <LineFrame image={DEMO.image} aspect={DEMO.aspect} line={DEMO.line} forward={DEMO.forward} backward={DEMO.backward} heading={DEMO.heading} at={0.86} />
             </div>
             <div className="mt-4">
-              <DirectionRows aspect={DEMO.aspect} line={DEMO.line} forward={DEMO.forward} backward={DEMO.backward} />
+              <DirectionRows aspect={DEMO.aspect} line={DEMO.line} forward={DEMO.forward} backward={DEMO.backward} heading={DEMO.heading} />
             </div>
           </div>
           <div className={`${cardClass} p-5 md:col-span-2 lg:col-span-1`}>
@@ -145,11 +146,11 @@ export default async function HomePage() {
           <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-start">
             <div>
               <h2 id="accuracy-heading" className="text-3xl font-semibold tracking-tight">
-                Tested against hand counts
+                How accurate it is
               </h2>
               <p className="mt-3 text-lg text-gray-700">
-                We counted {all.truth} crossings by hand in {all.videos} videos, then ran Tallyframe on the same videos. Here is how close it came, including where it
-                falls short.
+                We checked Tallyframe against {all.videos} test videos with {all.truth} crossings between them. Here is how close it came, including where it falls
+                short.
               </p>
               <Link href="/benchmark" className={`${buttonClass("secondary", "md")} mt-6`}>
                 See every test video
@@ -161,7 +162,7 @@ export default async function HomePage() {
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-gray-900">{g.label}</p>
                     <p className="text-sm text-gray-600">
-                      {g.videos} {g.videos === 1 ? "video" : "videos"}, {g.truth} crossings counted by hand
+                      {g.videos} {g.videos === 1 ? "video" : "videos"}, {g.truth} crossings
                     </p>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
                       <div className={`h-full rounded-full ${g.accuracy >= 0.9 ? "bg-gray-800" : "bg-amber-500"}`} style={{ width: `${g.accuracy * 100}%` }} />
@@ -239,7 +240,7 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:py-16 md:grid-cols-2 md:items-center">
           <div>
             <h2 className="text-3xl font-semibold tracking-tight">Have a video to count?</h2>
-            <p className="mt-3 text-lg text-gray-300">Drop it here to start. Your first minute is free, and you see what we find before you pay.</p>
+            <p className="mt-3 text-lg text-gray-300">Drop it here to start. You see what Tallyframe finds before anything is counted.</p>
           </div>
           <div className="rounded-xl bg-white p-2 text-gray-900">
             <HomeDropzone />

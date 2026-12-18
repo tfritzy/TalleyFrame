@@ -32,7 +32,7 @@ export default async function BenchmarkClipPage({ params }: { params: Promise<{ 
         </p>
         <dl className="tabular mt-3 grid max-w-xl grid-cols-4 gap-3">
           <div>
-            <dt className="text-sm text-gray-600">Hand count</dt>
+            <dt className="text-sm text-gray-600">Reference count</dt>
             <dd className="text-2xl font-semibold">{clip.truth}</dd>
           </div>
           <div>

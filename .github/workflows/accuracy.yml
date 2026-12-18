@@ -46,13 +46,17 @@ jobs:
         working-directory: worker
         run: MODAL_APP="tallyframe-bench" MODAL_BENCH_CONTAINERS=8 modal run modal_app.py::accuracy --clips "$WORK/clips.json" --videos "$WORK/videos" --out "$WORK/tracks" --arms "$GITHUB_WORKSPACE/bench/arms.json"
       - name: Publish results
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
           git fetch origin bench-results || true
           git worktree add --detach "$RUNNER_TEMP/results"
           cd "$RUNNER_TEMP/results"
           if git rev-parse -q --verify origin/bench-results >/dev/null; then git checkout -q -B bench-results origin/bench-results; else git checkout -q --orphan bench-results && git rm -rqf .; fi
-          rm -rf sheets videos
-          if ls "$WORK"/tracks/*.json >/dev/null 2>&1; then rm -rf tracks; fi
+          if [ -z "$ONLY" ]; then
+            rm -rf sheets videos
+            if ls "$WORK"/tracks/*.json >/dev/null 2>&1; then rm -rf tracks; fi
+          fi
           mkdir -p sheets tracks
           cp "$WORK"/sheets/*.jpg sheets/ 2>/dev/null || true
           for f in "$WORK"/tracks/*.json; do

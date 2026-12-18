@@ -50,6 +50,7 @@ export interface CountEvent {
   label: string;
   regionId: string | null;
   kind: EventKind;
+  heading?: number;
 }
 
 export interface DirectionCounts {
@@ -65,6 +66,7 @@ export interface LineResult {
   forward: number;
   backward: number;
   byLabel: Record<string, DirectionCounts>;
+  heading: Headings;
 }
 
 export interface AreaResult {
@@ -108,14 +110,54 @@ export const directionAngle = (line: LineRegion, direction: "forward" | "backwar
 export const directionGlyph = (line: LineRegion, direction: "forward" | "backward", aspect = 16 / 9): string =>
   GLYPHS[Math.round(directionAngle(line, direction, aspect) / 45) % 8];
 
-export const directionNames = (line: LineRegion, aspect = 16 / 9): { forward: string; backward: string } => {
+export const headingGlyph = (angle: number): string => GLYPHS[((Math.round(angle / 45) % 8) + 8) % 8];
+
+export type Headings = { forward: number | null; backward: number | null };
+
+export const directionNames = (line: LineRegion, aspect = 16 / 9, heading?: Headings | null): { forward: string; backward: string } => {
   const name = (direction: "forward" | "backward") => {
     const custom = (direction === "forward" ? line.forwardName : line.backwardName)?.trim();
-    const glyph = directionGlyph(line, direction, aspect);
+    const angle = heading?.[direction];
+    const glyph = angle === null || angle === undefined ? directionGlyph(line, direction, aspect) : headingGlyph(angle);
     return custom ? `${glyph} ${custom}` : glyph;
   };
   return { forward: name("forward"), backward: name("backward") };
 };
+
+const HEADING_WINDOW = 0.6;
+const MAX_HEADING_SPREAD = 80;
+const MAX_AVERAGE_SPREAD = 60;
+
+const wrap = (deg: number): number => ((deg % 360) + 540) % 360 - 180;
+
+const toward = (normal: number, angle: number, spread: number): number => {
+  const diff = Math.max(-spread, Math.min(spread, wrap(angle - normal)));
+  return (normal + diff + 360) % 360;
+};
+
+export const averageHeading = (
+  line: LineRegion,
+  direction: "forward" | "backward",
+  headings: readonly number[],
+  aspect = 16 / 9,
+): number | null => {
+  if (headings.length === 0) return null;
+  let x = 0;
+  let y = 0;
+  for (const h of headings) {
+    x += Math.cos((h * Math.PI) / 180);
+    y += Math.sin((h * Math.PI) / 180);
+  }
+  if (Math.hypot(x, y) < 1e-6) return null;
+  return toward(directionAngle(line, direction, aspect), (Math.atan2(y, x) * 180) / Math.PI, MAX_AVERAGE_SPREAD);
+};
+
+export const travelAngle = (
+  line: LineRegion,
+  direction: "forward" | "backward",
+  aspect = 16 / 9,
+  result?: Pick<LineResult, "heading"> | null,
+): number => result?.heading?.[direction] ?? directionAngle(line, direction, aspect);
 
 export const center = (track: Track, i: number): Point => ({
   x: track.b[i * 4] + track.b[i * 4 + 2] / 2,
@@ -152,8 +194,27 @@ export const pointInPolygon = (p: Point, polygon: Point[]): boolean => {
   return inside;
 };
 
-export const lineCrossings = (line: LineRegion, track: Track): { t: number; direction: "forward" | "backward" }[] => {
-  const out: { t: number; direction: "forward" | "backward" }[] = [];
+const headingAt = (track: Track, i: number, t: number, line: LineRegion, direction: "forward" | "backward", aspect: number): number => {
+  const n = track.t.length;
+  let from = Math.max(0, i - 1);
+  while (from > 0 && track.t[from - 1] >= t - HEADING_WINDOW) from--;
+  let to = i;
+  while (to < n - 1 && track.t[to + 1] <= t + HEADING_WINDOW) to++;
+  const p = center(track, from);
+  const q = center(track, to);
+  const normal = directionAngle(line, direction, aspect);
+  const dx = (q.x - p.x) * aspect;
+  const dy = q.y - p.y;
+  if (Math.hypot(dx, dy) < 1e-9) return normal;
+  return toward(normal, (Math.atan2(dy, dx) * 180) / Math.PI, MAX_HEADING_SPREAD);
+};
+
+export const lineCrossings = (
+  line: LineRegion,
+  track: Track,
+  aspect = 16 / 9,
+): { t: number; direction: "forward" | "backward"; heading: number }[] => {
+  const out: { t: number; direction: "forward" | "backward"; heading: number }[] = [];
   let lastSide = 0;
   let lastPoint: Point | null = null;
   let lastTime = 0;
@@ -169,7 +230,8 @@ export const lineCrossings = (line: LineRegion, track: Track): { t: number; dire
       if (v !== null) {
         const t = lastTime + (track.t[i] - lastTime) * v;
         if (t - lastCounted >= MIN_SECONDS_BETWEEN_CROSSINGS) {
-          out.push({ t, direction: side > 0 ? "forward" : "backward" });
+          const direction = side > 0 ? "forward" : "backward";
+          out.push({ t, direction, heading: headingAt(track, i, t, line, direction, aspect) });
           lastCounted = t;
         }
       }
@@ -318,6 +380,7 @@ export const computeCounts = (tracks: Tracks, regions: Region[], removed: readon
   const totals: Record<string, number> = {};
   for (const label of tracks.labels) totals[label] = 0;
   const live = tracks.tracks.filter(usable);
+  const aspect = tracks.width > 0 && tracks.height > 0 ? tracks.width / tracks.height : 16 / 9;
   for (const track of live) {
     const label = tracks.labels[track.label] ?? "object";
     totals[label] = (totals[label] ?? 0) + 1;
@@ -329,18 +392,32 @@ export const computeCounts = (tracks: Tracks, regions: Region[], removed: readon
       const byLabel: Record<string, DirectionCounts> = {};
       let forward = 0;
       let backward = 0;
+      const headings: { forward: number[]; backward: number[] } = { forward: [], backward: [] };
       for (const track of live) {
         const label = tracks.labels[track.label] ?? "object";
-        for (const c of lineCrossings(region, track)) {
+        for (const c of lineCrossings(region, track, aspect)) {
           if (skip.has(crossingKey({ regionId: region.id, trackId: track.id, kind: c.direction, t: c.t }))) continue;
           byLabel[label] ??= { forward: 0, backward: 0 };
           byLabel[label][c.direction]++;
           if (c.direction === "forward") forward++;
           else backward++;
-          events.push({ t: c.t, trackId: track.id, label, regionId: region.id, kind: c.direction });
+          headings[c.direction].push(c.heading);
+          events.push({ t: c.t, trackId: track.id, label, regionId: region.id, kind: c.direction, heading: Math.round(c.heading) });
         }
       }
-      results.push({ id: region.id, name: region.name, kind: "line", total: forward + backward, forward, backward, byLabel });
+      results.push({
+        id: region.id,
+        name: region.name,
+        kind: "line",
+        total: forward + backward,
+        forward,
+        backward,
+        byLabel,
+        heading: {
+          forward: averageHeading(region, "forward", headings.forward, aspect),
+          backward: averageHeading(region, "backward", headings.backward, aspect),
+        },
+      });
     } else {
       const byLabel: Record<string, number> = {};
       const changes: { t: number; delta: number }[] = [];
@@ -477,9 +554,10 @@ const EVENT_LABELS: Record<EventKind, string> = {
   left: "left",
 };
 
-export const eventLabel = (kind: EventKind, region?: Region): string => {
-  if (region?.kind === "line" && kind === "forward") return directionNames(region).forward;
-  if (region?.kind === "line" && kind === "backward") return directionNames(region).backward;
+export const eventLabel = (kind: EventKind, region?: Region, heading?: number): string => {
+  const own = heading === undefined ? null : heading;
+  if (region?.kind === "line" && kind === "forward") return directionNames(region, 16 / 9, { forward: own, backward: null }).forward;
+  if (region?.kind === "line" && kind === "backward") return directionNames(region, 16 / 9, { forward: null, backward: own }).backward;
   return EVENT_LABELS[kind];
 };
 
@@ -517,11 +595,12 @@ export const eventsCsv = (results: CountResults, regions: Region[], options: Clo
   if (options.start) header.push("clock_time", "timestamp_utc");
   header.push("object", "object_id", "line_or_area", "event");
   const rows = [header];
-  for (const e of results.events) {
+  const counted = regions.length > 0 ? results.events.filter((e) => e.kind !== "seen") : results.events;
+  for (const e of counted) {
     const region = e.regionId ? byId.get(e.regionId) : undefined;
     const row = [videoTime(e.t), e.t.toFixed(2)];
     if (options.start) row.push(clockTime(e.t, options) ?? "", isoAt(e.t, options.start));
-    row.push(e.label, String(e.trackId), region ? region.name : "whole frame", eventLabel(e.kind, region));
+    row.push(e.label, String(e.trackId), region ? region.name : "whole frame", eventLabel(e.kind, region, e.heading));
     rows.push(row);
   }
   return rows.map((r) => r.map(csvCell).join(",")).join("\n") + "\n";
@@ -534,12 +613,14 @@ export interface Column {
   kind: EventKind;
 }
 
-export const columnsFor = (regions: Region[]): Column[] => {
+export const columnsFor = (regions: Region[], results?: Pick<CountResults, "regions"> | null): Column[] => {
   const cols: Column[] = [];
   for (const r of regions) {
     if (r.kind === "line") {
-      cols.push({ key: `${r.id}:forward`, name: `${r.name} ${directionNames(r).forward}`, regionId: r.id, kind: "forward" });
-      cols.push({ key: `${r.id}:backward`, name: `${r.name} ${directionNames(r).backward}`, regionId: r.id, kind: "backward" });
+      const result = results?.regions.find((x) => x.id === r.id);
+      const names = directionNames(r, 16 / 9, result?.kind === "line" ? result.heading : null);
+      cols.push({ key: `${r.id}:forward`, name: `${r.name} ${names.forward}`, regionId: r.id, kind: "forward" });
+      cols.push({ key: `${r.id}:backward`, name: `${r.name} ${names.backward}`, regionId: r.id, kind: "backward" });
     } else {
       cols.push({ key: `${r.id}:entered`, name: `${r.name} entered`, regionId: r.id, kind: "entered" });
     }
@@ -562,7 +643,7 @@ export const intervalTable = (
   binSeconds: number,
   label?: string,
 ): { columns: Column[]; rows: IntervalRow[] } => {
-  const columns = columnsFor(regions);
+  const columns = columnsFor(regions, results);
   const n = Math.max(1, Math.ceil(duration / binSeconds - 1e-9));
   const rows: IntervalRow[] = Array.from({ length: n }, (_, i) => ({
     start: i * binSeconds,
@@ -682,8 +763,8 @@ export const headline = (results: Pick<CountResults, "totals" | "total" | "regio
   const directions =
     r.kind === "line" && source?.kind === "line" && r.total > 0
       ? [
-          { key: `${r.id}:forward`, label: directionNames(source).forward, value: r.forward },
-          { key: `${r.id}:backward`, label: directionNames(source).backward, value: r.backward },
+          { key: `${r.id}:forward`, label: directionNames(source, 16 / 9, r.heading).forward, value: r.forward },
+          { key: `${r.id}:backward`, label: directionNames(source, 16 / 9, r.heading).backward, value: r.backward },
         ]
       : [];
   return {

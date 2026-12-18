@@ -10,6 +10,7 @@ export const DEMO = {
   total: 18,
   forward: 7,
   backward: 11,
+  heading: { forward: 80, backward: 231 },
   types: [
     { label: "Cars", value: 16 },
     { label: "Trucks", value: 2 },

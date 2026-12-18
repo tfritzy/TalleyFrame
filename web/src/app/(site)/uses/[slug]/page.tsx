@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GoodCountTips } from "@/components/dropzone";
 import { HomeDropzone } from "@/components/home-dropzone";
 import { buttonClass } from "@/components/ui";
 import { USE_CASES, findUseCase } from "@/lib/content/use-cases";
@@ -41,10 +40,7 @@ export default async function UseCasePage({ params }: PageProps<"/uses/[slug]">)
           <p className="mt-4 text-lg text-gray-700">{useCase.intro}</p>
           <p className="mt-4 text-sm text-gray-600">Counts: {useCase.targets.join(", ")}</p>
         </div>
-        <div className="space-y-4">
-          <HomeDropzone />
-          <GoodCountTips />
-        </div>
+        <HomeDropzone />
       </div>
 
       <div className="mt-14 grid gap-10 md:grid-cols-3">
@@ -63,7 +59,7 @@ export default async function UseCasePage({ params }: PageProps<"/uses/[slug]">)
       </div>
 
       <div className="mt-14 rounded-lg bg-gray-50 px-6 py-8 text-center">
-        <p className="text-lg font-medium">Try it on a minute of your own video, free.</p>
+        <p className="text-lg font-medium">Try it on your own video. Free accounts get 15 minutes a month.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
           <Link href="/new" className={buttonClass("primary", "lg")}>
             Count a video

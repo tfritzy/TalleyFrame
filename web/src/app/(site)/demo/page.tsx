@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Example report: vehicles at a driveway",
-  description: "A real Tallyframe report from 20 minutes of security camera video: every vehicle that crossed the line, by direction, type and time, with the video to check each one.",
+  description: "A Tallyframe report from 20 minutes of security camera video: every vehicle that crossed the line, by direction, type and time, with the video to check each one.",
 };
 
 export default async function DemoPage() {
@@ -22,8 +22,7 @@ export default async function DemoPage() {
           <div className="max-w-2xl">
             <p className="text-sm font-medium text-gray-900">Example report</p>
             <p className="mt-1 text-sm text-gray-700">
-              This is a real count of 20 minutes of security camera video, exactly as a customer would see it.
-              {clip ? ` A person also counted this video by hand and got ${clip.truth}. Tallyframe counted ${clip.counted}.` : ""} Play the video or tap any count to check it.
+              Twenty minutes of security camera video from a hospital driveway. Play the video or tap any count to watch it cross the line.
             </p>
           </div>
           <Link href="/new" className={buttonClass("primary", "md", "shrink-0")}>

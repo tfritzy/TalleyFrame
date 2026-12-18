@@ -247,6 +247,7 @@
     "page": "https://mevadata.org",
     "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
     "classes": [
+      "person",
       "car",
       "truck",
       "bus",
@@ -258,7 +259,9 @@
     "motionEvery": 30,
     "type": "entrance",
     "checked": "counted twice over the full clip; disagreements settled from frames",
-    "models": [],
+    "models": [
+      "everyday"
+    ],
     "title": "Vehicles at a driveway checkpoint",
     "category": "Security camera, daytime",
     "public": true

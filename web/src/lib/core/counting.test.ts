@@ -8,6 +8,8 @@ import {
   intervalTable,
   eventsCsv,
   lineCrossings,
+  averageHeading,
+  travelAngle,
   parseRegions,
   pointInPolygon,
   headline,
@@ -190,6 +192,7 @@ describe("computeCounts", () => {
     const lines = csv.trim().split("\n");
     expect(lines[0]).toBe("video_time,seconds,object,object_id,line_or_area,event");
     expect(csv).toContain("'=Main st");
+    expect(csv).not.toContain("first seen");
   });
 });
 
@@ -336,5 +339,75 @@ describe("directionNames", () => {
       forward: "↓ Northbound",
       backward: "↑",
     });
+  });
+});
+
+describe("headings", () => {
+  const square: Tracks = { version: 1, width: 100, height: 100, duration: 10, sampleFps: 10, labels: ["car"], tracks: [] };
+
+  it("gives a straight crossing the line's own direction", () => {
+    const t = track(1, 0, [
+      [0, 0.5, 0.3],
+      [0.5, 0.5, 0.45],
+      [1, 0.5, 0.55],
+      [1.5, 0.5, 0.7],
+    ]);
+    expect(lineCrossings(horizontal, t, 1)[0].heading).toBeCloseTo(90, 5);
+  });
+
+  it("follows a diagonal crossing", () => {
+    const t = track(1, 0, [
+      [0, 0.3, 0.3],
+      [0.5, 0.45, 0.45],
+      [1, 0.55, 0.55],
+      [1.5, 0.7, 0.7],
+    ]);
+    expect(lineCrossings(horizontal, t, 1)[0].heading).toBeCloseTo(45, 5);
+  });
+
+  it("keeps a heading on the side it crossed to", () => {
+    const t = track(1, 0, [
+      [0, 0.2, 0.49],
+      [0.5, 0.5, 0.495],
+      [1, 0.8, 0.51],
+    ]);
+    const h = lineCrossings({ ...horizontal, a: { x: 0, y: 0.5 }, b: { x: 1, y: 0.5 } }, t, 1)[0].heading;
+    expect(h).toBeGreaterThanOrEqual(10);
+    expect(h).toBeLessThanOrEqual(170);
+  });
+
+  it("averages headings and stays within 60 degrees of the line's direction", () => {
+    expect(averageHeading(horizontal, "forward", [45, 135], 1)).toBeCloseTo(90, 5);
+    expect(averageHeading(horizontal, "forward", [30, 40], 1)).toBeCloseTo(35, 5);
+    expect(averageHeading(horizontal, "forward", [5, 5], 1)).toBeCloseTo(30, 5);
+    expect(averageHeading(horizontal, "backward", [], 1)).toBeNull();
+  });
+
+  it("reports the average heading per direction and on each crossing", () => {
+    const results = computeCounts(
+      {
+        ...square,
+        tracks: [
+          track(1, 0, [
+            [0, 0.3, 0.3],
+            [0.5, 0.45, 0.45],
+            [1, 0.55, 0.55],
+            [1.5, 0.7, 0.7],
+          ]),
+          track(2, 0, [
+            [0, 0.7, 0.3],
+            [0.5, 0.55, 0.45],
+            [1, 0.45, 0.55],
+            [1.5, 0.3, 0.7],
+          ]),
+        ],
+      },
+      [horizontal],
+    );
+    const line = results.regions[0];
+    expect(line.kind === "line" && line.heading.forward).toBeCloseTo(90, 5);
+    expect(line.kind === "line" && line.heading.backward).toBeNull();
+    expect(results.events.filter((e) => e.regionId).map((e) => e.heading)).toEqual([45, 135]);
+    expect(travelAngle(horizontal, "backward", 1, line.kind === "line" ? line : null)).toBeCloseTo(270, 5);
   });
 });
