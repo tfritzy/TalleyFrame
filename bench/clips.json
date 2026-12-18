@@ -477,14 +477,13 @@
     "label": true
   },
   {
-    "id": "meva-g336-crowd-10min",
+    "id": "meva-g336-crowd-3min",
     "parts": [
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-13/16/2018-03-13.16-20-03.16-25-03.school.G336.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-13/16/2018-03-13.16-25-03.16-30-03.school.G336.r13.avi"
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-13/16/2018-03-13.16-20-03.16-25-03.school.G336.r13.avi"
     ],
-    "scene": "campus camera, a crowd of about 60 people gathers and leaves along paths, distant cars, 10 minutes",
+    "scene": "campus camera, a crowd of about 60 people gathers and leaves along paths, 3.5 minutes",
     "start": 0,
-    "end": 600,
+    "end": 210,
     "lines": [],
     "classes": [
       "person",
@@ -555,13 +554,13 @@
     "vetted": true
   },
   {
-    "id": "meva-g340-lot-10min",
+    "id": "meva-g340-lot-7min",
     "parts": [
       "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-40-09.11-45-09.bus.G340.r13.avi",
       "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-45-09.11-50-09.bus.G340.r13.avi"
     ],
-    "scene": "parking lot camera, cars and walkers on a far sidewalk, 10 minutes",
-    "start": 0,
+    "scene": "parking lot and campus road on a sunny day with moving tree shadows, few crossings, 7 minutes",
+    "start": 180,
     "end": 600,
     "lines": [],
     "classes": [
