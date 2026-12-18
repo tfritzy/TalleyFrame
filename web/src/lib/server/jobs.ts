@@ -305,7 +305,7 @@ const summaryLines = (summary: CountSummary, regions: Region[]): string[] => {
     const source = regions.find((x) => x.id === r.id);
     if (source?.kind !== "line") return `${r.name}: ${r.total} crossed.`;
     const names = directionNames(source);
-    return `${r.name}: ${r.total} crossed, ${r.forward} ${names.forward.toLowerCase()} and ${r.backward} ${names.backward.toLowerCase()}.`;
+    return `${r.name}: ${r.total} crossed (${r.forward} ${names.forward}, ${r.backward} ${names.backward}).`;
   });
   if (summary.total > 0) lines.push(`Seen anywhere in the video: ${summaryText(summary).replace(/^Found /, "")}`);
   return lines;
@@ -516,7 +516,7 @@ export const claimGuest = async (guestId: string, userId: string): Promise<strin
   return draft?.id ?? null;
 };
 
-const throttle = async (key: string, seconds: number): Promise<boolean> => {
+export const throttle = async (key: string, seconds: number): Promise<boolean> => {
   const now = new Date();
   const rows = await db.execute(sql`
     insert into app_state (key, value, updated_at) values (${key}, ${now.toISOString()}, ${now})

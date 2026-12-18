@@ -70,6 +70,8 @@ jobs:
           cp "$WORK/clips.json" clips.json
           cp "$GITHUB_WORKSPACE/bench/arms.json" arms.json
           npx -y tsx "$GITHUB_WORKSPACE/bench/score.ts" clips.json tracks arms.json report.md | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -I "$GITHUB_WORKSPACE/bench/public_assets.py" clips.json tracks videos public everyday
+          npx -y tsx "$GITHUB_WORKSPACE/bench/results.ts" clips.json public everyday public/results.json "$(date -u +%F)"
           git add -A
           git -c user.name=tallyframe-bench -c user.email=noreply@anthropic.com commit -qm "Benchmark results for ${GITHUB_SHA::7}" || exit 0
           git push -q origin bench-results

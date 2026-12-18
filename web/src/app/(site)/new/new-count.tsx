@@ -767,7 +767,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
           </section>
 
           <div className="order-3 min-w-0 space-y-3 lg:col-start-1 lg:row-start-2">
-            <RegionList regions={regions} selectedId={selectedId} onSelect={setSelectedId} onChange={editRegions} />
+            <RegionList regions={regions} selectedId={selectedId} onSelect={setSelectedId} onChange={editRegions} aspect={aspect} />
 
             {ready && !previewLoading && preview && <GoodCountTipsToggle open={totalFound === 0 || smallObjects} />}
 

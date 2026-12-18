@@ -94,21 +94,26 @@ const MAX_REGIONS = 20;
 const MAX_AREA_POINTS = 32;
 const MAX_NAME = 40;
 
-export const directionNames = (line: LineRegion): { forward: string; backward: string } => {
-  const nx = -(line.b.y - line.a.y);
-  const ny = line.b.x - line.a.x;
-  const auto =
-    Math.abs(nx) >= Math.abs(ny)
-      ? nx >= 0
-        ? { forward: "Left to right", backward: "Right to left" }
-        : { forward: "Right to left", backward: "Left to right" }
-      : ny >= 0
-        ? { forward: "Top to bottom", backward: "Bottom to top" }
-        : { forward: "Bottom to top", backward: "Top to bottom" };
-  return {
-    forward: line.forwardName?.trim() || auto.forward,
-    backward: line.backwardName?.trim() || auto.backward,
+const GLYPHS = ["→", "↘", "↓", "↙", "←", "↖", "↑", "↗"];
+
+export const directionAngle = (line: LineRegion, direction: "forward" | "backward", aspect = 16 / 9): number => {
+  const dx = (line.b.x - line.a.x) * aspect;
+  const dy = line.b.y - line.a.y;
+  const sign = direction === "forward" ? 1 : -1;
+  const deg = (Math.atan2(sign * dx, sign * -dy) * 180) / Math.PI;
+  return (deg + 360) % 360;
+};
+
+export const directionGlyph = (line: LineRegion, direction: "forward" | "backward", aspect = 16 / 9): string =>
+  GLYPHS[Math.round(directionAngle(line, direction, aspect) / 45) % 8];
+
+export const directionNames = (line: LineRegion, aspect = 16 / 9): { forward: string; backward: string } => {
+  const name = (direction: "forward" | "backward") => {
+    const custom = (direction === "forward" ? line.forwardName : line.backwardName)?.trim();
+    const glyph = directionGlyph(line, direction, aspect);
+    return custom ? `${glyph} ${custom}` : glyph;
   };
+  return { forward: name("forward"), backward: name("backward") };
 };
 
 export const center = (track: Track, i: number): Point => ({
@@ -460,8 +465,8 @@ const csvCell = (value: string | number): string => {
 
 const EVENT_LABELS: Record<EventKind, string> = {
   seen: "first seen",
-  forward: "crossed in",
-  backward: "crossed out",
+  forward: "crossed",
+  backward: "crossed",
   entered: "entered",
   left: "left",
 };

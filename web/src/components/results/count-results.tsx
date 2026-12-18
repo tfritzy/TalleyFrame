@@ -5,7 +5,7 @@ import {
   busiestWindow,
   clockTime,
   computeCounts,
-  directionNames,
+  directionAngle,
   headline,
   eventLabel,
   intervalTable,
@@ -21,6 +21,7 @@ import { capitalize, countOf, plural } from "@/lib/core/text";
 import type { CountInfo } from "@/lib/client/types";
 import { boxesAt, indexTracks } from "@/lib/client/tracks";
 import { IntervalChart } from "../interval-chart";
+import { DirectionArrow } from "../direction-arrow";
 import { RegionEditor } from "../region-editor";
 import { RegionList } from "../region-list";
 import { regionColor } from "../region-colors";
@@ -109,6 +110,22 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
   const seenText = labels.map((l) => countOf(results.totals[l], l)).join(", ");
   const table = intervalTable(results, regions, duration, bin, labelFilter === "all" ? undefined : labelFilter);
   const regionById = new Map(regions.map((r) => [r.id, r]));
+  const directionCell = (line: LineRegion, kind: "forward" | "backward", color: string) => {
+    const name = (kind === "forward" ? line.forwardName : line.backwardName)?.trim();
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        <DirectionArrow angle={directionAngle(line, kind, aspect)} color={color} size={18} label={name ? undefined : "This direction"} />
+        {name}
+      </span>
+    );
+  };
+  const tileLabel = (tile: { key: string; label: string }) => {
+    const [id, kind] = tile.key.split(":");
+    const index = regions.findIndex((r) => r.id === id);
+    const line = regions[index];
+    if ((kind === "forward" || kind === "backward") && line?.kind === "line") return directionCell(line, kind, regionColor(index));
+    return tile.label;
+  };
   const unitWord = labelFilter === "all" ? (allLabels.length === 1 ? plural(allLabels[0]) : "objects") : plural(labelFilter);
   const peakWindow = duration >= 3600 ? 3600 : duration >= 900 ? 900 : null;
   const peak = peakWindow ? busiestWindow(results, regions, duration, peakWindow) : null;
@@ -235,7 +252,7 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
               key={tile.key}
               className={`rounded-lg border border-gray-200 p-4 ${i === 0 && top.tiles.length % 2 === 1 ? "col-span-2 sm:col-span-1" : ""}`}
             >
-              <p className="truncate text-sm text-gray-600">{tile.label}</p>
+              <p className="truncate text-sm text-gray-600">{tileLabel(tile)}</p>
               <p className="tabular mt-1 text-3xl font-semibold">{tile.value.toLocaleString("en-US")}</p>
             </div>
           ))}
@@ -288,9 +305,9 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
                   const region = regionById.get(r.id);
                   const swatch = <span className="mr-2 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: regionColor(i) }} aria-hidden="true" />;
                   if (r.kind === "line") {
-                    const rows: { dir: string; key: "forward" | "backward"; total: number }[] = [
-                      { dir: region?.kind === "line" ? directionNames(region).forward : "One way", key: "forward", total: r.forward },
-                      { dir: region?.kind === "line" ? directionNames(region).backward : "Other way", key: "backward", total: r.backward },
+                    const rows: { key: "forward" | "backward"; total: number }[] = [
+                      { key: "forward", total: r.forward },
+                      { key: "backward", total: r.backward },
                     ];
                     return rows.map((row, j) => (
                       <tr key={`${r.id}-${row.key}`}>
@@ -300,7 +317,9 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
                             {r.name}
                           </th>
                         )}
-                        <td className="px-4 py-2.5 text-gray-700">{row.dir}</td>
+                        <td className="px-4 py-2.5 text-gray-700">
+                          {region?.kind === "line" ? directionCell(region, row.key, regionColor(i)) : null}
+                        </td>
                         {labels.length > 1 &&
                           labels.map((l) => (
                             <td key={l} className="px-4 py-2.5 text-right">
@@ -445,7 +464,7 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
                 <p className="text-sm text-gray-700">
                   Drag the lines and corners. The counts update as you go, with no new processing and no charge.
                 </p>
-                <RegionList regions={regions} selectedId={selectedId} onSelect={setSelectedId} onChange={setRegions} />
+                <RegionList regions={regions} selectedId={selectedId} onSelect={setSelectedId} onChange={setRegions} aspect={aspect} />
                 {saveError && <p className="text-sm text-red-700">{saveError}</p>}
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className={buttonClass("primary", "sm")} onClick={save} disabled={!dirty || saving}>

@@ -204,7 +204,7 @@ describe("intervals and clock time", () => {
 
   it("bins crossings per interval", () => {
     const { columns, rows } = intervalTable(results, regions, 120, 60);
-    expect(columns.map((c) => c.name)).toEqual(["Road Southbound", "Road Bottom to top"]);
+    expect(columns.map((c) => c.name)).toEqual(["Road ↓ Southbound", "Road ↑"]);
     expect(rows.map((r) => r.values["l1:forward"])).toEqual([2, 1]);
   });
 
@@ -259,8 +259,8 @@ describe("headline", () => {
     const top = headline(computeCounts(tracks, [line]), [line]);
     expect(top.tiles.map((t) => [t.label, t.value])).toEqual([
       ["Crossed Gate", 1],
-      ["Top to bottom", 1],
-      ["Bottom to top", 0],
+      ["↓", 1],
+      ["↑", 0],
     ]);
   });
 
@@ -312,16 +312,18 @@ describe("suggestLine", () => {
 });
 
 describe("directionNames", () => {
-  it("names directions by where things go on screen", () => {
-    expect(directionNames(horizontal)).toEqual({ forward: "Top to bottom", backward: "Bottom to top" });
+  it("shows each direction as an arrow pointing where things go on screen", () => {
+    expect(directionNames(horizontal)).toEqual({ forward: "↓", backward: "↑" });
     const vertical: LineRegion = { id: "v", name: "V", kind: "line", a: { x: 0.5, y: 0.9 }, b: { x: 0.5, y: 0.1 } };
-    expect(directionNames(vertical)).toEqual({ forward: "Left to right", backward: "Right to left" });
+    expect(directionNames(vertical)).toEqual({ forward: "→", backward: "←" });
+    const diagonal: LineRegion = { id: "d", name: "D", kind: "line", a: { x: 0.2, y: 0.2 }, b: { x: 0.8, y: 0.8 } };
+    expect(directionNames(diagonal, 1)).toEqual({ forward: "↙", backward: "↗" });
   });
 
   it("keeps names people typed", () => {
     expect(directionNames({ ...horizontal, forwardName: "Northbound", backwardName: " " })).toEqual({
-      forward: "Northbound",
-      backward: "Bottom to top",
+      forward: "↓ Northbound",
+      backward: "↑",
     });
   });
 });

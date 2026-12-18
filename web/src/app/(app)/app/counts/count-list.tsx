@@ -27,8 +27,8 @@ const totalsLine = (c: CountInfo): string => {
     const r = regions[0];
     const line = c.regions.find((x) => x.id === r.id);
     if (line?.kind === "line" && r.total > 0) {
-      const names = directionNames(line);
-      return `${r.name}: ${r.total.toLocaleString("en-US")} (${r.forward.toLocaleString("en-US")} ${names.forward.toLowerCase()}, ${r.backward.toLocaleString("en-US")} ${names.backward.toLowerCase()})`;
+      const names = directionNames(line, c.width && c.height ? c.width / c.height : undefined);
+      return `${r.name}: ${r.total.toLocaleString("en-US")} (${r.forward.toLocaleString("en-US")} ${names.forward}, ${r.backward.toLocaleString("en-US")} ${names.backward})`;
     }
   }
   if (regions.length > 0) {

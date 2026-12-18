@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { directionNames, type AreaRegion, type LineRegion, type Point, type Region } from "@/lib/core/counting";
+import { type AreaRegion, type LineRegion, type Point, type Region } from "@/lib/core/counting";
 import { regionColor } from "./region-colors";
 
 type Drag =
@@ -106,13 +106,17 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
   const stroke = 3 * unit;
   const font = 13 * unit;
 
-  const label = (text: string, at: { x: number; y: number }, color: string, key: string) => {
-    const w = text.length * font * 0.58 + 10 * unit;
-    const h = font + 8 * unit;
+  const labelSize = (text: string, big = false) => {
+    const size = big ? font * 1.25 : font;
+    return { size, w: text.length * size * 0.6 + 12 * unit, h: size + 9 * unit };
+  };
+
+  const label = (text: string, at: { x: number; y: number }, color: string, key: string, big = false) => {
+    const { size, w, h } = labelSize(text, big);
     return (
       <g key={key} pointerEvents="none">
         <rect x={at.x - w / 2} y={at.y - h / 2} width={w} height={h} rx={4 * unit} fill="white" opacity={0.92} />
-        <text x={at.x} y={at.y + font * 0.35} textAnchor="middle" fontSize={font} fontWeight={600} fill={color}>
+        <text x={at.x} y={at.y + size * 0.35} textAnchor="middle" fontSize={size} fontWeight={700} fill={color}>
           {text}
         </text>
       </g>
@@ -129,33 +133,40 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
     const nx = -dy / len;
     const ny = dx / len;
     const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-    const off = 26 * unit;
-    const arrow = 14 * unit;
+    const arrow = 22 * unit;
     const selected = selectedId === r.id;
     const c = counts?.[r.id];
-    const names = directionNames(r);
-    const fwd = `${names.forward}${c ? ` ${c.forward ?? 0}` : ""}`;
-    const back = `${names.backward}${c ? ` ${c.backward ?? 0}` : ""}`;
-    const fwdAt = { x: mid.x + nx * (off + arrow), y: mid.y + ny * (off + arrow) };
-    const backAt = { x: mid.x - nx * (off + arrow), y: mid.y - ny * (off + arrow) };
+    const fwdText = [c ? (c.forward ?? 0).toLocaleString("en-US") : "", r.forwardName?.trim() ?? ""].filter(Boolean).join(" ");
+    const backText = [c ? (c.backward ?? 0).toLocaleString("en-US") : "", r.backwardName?.trim() ?? ""].filter(Boolean).join(" ");
+    const tip = 8 * unit + arrow;
+    const away = (text: string) => {
+      const box = labelSize(text, true);
+      return tip + 6 * unit + Math.abs(nx) * (box.w / 2) + Math.abs(ny) * (box.h / 2);
+    };
+    const fwdAt = { x: mid.x + nx * away(fwdText), y: mid.y + ny * away(fwdText) };
+    const backAt = { x: mid.x - nx * away(backText), y: mid.y - ny * away(backText) };
     return (
       <g key={r.id}>
         <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="white" strokeWidth={stroke + 3 * unit} strokeLinecap="round" opacity={0.9} />
         <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={stroke} strokeLinecap="round" />
-        <path
-          d={`M ${mid.x + nx * 6 * unit} ${mid.y + ny * 6 * unit} L ${mid.x + nx * (6 * unit + arrow)} ${mid.y + ny * (6 * unit + arrow)}`}
-          stroke={color}
-          strokeWidth={2.5 * unit}
-          markerEnd={`url(#arrow-${index % 8})`}
-        />
-        <path
-          d={`M ${mid.x - nx * 6 * unit} ${mid.y - ny * 6 * unit} L ${mid.x - nx * (6 * unit + arrow)} ${mid.y - ny * (6 * unit + arrow)}`}
-          stroke={color}
-          strokeWidth={2.5 * unit}
-          markerEnd={`url(#arrow-${index % 8})`}
-        />
-        {label(fwd, fwdAt, color, "f")}
-        {label(back, backAt, color, "b")}
+        {[1, -1].map((sign) => (
+          <g key={sign} pointerEvents="none">
+            <path
+              d={`M ${mid.x + sign * nx * 6 * unit} ${mid.y + sign * ny * 6 * unit} L ${mid.x + sign * nx * tip} ${mid.y + sign * ny * tip}`}
+              stroke="white"
+              strokeWidth={6.5 * unit}
+              strokeLinecap="round"
+            />
+            <path
+              d={`M ${mid.x + sign * nx * 6 * unit} ${mid.y + sign * ny * 6 * unit} L ${mid.x + sign * nx * (tip - 4 * unit)} ${mid.y + sign * ny * (tip - 4 * unit)}`}
+              stroke={color}
+              strokeWidth={3.5 * unit}
+              markerEnd={`url(#arrow-${index % 8})`}
+            />
+          </g>
+        ))}
+        {fwdText && label(fwdText, fwdAt, color, "f", true)}
+        {backText && label(backText, backAt, color, "b", true)}
         {editable && (
           <>
             <line

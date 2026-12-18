@@ -1,6 +1,7 @@
 "use client";
 
-import { directionNames, type Region } from "@/lib/core/counting";
+import { directionAngle, type Region } from "@/lib/core/counting";
+import { DirectionArrow } from "./direction-arrow";
 import { regionColor } from "./region-colors";
 import { inputClass } from "./ui";
 
@@ -9,9 +10,10 @@ interface Props {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   onChange: (regions: Region[]) => void;
+  aspect?: number;
 }
 
-export const RegionList = ({ regions, selectedId, onSelect, onChange }: Props) => {
+export const RegionList = ({ regions, selectedId, onSelect, onChange, aspect = 16 / 9 }: Props) => {
   const update = (id: string, patch: Partial<Region>) =>
     onChange(regions.map((r) => (r.id === id ? ({ ...r, ...patch } as Region) : r)));
   if (regions.length === 0) {
@@ -55,11 +57,14 @@ export const RegionList = ({ regions, selectedId, onSelect, onChange }: Props) =
                 {r.kind === "line" && (
                   <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
                     <label className="block text-sm">
-                      <span className="text-gray-700">Name for {directionNames({ ...r, forwardName: undefined }).forward.toLowerCase()}</span>
+                      <span className="flex items-center gap-1.5 text-gray-700">
+                        <DirectionArrow angle={directionAngle(r, "forward", aspect)} color={regionColor(i)} label="This direction" />
+                        Name, if you want one
+                      </span>
                       <input
                         className={`${inputClass} mt-1`}
                         value={r.forwardName ?? ""}
-                        placeholder="Optional"
+                        placeholder="Like Into the store"
                         maxLength={24}
                         onChange={(e) => update(r.id, { forwardName: e.target.value })}
                       />
@@ -74,11 +79,14 @@ export const RegionList = ({ regions, selectedId, onSelect, onChange }: Props) =
                       Swap
                     </button>
                     <label className="block text-sm">
-                      <span className="text-gray-700">Name for {directionNames({ ...r, backwardName: undefined }).backward.toLowerCase()}</span>
+                      <span className="flex items-center gap-1.5 text-gray-700">
+                        <DirectionArrow angle={directionAngle(r, "backward", aspect)} color={regionColor(i)} label="This direction" />
+                        Name, if you want one
+                      </span>
                       <input
                         className={`${inputClass} mt-1`}
                         value={r.backwardName ?? ""}
-                        placeholder="Optional"
+                        placeholder="Like Out of the store"
                         maxLength={24}
                         onChange={(e) => update(r.id, { backwardName: e.target.value })}
                       />
