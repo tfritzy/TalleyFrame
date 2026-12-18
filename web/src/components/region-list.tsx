@@ -55,29 +55,30 @@ export const RegionList = ({ regions, selectedId, onSelect, onChange }: Props) =
                 {r.kind === "line" && (
                   <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
                     <label className="block text-sm">
-                      <span className="text-gray-700">Arrow direction</span>
+                      <span className="text-gray-700">Name for {directionNames({ ...r, forwardName: undefined }).forward.toLowerCase()}</span>
                       <input
                         className={`${inputClass} mt-1`}
                         value={r.forwardName ?? ""}
-                        placeholder={directionNames({ ...r, forwardName: undefined }).forward}
+                        placeholder="Optional"
                         maxLength={24}
                         onChange={(e) => update(r.id, { forwardName: e.target.value })}
                       />
                     </label>
                     <button
                       type="button"
-                      title="Swap directions"
-                      className="mb-1 h-8 rounded-md border border-gray-300 px-2 text-sm text-gray-700 hover:bg-white"
-                      onClick={() => update(r.id, { a: r.b, b: r.a })}
+                      title="Swap the two names"
+                      className="mb-1 h-8 rounded-md border border-gray-300 px-2 text-sm text-gray-700 hover:bg-white disabled:opacity-40"
+                      disabled={!r.forwardName?.trim() && !r.backwardName?.trim()}
+                      onClick={() => update(r.id, { forwardName: r.backwardName, backwardName: r.forwardName })}
                     >
-                      Flip
+                      Swap
                     </button>
                     <label className="block text-sm">
-                      <span className="text-gray-700">Other direction</span>
+                      <span className="text-gray-700">Name for {directionNames({ ...r, backwardName: undefined }).backward.toLowerCase()}</span>
                       <input
                         className={`${inputClass} mt-1`}
                         value={r.backwardName ?? ""}
-                        placeholder={directionNames({ ...r, backwardName: undefined }).backward}
+                        placeholder="Optional"
                         maxLength={24}
                         onChange={(e) => update(r.id, { backwardName: e.target.value })}
                       />

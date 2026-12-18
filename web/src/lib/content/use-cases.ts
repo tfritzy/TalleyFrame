@@ -50,7 +50,7 @@ export const USE_CASES: UseCase[] = [
       "Point a camera at a door, a sidewalk or a trailhead. Draw a line where people cross, or an area to see how many were inside at once.",
     targets: ["People"],
     setup: [
-      "Draw a line across the doorway or path and name the two directions In and Out.",
+      "Draw a line across the doorway or path. If you like, name each direction, like Into the store and Out of the store.",
       "Add an area to count how many people were in a space at the busiest moment.",
       "Count only part of the video if you only need opening hours.",
     ],
@@ -78,7 +78,7 @@ export const USE_CASES: UseCase[] = [
     targets: ["People", "Cars", "Trucks", "Bikes"],
     setup: [
       "Export the recording as MP4 from your recorder or its player. Most other video files work too.",
-      "Draw a line across the doorway, gate or driveway and name the two directions, like In and Out.",
+      "Draw a line across the doorway, gate or driveway. If you like, name each direction, like Arriving and Leaving.",
       "Set the time the recording started so the table shows real clock times.",
     ],
     outputs: [

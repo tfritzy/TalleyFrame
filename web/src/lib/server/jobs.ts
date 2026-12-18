@@ -9,6 +9,7 @@ import { env } from "@/lib/env";
 import { sendCountFailedEmail, sendCountFinishedEmail } from "@/lib/email";
 import {
   computeCounts,
+  directionNames,
   parseRegions,
   summaryText,
   toSummary,
@@ -297,11 +298,15 @@ const summarize = async (row: JobRow): Promise<CountSummary | null> => {
 
 export const appUrl = (path: string): string => `${env().PUBLIC_URL}${path}`;
 
-const summaryLines = (summary: CountSummary): string[] => {
+const summaryLines = (summary: CountSummary, regions: Region[]): string[] => {
   if (summary.regions.length === 0) return [summaryText(summary)];
-  const lines = summary.regions.slice(0, 6).map((r) =>
-    r.kind === "line" ? `${r.name}: ${r.forward} in, ${r.backward} out.` : `${r.name}: ${r.entered} entered, up to ${r.peak} at once.`,
-  );
+  const lines = summary.regions.slice(0, 6).map((r) => {
+    if (r.kind !== "line") return `${r.name}: ${r.entered} entered, up to ${r.peak} at once.`;
+    const source = regions.find((x) => x.id === r.id);
+    if (source?.kind !== "line") return `${r.name}: ${r.total} crossed.`;
+    const names = directionNames(source);
+    return `${r.name}: ${r.total} crossed, ${r.forward} ${names.forward.toLowerCase()} and ${r.backward} ${names.backward.toLowerCase()}.`;
+  });
   if (summary.total > 0) lines.push(`Seen anywhere in the video: ${summaryText(summary).replace(/^Found /, "")}`);
   return lines;
 };
@@ -323,7 +328,7 @@ const notifyDone = async (row: JobRow): Promise<void> => {
     .returning({ id: job.id });
   if (claimed.length === 0) return;
   try {
-    await sendCountFinishedEmail(u.email, row.name, url, row.summary ? summaryLines(row.summary) : [], !u.emailVerified);
+    await sendCountFinishedEmail(u.email, row.name, url, row.summary ? summaryLines(row.summary, regionsOf(row)) : [], !u.emailVerified);
   } catch (error) {
     console.error("finished email failed", error);
     await db.update(job).set({ notifiedAt: null }).where(eq(job.id, row.id));

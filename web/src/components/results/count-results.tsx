@@ -289,8 +289,8 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, shareQuer
                   const swatch = <span className="mr-2 inline-block h-2.5 w-2.5 rounded-sm align-middle" style={{ background: regionColor(i) }} aria-hidden="true" />;
                   if (r.kind === "line") {
                     const rows: { dir: string; key: "forward" | "backward"; total: number }[] = [
-                      { dir: region?.kind === "line" ? directionNames(region).forward : "In", key: "forward", total: r.forward },
-                      { dir: region?.kind === "line" ? directionNames(region).backward : "Out", key: "backward", total: r.backward },
+                      { dir: region?.kind === "line" ? directionNames(region).forward : "One way", key: "forward", total: r.forward },
+                      { dir: region?.kind === "line" ? directionNames(region).backward : "Other way", key: "backward", total: r.backward },
                     ];
                     return rows.map((row, j) => (
                       <tr key={`${r.id}-${row.key}`}>

@@ -148,6 +148,12 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
           strokeWidth={2.5 * unit}
           markerEnd={`url(#arrow-${index % 8})`}
         />
+        <path
+          d={`M ${mid.x - nx * 6 * unit} ${mid.y - ny * 6 * unit} L ${mid.x - nx * (6 * unit + arrow)} ${mid.y - ny * (6 * unit + arrow)}`}
+          stroke={color}
+          strokeWidth={2.5 * unit}
+          markerEnd={`url(#arrow-${index % 8})`}
+        />
         {label(fwd, fwdAt, color, "f")}
         {label(back, backAt, color, "b")}
         {editable && (
