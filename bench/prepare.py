@@ -169,9 +169,12 @@ def main() -> None:
     (work / "videos").mkdir(exist_ok=True)
     (work / "sheets").mkdir(exist_ok=True)
     motion: dict[str, dict] = {}
-    for clip in clips:
-        if only and clip["id"] not in only:
-            continue
+    chosen = [c for c in clips if not only or c["id"] in only]
+    uses: dict[str, int] = {}
+    for clip in chosen:
+        key = clip.get("rawId", clip["id"])
+        uses[key] = uses.get(key, 0) + 1
+    for clip in chosen:
         raw = work / "raw" / f"{clip.get('rawId', clip['id'])}.mp4"
         video = work / "videos" / f"{clip['id']}.mp4"
         try:
@@ -183,6 +186,10 @@ def main() -> None:
                 else:
                     download(clip, raw)
             trim(raw, video, clip)
+            key = clip.get("rawId", clip["id"])
+            uses[key] -= 1
+            if uses[key] == 0:
+                raw.unlink()
             sheet(video, work / "sheets" / f"{clip['id']}.jpg", clip, clip.get("sheetEvery", 1.0))
             check = {"still": True, "shift": None, "scale": None, "reason": "checked by hand"} if clip.get("vetted") else camera_motion(video, clip.get("motionEvery", 0.5))
             motion[clip["id"]] = check

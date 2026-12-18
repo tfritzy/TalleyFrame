@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { setPendingFile } from "@/lib/client/pending";
@@ -18,12 +17,6 @@ export const HomeDropzone = () => {
           router.push("/new");
         }}
       />
-      <p className="text-center text-sm text-gray-600">
-        No video handy?{" "}
-        <Link href="/new?sample=person-bicycle-car-detection.mp4" className="font-medium text-accent hover:underline">
-          Try it on a sample street video
-        </Link>
-      </p>
     </div>
   );
 };
