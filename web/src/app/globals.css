@@ -44,3 +44,35 @@ body {
     break-before: page;
   }
 }
+
+.brand-v2 {
+  --color-accent: #f2a900;
+  --color-accent-dark: #d18f00;
+  --color-accent-soft: #fdf3d8;
+  --color-gray-50: #f6f4ef;
+  --color-gray-100: #efece5;
+  --color-gray-200: #e6e1d8;
+  --color-gray-300: #d6d0c4;
+  --color-gray-400: #a8a194;
+  --color-gray-500: #7d776b;
+  --color-gray-600: #5f5b53;
+  --color-gray-700: #45423c;
+  --color-gray-800: #2e2c28;
+  --color-gray-900: #1a1a17;
+  background: #faf8f4;
+  color: #1a1a17;
+  font-family: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "tnum" 0;
+}
+
+.brand-v2 .bg-accent {
+  color: #1a1a17;
+}
+
+.brand-v2 .text-accent {
+  color: #8a5a00;
+}
+
+.brand-v2 .bg-white {
+  background-color: #fffdf9;
+}
