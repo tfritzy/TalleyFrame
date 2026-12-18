@@ -132,10 +132,19 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
     return (
       <div className="py-16 text-center">
         <p className="text-gray-800">{loadError}</p>
-        {own && (
+        {own ? (
           <Link href="/app/counts" className={`${buttonClass("secondary")} mt-4`}>
             Back to your counts
           </Link>
+        ) : (
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <Link href="/new" className={buttonClass("primary")}>
+              Count a video
+            </Link>
+            <Link href="/demo" className={buttonClass("secondary")}>
+              See an example report
+            </Link>
+          </div>
         )}
       </div>
     );

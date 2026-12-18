@@ -8,9 +8,9 @@ export const LogoMark = ({ className = "h-6 w-6" }: { className?: string }) => (
   </svg>
 );
 
-export const Logo = ({ href = "/" }: { href?: string }) => (
-  <Link href={href} className="flex items-center gap-2 font-semibold text-gray-900" aria-label="Tallyframe home">
+export const Logo = ({ href = "/", compact = false }: { href?: string; compact?: boolean }) => (
+  <Link href={href} className="flex shrink-0 items-center gap-2 font-semibold text-gray-900" aria-label="Tallyframe home">
     <LogoMark />
-    <span className="text-[17px] tracking-tight">Tallyframe</span>
+    <span className={`text-[17px] tracking-tight ${compact ? "hidden sm:inline" : ""}`}>Tallyframe</span>
   </Link>
 );

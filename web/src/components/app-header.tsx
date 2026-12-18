@@ -16,8 +16,8 @@ export const AppHeader = () => {
   return (
     <header className="no-print sticky top-0 z-30 border-b border-gray-200 bg-white">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:gap-4">
-        <Logo />
-        <nav className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto sm:ml-4" aria-label="Account">
+        <Logo compact />
+        <nav className="flex min-w-0 flex-1 items-center overflow-x-auto sm:ml-4 sm:gap-0.5" aria-label="Account">
           {links.map((l) => {
             const active = path.startsWith(l.href);
             return (
@@ -25,7 +25,7 @@ export const AppHeader = () => {
                 key={l.href}
                 href={l.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-md px-2.5 py-2 text-sm whitespace-nowrap ${active ? "font-medium text-gray-900" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"}`}
+                className={`rounded-md px-2 py-2 text-sm whitespace-nowrap sm:px-2.5 ${active ? "font-medium text-gray-900" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"}`}
               >
                 {l.label}
               </Link>
