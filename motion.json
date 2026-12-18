@@ -1,8 +1,314 @@
 {
+  "suburban-bus": {
+    "still": true,
+    "shift": 0.0006,
+    "scale": 0.0013,
+    "reason": ""
+  },
+  "mk-61-crossing-high-angle": {
+    "still": true,
+    "shift": 0.0005,
+    "scale": 0.0007,
+    "reason": ""
+  },
+  "mk-4272-traffic-light": {
+    "still": true,
+    "shift": 0.0002,
+    "scale": 0.0004,
+    "reason": ""
+  },
+  "mk-4451-tokyo-night-street": {
+    "still": true,
+    "shift": 0.0005,
+    "scale": 0.0003,
+    "reason": ""
+  },
+  "mk-4169-building-walkers": {
+    "still": true,
+    "shift": 0.0035,
+    "scale": 0.0007,
+    "reason": ""
+  },
+  "mk-4348-paris-street": {
+    "still": true,
+    "shift": 0.001,
+    "scale": 0.0011,
+    "reason": ""
+  },
+  "px-2980656-london-traffic": {
+    "still": true,
+    "shift": 0.0006,
+    "scale": 0.0003,
+    "reason": ""
+  },
+  "px-36149368-chongqing-street": {
+    "still": true,
+    "shift": 0.0043,
+    "scale": 0.004,
+    "reason": ""
+  },
   "meva-g436-cars-20min": {
     "still": true,
     "shift": 0.0011,
     "scale": 0.002,
+    "reason": ""
+  },
+  "meva-g436-may18-1035": {
+    "still": true,
+    "shift": 0.0001,
+    "scale": 0.0003,
+    "reason": ""
+  },
+  "meva-g436-may18-1100": {
+    "still": false,
+    "shift": null,
+    "scale": null,
+    "reason": "scene changed"
+  },
+  "meva-g436-may18-1110": {
+    "still": true,
+    "shift": 0.0004,
+    "scale": 0.0004,
+    "reason": ""
+  },
+  "meva-g475-ir-10min": {
+    "still": true,
+    "shift": 0.003,
+    "scale": 0.0055,
+    "reason": ""
+  },
+  "meva-g474-ir-walkers-20min": {
+    "still": true,
+    "shift": 0.001,
+    "scale": 0.0037,
+    "reason": ""
+  },
+  "meva-g474-ir-column-10min": {
+    "still": true,
+    "shift": 0.0022,
+    "scale": 0.0078,
+    "reason": ""
+  },
+  "meva-g336-crowd-3min": {
+    "still": true,
+    "shift": 0.0001,
+    "scale": 0.0006,
+    "reason": ""
+  },
+  "meva-g336-path-10min": {
+    "still": true,
+    "shift": null,
+    "scale": null,
+    "reason": "checked by hand"
+  },
+  "meva-g421-lobby-10min": {
+    "still": true,
+    "shift": null,
+    "scale": null,
+    "reason": "checked by hand"
+  },
+  "meva-g340-lot-7min": {
+    "still": true,
+    "shift": 0.0006,
+    "scale": 0.0009,
+    "reason": ""
+  },
+  "meva-g424-lot-20min": {
+    "still": true,
+    "shift": 0.0012,
+    "scale": 0.0029,
+    "reason": ""
+  },
+  "meva-g341-transit-10min": {
+    "still": true,
+    "shift": 0.0015,
+    "scale": 0.0018,
+    "reason": ""
+  },
+  "c-17526711": {
+    "still": true,
+    "shift": 0.0077,
+    "scale": 0.0023,
+    "reason": ""
+  },
+  "c-17526709": {
+    "still": true,
+    "shift": 0.001,
+    "scale": 0.0035,
+    "reason": ""
+  },
+  "c-37439355": {
+    "still": false,
+    "shift": null,
+    "scale": null,
+    "reason": "scene changed"
+  },
+  "c-41133259": {
+    "still": true,
+    "shift": 0.008,
+    "scale": 0.0105,
+    "reason": ""
+  },
+  "c-41120803": {
+    "still": true,
+    "shift": 0.0087,
+    "scale": 0.0142,
+    "reason": ""
+  },
+  "c-41112978": {
+    "still": true,
+    "shift": 0.0067,
+    "scale": 0.0046,
+    "reason": ""
+  },
+  "c-41113049": {
+    "still": true,
+    "shift": 0.0053,
+    "scale": 0.0054,
+    "reason": ""
+  },
+  "c-41120130": {
+    "still": true,
+    "shift": 0.0174,
+    "scale": 0.014,
+    "reason": ""
+  },
+  "c-18511664": {
+    "still": false,
+    "shift": 0.0728,
+    "scale": 0.0066,
+    "reason": "camera moves"
+  },
+  "c-36366349": {
+    "still": true,
+    "shift": 0.0002,
+    "scale": 0.0009,
+    "reason": ""
+  },
+  "c-33865608": {
+    "still": true,
+    "shift": 0.0001,
+    "scale": 0.0002,
+    "reason": ""
+  },
+  "c-33980357": {
+    "still": false,
+    "shift": null,
+    "scale": null,
+    "reason": "scene changed"
+  },
+  "c-12144112": {
+    "still": false,
+    "shift": 0.0536,
+    "scale": 0.0263,
+    "reason": "camera moves"
+  },
+  "c-38045690": {
+    "still": false,
+    "shift": 0.0208,
+    "scale": 0.0038,
+    "reason": "camera moves"
+  },
+  "c-35957836": {
+    "still": true,
+    "shift": 0.0186,
+    "scale": 0.0141,
+    "reason": ""
+  },
+  "c-13187247": {
+    "still": false,
+    "shift": 0.0248,
+    "scale": 0.0086,
+    "reason": "camera moves"
+  },
+  "c-19527870": {
+    "still": false,
+    "shift": 0.0656,
+    "scale": 0.022,
+    "reason": "camera moves"
+  },
+  "c-39986797": {
+    "still": false,
+    "shift": 0.0043,
+    "scale": 0.198,
+    "reason": "camera moves"
+  },
+  "c-3552512": {
+    "still": true,
+    "shift": 0.001,
+    "scale": 0.0106,
+    "reason": ""
+  },
+  "c-27380698": {
+    "still": false,
+    "shift": null,
+    "scale": null,
+    "reason": "scene changed"
+  },
+  "c-35150263": {
+    "still": false,
+    "shift": null,
+    "scale": null,
+    "reason": "scene changed"
+  },
+  "c-5878090": {
+    "still": false,
+    "shift": null,
+    "scale": null,
+    "reason": "scene changed"
+  },
+  "c-35019938": {
+    "still": false,
+    "shift": 0.4838,
+    "scale": 0.0685,
+    "reason": "camera moves"
+  },
+  "c-4791734": {
+    "still": true,
+    "shift": 0.0002,
+    "scale": 0.0004,
+    "reason": ""
+  },
+  "c-4791196": {
+    "still": true,
+    "shift": 0.0003,
+    "scale": 0.0006,
+    "reason": ""
+  },
+  "c-6187935": {
+    "still": false,
+    "shift": 0.0484,
+    "scale": 0.005,
+    "reason": "camera moves"
+  },
+  "c-5932805": {
+    "still": false,
+    "shift": null,
+    "scale": null,
+    "reason": "scene changed"
+  },
+  "c-35330813": {
+    "still": false,
+    "shift": 0.0718,
+    "scale": 0.0171,
+    "reason": "camera moves"
+  },
+  "c-6187731": {
+    "still": true,
+    "shift": 0.0016,
+    "scale": 0.0126,
+    "reason": ""
+  },
+  "c-4062994": {
+    "still": true,
+    "shift": 0.0064,
+    "scale": 0.0181,
+    "reason": ""
+  },
+  "c-5108891": {
+    "still": true,
+    "shift": 0.0038,
+    "scale": 0.0013,
     "reason": ""
   }
 }
