@@ -1,0 +1,599 @@
+{
+  "version": 1,
+  "updated": "2026-12-18",
+  "setting": "everyday",
+  "clips": [
+    {
+      "id": "suburban-bus",
+      "title": "Bus on a suburban road",
+      "category": "Street video",
+      "duration": 20,
+      "width": 1280,
+      "height": 720,
+      "source": {
+        "name": "Pexels",
+        "license": "Pexels License",
+        "url": "https://www.pexels.com/video/bus-passing-through-serene-suburban-area-32982714/",
+        "credit": "Pexels"
+      },
+      "lines": [
+        {
+          "name": "Road",
+          "a": {
+            "x": 0.35,
+            "y": 0.4
+          },
+          "b": {
+            "x": 0.35,
+            "y": 0.7
+          },
+          "objects": {
+            "bus": {
+              "truth": 1,
+              "counted": 1,
+              "matched": 1
+            }
+          }
+        }
+      ],
+      "objects": {
+        "bus": {
+          "truth": 1,
+          "counted": 1,
+          "matched": 1
+        }
+      },
+      "truth": 1,
+      "counted": 1,
+      "matched": 1,
+      "missed": 0,
+      "extra": 0
+    },
+    {
+      "id": "mk-4272-traffic-light",
+      "title": "People crossing at a city traffic light",
+      "category": "Street video",
+      "duration": 20,
+      "width": 1280,
+      "height": 720,
+      "source": {
+        "name": "Mixkit",
+        "license": "Mixkit License",
+        "url": "https://mixkit.co/",
+        "credit": "Mixkit"
+      },
+      "lines": [
+        {
+          "name": "Crosswalk",
+          "a": {
+            "x": 0.65,
+            "y": 0.56
+          },
+          "b": {
+            "x": 0.65,
+            "y": 0.79
+          },
+          "objects": {
+            "person": {
+              "truth": 5,
+              "counted": 5,
+              "matched": 5
+            }
+          }
+        }
+      ],
+      "objects": {
+        "person": {
+          "truth": 5,
+          "counted": 5,
+          "matched": 5
+        }
+      },
+      "truth": 5,
+      "counted": 5,
+      "matched": 5,
+      "missed": 0,
+      "extra": 0
+    },
+    {
+      "id": "mk-4169-building-walkers",
+      "title": "Office workers on a busy walkway",
+      "category": "Street video",
+      "duration": 20,
+      "width": 1280,
+      "height": 720,
+      "source": {
+        "name": "Mixkit",
+        "license": "Mixkit License",
+        "url": "https://mixkit.co/",
+        "credit": "Mixkit"
+      },
+      "lines": [
+        {
+          "name": "Walkway",
+          "a": {
+            "x": 0.45,
+            "y": 0.58
+          },
+          "b": {
+            "x": 0.45,
+            "y": 0.95
+          },
+          "objects": {
+            "person": {
+              "truth": 9,
+              "counted": 12,
+              "matched": 9
+            }
+          }
+        }
+      ],
+      "objects": {
+        "person": {
+          "truth": 9,
+          "counted": 12,
+          "matched": 9
+        }
+      },
+      "truth": 9,
+      "counted": 12,
+      "matched": 9,
+      "missed": 0,
+      "extra": 3
+    },
+    {
+      "id": "px-36149368-chongqing-street",
+      "title": "Pedestrian on a city sidewalk",
+      "category": "Street video",
+      "duration": 20,
+      "width": 1280,
+      "height": 720,
+      "source": {
+        "name": "Other",
+        "license": "",
+        "url": "",
+        "credit": "Pexels"
+      },
+      "lines": [
+        {
+          "name": "Sidewalk",
+          "a": {
+            "x": 0.6,
+            "y": 0.28
+          },
+          "b": {
+            "x": 0.6,
+            "y": 0.66
+          },
+          "objects": {
+            "person": {
+              "truth": 1,
+              "counted": 1,
+              "matched": 1
+            }
+          }
+        }
+      ],
+      "objects": {
+        "person": {
+          "truth": 1,
+          "counted": 1,
+          "matched": 1
+        }
+      },
+      "truth": 1,
+      "counted": 1,
+      "matched": 1,
+      "missed": 0,
+      "extra": 0
+    },
+    {
+      "id": "meva-g436-cars-20min",
+      "title": "Vehicles at a driveway checkpoint",
+      "category": "Security camera, daytime",
+      "duration": 1200,
+      "width": 1280,
+      "height": 720,
+      "source": {
+        "name": "MEVA",
+        "license": "CC BY 4.0",
+        "url": "https://mevadata.org",
+        "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0"
+      },
+      "lines": [
+        {
+          "name": "Driveway",
+          "a": {
+            "x": 0.3,
+            "y": 0.55
+          },
+          "b": {
+            "x": 0.72,
+            "y": 0.55
+          },
+          "objects": {
+            "vehicle": {
+              "truth": 18,
+              "counted": 18,
+              "matched": 18
+            }
+          }
+        }
+      ],
+      "objects": {
+        "vehicle": {
+          "truth": 18,
+          "counted": 18,
+          "matched": 18
+        }
+      },
+      "truth": 18,
+      "counted": 18,
+      "matched": 18,
+      "missed": 0,
+      "extra": 0
+    },
+    {
+      "id": "meva-g436-may18-1035",
+      "title": "Vehicles at a driveway checkpoint, spring morning",
+      "category": "Security camera, daytime",
+      "duration": 300,
+      "width": 1280,
+      "height": 720,
+      "source": {
+        "name": "MEVA",
+        "license": "CC BY 4.0",
+        "url": "https://mevadata.org",
+        "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0"
+      },
+      "lines": [
+        {
+          "name": "Driveway",
+          "a": {
+            "x": 0.3,
+            "y": 0.55
+          },
+          "b": {
+            "x": 0.72,
+            "y": 0.55
+          },
+          "objects": {
+            "vehicle": {
+              "truth": 12,
+              "counted": 12,
+              "matched": 12
+            }
+          }
+        }
+      ],
+      "objects": {
+        "vehicle": {
+          "truth": 12,
+          "counted": 12,
+          "matched": 12
+        }
+      },
+      "truth": 12,
+      "counted": 12,
+      "matched": 12,
+      "missed": 0,
+      "extra": 0
+    },
+    {
+      "id": "meva-g436-may18-1110",
+      "title": "Vehicles at a driveway checkpoint, late morning",
+      "category": "Security camera, daytime",
+      "duration": 300,
+      "width": 1280,
+      "height": 720,
+      "source": {
+        "name": "MEVA",
+        "license": "CC BY 4.0",
+        "url": "https://mevadata.org",
+        "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0"
+      },
+      "lines": [
+        {
+          "name": "Driveway",
+          "a": {
+            "x": 0.3,
+            "y": 0.55
+          },
+          "b": {
+            "x": 0.72,
+            "y": 0.55
+          },
+          "objects": {
+            "vehicle": {
+              "truth": 6,
+              "counted": 7,
+              "matched": 6
+            }
+          }
+        }
+      ],
+      "objects": {
+        "vehicle": {
+          "truth": 6,
+          "counted": 7,
+          "matched": 6
+        }
+      },
+      "truth": 6,
+      "counted": 7,
+      "matched": 6,
+      "missed": 0,
+      "extra": 1
+    },
+    {
+      "id": "meva-g475-ir-10min",
+      "title": "Road at night",
+      "category": "Thermal camera, night",
+      "duration": 599,
+      "width": 352,
+      "height": 240,
+      "source": {
+        "name": "MEVA",
+        "license": "CC BY 4.0",
+        "url": "https://mevadata.org",
+        "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0"
+      },
+      "lines": [
+        {
+          "name": "Road",
+          "a": {
+            "x": 0.5,
+            "y": 0.3
+          },
+          "b": {
+            "x": 0.5,
+            "y": 0.6
+          },
+          "objects": {
+            "vehicle": {
+              "truth": 12,
+              "counted": 12,
+              "matched": 12
+            }
+          }
+        }
+      ],
+      "objects": {
+        "vehicle": {
+          "truth": 12,
+          "counted": 12,
+          "matched": 12
+        }
+      },
+      "truth": 12,
+      "counted": 12,
+      "matched": 12,
+      "missed": 0,
+      "extra": 0
+    },
+    {
+      "id": "meva-g474-ir-walkers-20min",
+      "title": "Walkers on a path at night",
+      "category": "Thermal camera, night",
+      "duration": 1200,
+      "width": 352,
+      "height": 240,
+      "source": {
+        "name": "MEVA",
+        "license": "CC BY 4.0",
+        "url": "https://mevadata.org",
+        "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0"
+      },
+      "lines": [
+        {
+          "name": "Path",
+          "a": {
+            "x": 0.4,
+            "y": 0.55
+          },
+          "b": {
+            "x": 0.7,
+            "y": 0.55
+          },
+          "objects": {
+            "person": {
+              "truth": 17,
+              "counted": 0,
+              "matched": 0
+            }
+          }
+        }
+      ],
+      "objects": {
+        "person": {
+          "truth": 17,
+          "counted": 0,
+          "matched": 0
+        }
+      },
+      "truth": 17,
+      "counted": 0,
+      "matched": 0,
+      "missed": 17,
+      "extra": 0
+    },
+    {
+      "id": "meva-g340-lot-7min",
+      "title": "Parking lot with moving tree shadows",
+      "category": "Security camera, daytime",
+      "duration": 420,
+      "width": 1280,
+      "height": 720,
+      "source": {
+        "name": "MEVA",
+        "license": "CC BY 4.0",
+        "url": "https://mevadata.org",
+        "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0"
+      },
+      "lines": [
+        {
+          "name": "Lot",
+          "a": {
+            "x": 0.8,
+            "y": 0.1
+          },
+          "b": {
+            "x": 0.8,
+            "y": 0.26
+          },
+          "objects": {
+            "person": {
+              "truth": 1,
+              "counted": 1,
+              "matched": 1
+            },
+            "vehicle": {
+              "truth": 1,
+              "counted": 1,
+              "matched": 1
+            }
+          }
+        },
+        {
+          "name": "Road",
+          "a": {
+            "x": 0.7,
+            "y": 0.32
+          },
+          "b": {
+            "x": 0.7,
+            "y": 0.49
+          },
+          "objects": {}
+        }
+      ],
+      "objects": {
+        "person": {
+          "truth": 1,
+          "counted": 1,
+          "matched": 1
+        },
+        "vehicle": {
+          "truth": 1,
+          "counted": 1,
+          "matched": 1
+        }
+      },
+      "truth": 2,
+      "counted": 2,
+      "matched": 2,
+      "missed": 0,
+      "extra": 0
+    },
+    {
+      "id": "meva-g424-lot-20min",
+      "title": "Parking lot and road",
+      "category": "Security camera, daytime",
+      "duration": 1200,
+      "width": 1280,
+      "height": 720,
+      "source": {
+        "name": "MEVA",
+        "license": "CC BY 4.0",
+        "url": "https://mevadata.org",
+        "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0"
+      },
+      "lines": [
+        {
+          "name": "Lot road",
+          "a": {
+            "x": 0.45,
+            "y": 0.25
+          },
+          "b": {
+            "x": 0.45,
+            "y": 0.35
+          },
+          "objects": {
+            "vehicle": {
+              "truth": 4,
+              "counted": 4,
+              "matched": 4
+            }
+          }
+        },
+        {
+          "name": "Far road",
+          "a": {
+            "x": 0.3,
+            "y": 0.15
+          },
+          "b": {
+            "x": 0.3,
+            "y": 0.24
+          },
+          "objects": {
+            "vehicle": {
+              "truth": 10,
+              "counted": 10,
+              "matched": 10
+            }
+          }
+        }
+      ],
+      "objects": {
+        "vehicle": {
+          "truth": 14,
+          "counted": 14,
+          "matched": 14
+        }
+      },
+      "truth": 14,
+      "counted": 14,
+      "matched": 14,
+      "missed": 0,
+      "extra": 0
+    },
+    {
+      "id": "meva-g341-transit-10min",
+      "title": "Walkers past a bus shelter, seen from high up",
+      "category": "Security camera, daytime",
+      "duration": 600,
+      "width": 1280,
+      "height": 720,
+      "source": {
+        "name": "MEVA",
+        "license": "CC BY 4.0",
+        "url": "https://mevadata.org",
+        "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0"
+      },
+      "lines": [
+        {
+          "name": "Path",
+          "a": {
+            "x": 0.95,
+            "y": 0.24
+          },
+          "b": {
+            "x": 0.95,
+            "y": 0.62
+          },
+          "objects": {
+            "person": {
+              "truth": 38,
+              "counted": 34,
+              "matched": 34
+            }
+          }
+        }
+      ],
+      "objects": {
+        "person": {
+          "truth": 38,
+          "counted": 34,
+          "matched": 34
+        }
+      },
+      "truth": 38,
+      "counted": 34,
+      "matched": 34,
+      "missed": 4,
+      "extra": 0
+    }
+  ]
+}
