@@ -29,7 +29,9 @@
         "bus": 1
       }
     },
-    "security": true
+    "security": true,
+    "type": "street",
+    "checked": "hand-counted twice over the full clip"
   },
   {
     "id": "suburban-bus--cctv",
@@ -62,84 +64,9 @@
       }
     },
     "security": true,
+    "type": "street",
+    "checked": "hand-counted twice over the full clip",
     "base": "suburban-bus"
-  },
-  {
-    "id": "mk-4401-people-cross-junction",
-    "mixkit": 4401,
-    "scene": "street, pedestrians",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "person"
-    ],
-    "security": true
-  },
-  {
-    "id": "mk-4401-people-cross-junction--cctv",
-    "mixkit": 4401,
-    "scene": "street, pedestrians, security copy",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "person"
-    ],
-    "security": true,
-    "base": "mk-4401-people-cross-junction"
-  },
-  {
-    "id": "mk-4343-crossroads-traffic",
-    "mixkit": 4343,
-    "scene": "street",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus",
-      "person"
-    ],
-    "security": true
-  },
-  {
-    "id": "mk-4343-crossroads-traffic--cctv",
-    "mixkit": 4343,
-    "scene": "street, security copy",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus",
-      "person"
-    ],
-    "security": true,
-    "base": "mk-4343-crossroads-traffic"
-  },
-  {
-    "id": "mk-4338-junction-night",
-    "mixkit": 4338,
-    "scene": "street, night",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "person"
-    ],
-    "security": true
-  },
-  {
-    "id": "mk-4338-junction-night--cctv",
-    "mixkit": 4338,
-    "scene": "street, night, security copy",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "person"
-    ],
-    "security": true,
-    "base": "mk-4338-junction-night"
   },
   {
     "id": "mk-61-crossing-high-angle",
@@ -163,69 +90,6 @@
     ],
     "security": true,
     "base": "mk-61-crossing-high-angle"
-  },
-  {
-    "id": "mk-2013-crosswalk-night",
-    "mixkit": 2013,
-    "scene": "street, night",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "person"
-    ]
-  },
-  {
-    "id": "mk-4251-las-vegas-avenue",
-    "mixkit": 4251,
-    "scene": "street",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus",
-      "person"
-    ],
-    "security": true
-  },
-  {
-    "id": "mk-4251-las-vegas-avenue--cctv",
-    "mixkit": 4251,
-    "scene": "street, security copy",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus",
-      "person"
-    ],
-    "security": true,
-    "base": "mk-4251-las-vegas-avenue"
-  },
-  {
-    "id": "mk-4331-rainy-night-traffic",
-    "mixkit": 4331,
-    "scene": "street, rain, night",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "truck",
-      "bus",
-      "person"
-    ]
-  },
-  {
-    "id": "mk-4231-tokyo-walk",
-    "mixkit": 4231,
-    "scene": "street, pedestrians",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "person"
-    ]
   },
   {
     "id": "mk-4272-traffic-light",
@@ -257,7 +121,9 @@
       "line": {
         "person": 5
       }
-    }
+    },
+    "type": "street",
+    "checked": "hand-counted twice over the full clip"
   },
   {
     "id": "mk-4272-traffic-light--cctv",
@@ -290,6 +156,8 @@
         "person": 5
       }
     },
+    "type": "street",
+    "checked": "hand-counted twice over the full clip",
     "base": "mk-4272-traffic-light"
   },
   {
@@ -330,7 +198,9 @@
       "line": {
         "person": 9
       }
-    }
+    },
+    "type": "street",
+    "checked": "hand-counted twice over the full clip"
   },
   {
     "id": "mk-4169-building-walkers--cctv",
@@ -360,6 +230,8 @@
         "person": 9
       }
     },
+    "type": "street",
+    "checked": "hand-counted twice over the full clip",
     "base": "mk-4169-building-walkers"
   },
   {
@@ -373,47 +245,6 @@
       "person",
       "bicycle"
     ]
-  },
-  {
-    "id": "mk-3429-trolleybus-night",
-    "mixkit": 3429,
-    "scene": "street, night",
-    "start": 0,
-    "end": 20,
-    "classes": [
-      "car",
-      "bus",
-      "person"
-    ]
-  },
-  {
-    "id": "px-32803390-car-park-entrance",
-    "pexels": 32803390,
-    "scene": "car park entrance",
-    "classes": [
-      "car",
-      "truck",
-      "bus",
-      "person"
-    ],
-    "start": 0,
-    "end": 20,
-    "security": true
-  },
-  {
-    "id": "px-32803390-car-park-entrance--cctv",
-    "pexels": 32803390,
-    "scene": "car park entrance, security copy",
-    "classes": [
-      "car",
-      "truck",
-      "bus",
-      "person"
-    ],
-    "start": 0,
-    "end": 20,
-    "security": true,
-    "base": "px-32803390-car-park-entrance"
   },
   {
     "id": "px-2980656-london-traffic",
@@ -476,7 +307,9 @@
       "line": {
         "person": 1
       }
-    }
+    },
+    "type": "street",
+    "checked": "hand-counted twice over the full clip"
   },
   {
     "id": "px-36149368-chongqing-street--cctv",
@@ -509,195 +342,217 @@
         "person": 1
       }
     },
+    "type": "street",
+    "checked": "hand-counted twice over the full clip",
     "base": "px-36149368-chongqing-street"
   },
   {
-    "id": "px-12774361-highway-high-angle",
-    "pexels": 12774361,
-    "scene": "highway, high angle",
-    "classes": [
-      "car",
-      "truck",
-      "bus"
-    ],
-    "start": 0,
-    "end": 20,
-    "security": true
-  },
-  {
-    "id": "px-12774361-highway-high-angle--cctv",
-    "pexels": 12774361,
-    "scene": "highway, high angle, security copy",
-    "classes": [
-      "car",
-      "truck",
-      "bus"
-    ],
-    "start": 0,
-    "end": 20,
-    "security": true,
-    "base": "px-12774361-highway-high-angle"
-  },
-  {
-    "id": "px-35330813-night-intersection",
-    "pexels": 35330813,
-    "scene": "intersection, night",
-    "classes": [
-      "car",
-      "truck",
-      "bus",
-      "person"
-    ],
-    "start": 0,
-    "end": 20,
-    "security": true
-  },
-  {
-    "id": "px-35330813-night-intersection--cctv",
-    "pexels": 35330813,
-    "scene": "intersection, night, security copy",
-    "classes": [
-      "car",
-      "truck",
-      "bus",
-      "person"
-    ],
-    "start": 0,
-    "end": 20,
-    "security": true,
-    "base": "px-35330813-night-intersection"
-  },
-  {
-    "id": "px-3700915-subway-escalator",
-    "pexels": 3700915,
-    "scene": "escalator, high angle",
-    "classes": [
-      "person"
-    ],
-    "start": 0,
-    "end": 20,
-    "security": true
-  },
-  {
-    "id": "px-3700915-subway-escalator--cctv",
-    "pexels": 3700915,
-    "scene": "escalator, high angle, security copy",
-    "classes": [
-      "person"
-    ],
-    "start": 0,
-    "end": 20,
-    "security": true,
-    "base": "px-3700915-subway-escalator"
-  },
-  {
-    "id": "meva-g421-5min",
+    "id": "meva-g436-cars-20min",
     "parts": [
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-15-01.10-20-01.school.G421.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-20-01.10-25-01.school.G421.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-25-01.10-30-01.school.G421.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-30-01.10-35-01.school.G421.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-35-01.10-40-01.school.G421.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-40-01.10-45-01.school.G421.r13.avi"
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.10-55-00.11-00-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-00-00.11-05-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-05-00.11-10-00.hospital.G436.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-10-00.11-15-00.hospital.G436.r13.avi"
     ],
-    "rawId": "meva-g421-30min-raw",
-    "scene": "real security camera, indoor school lobby, 5 minutes",
-    "start": 600,
-    "end": 900,
-    "crf": 24,
-    "sheetEvery": 10,
-    "motionEvery": 5,
+    "scene": "security camera, hospital driveway checkpoint, March morning, 20 minutes",
+    "start": 0,
+    "end": 1200,
+    "lines": [
+      {
+        "name": "drive",
+        "a": {
+          "x": 0.3,
+          "y": 0.55
+        },
+        "b": {
+          "x": 0.72,
+          "y": 0.55
+        }
+      }
+    ],
+    "truth": {
+      "drive": {
+        "vehicle": 18
+      }
+    },
     "page": "https://mevadata.org",
     "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
     "classes": [
       "car",
       "truck",
       "bus",
-      "person"
-    ]
-  },
-  {
-    "id": "meva-g421-30min",
-    "parts": [
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-15-01.10-20-01.school.G421.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-20-01.10-25-01.school.G421.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-25-01.10-30-01.school.G421.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-30-01.10-35-01.school.G421.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-35-01.10-40-01.school.G421.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-40-01.10-45-01.school.G421.r13.avi"
+      "motorcycle"
     ],
-    "rawId": "meva-g421-30min-raw",
-    "scene": "real security camera, indoor school lobby, 30 minutes unedited",
-    "start": 0,
-    "end": 1800,
-    "crf": 28,
+    "security": false,
+    "crf": 26,
     "sheetEvery": 60,
     "motionEvery": 30,
-    "models": [
-      "everyday"
-    ],
-    "page": "https://mevadata.org",
-    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
-    "classes": [
-      "car",
-      "truck",
-      "bus",
-      "person"
-    ]
+    "type": "entrance",
+    "checked": "counted twice over the full clip; disagreements settled from frames"
   },
   {
-    "id": "meva-g436-5min",
+    "id": "meva-g436-may18-1035",
     "parts": [
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-00-00.10-05-00.hospital.G436.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-05-00.10-10-00.hospital.G436.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-10-00.10-15-00.hospital.G436.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-15-00.10-20-00.hospital.G436.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-20-00.10-25-00.hospital.G436.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-25-00.10-30-00.hospital.G436.r13.avi"
+      "https://mevadata-public-01.s3.amazonaws.com/drop-5-mevid/2018-05-18.10-35-06.10-40-06.hospital.G436.r13.avi"
     ],
-    "rawId": "meva-g436-30min-raw",
-    "scene": "real security camera, hospital driveway, 5 minutes",
+    "scene": "security camera, hospital driveway, May, 5 minutes",
     "start": 0,
     "end": 300,
+    "lines": [
+      {
+        "name": "drive",
+        "a": {
+          "x": 0.3,
+          "y": 0.55
+        },
+        "b": {
+          "x": 0.72,
+          "y": 0.55
+        }
+      }
+    ],
+    "truth": {
+      "drive": {
+        "vehicle": 12
+      }
+    },
+    "page": "https://mevadata.org",
+    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "motorcycle"
+    ],
+    "security": false,
     "crf": 24,
     "sheetEvery": 10,
     "motionEvery": 5,
-    "page": "https://mevadata.org",
-    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
-    "classes": [
-      "car",
-      "truck",
-      "bus",
-      "person"
-    ]
+    "type": "entrance",
+    "checked": "counted twice over the full clip; disagreements settled from frames"
   },
   {
-    "id": "meva-g436-30min",
+    "id": "meva-g436-may18-1100",
     "parts": [
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-00-00.10-05-00.hospital.G436.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-05-00.10-10-00.hospital.G436.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-10-00.10-15-00.hospital.G436.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-15-00.10-20-00.hospital.G436.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-20-00.10-25-00.hospital.G436.r13.avi",
-      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/10/2018-03-07.10-25-00.10-30-00.hospital.G436.r13.avi"
+      "https://mevadata-public-01.s3.amazonaws.com/drop-5-mevid/2018-05-18.11-00-06.11-05-06.hospital.G436.r13.avi"
     ],
-    "rawId": "meva-g436-30min-raw",
-    "scene": "real security camera, hospital driveway, 30 minutes unedited",
+    "scene": "security camera, hospital driveway, May, 5 minutes, two recorder glitches",
     "start": 0,
-    "end": 1800,
-    "crf": 28,
-    "sheetEvery": 60,
-    "motionEvery": 30,
-    "models": [
-      "everyday"
+    "end": 300,
+    "lines": [
+      {
+        "name": "drive",
+        "a": {
+          "x": 0.3,
+          "y": 0.55
+        },
+        "b": {
+          "x": 0.72,
+          "y": 0.55
+        }
+      }
     ],
+    "truth": {
+      "drive": {
+        "vehicle": 7
+      }
+    },
     "page": "https://mevadata.org",
     "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
     "classes": [
       "car",
       "truck",
       "bus",
-      "person"
-    ]
+      "motorcycle"
+    ],
+    "security": false,
+    "crf": 24,
+    "sheetEvery": 10,
+    "motionEvery": 5,
+    "type": "entrance",
+    "checked": "counted twice over the full clip; disagreements settled from frames"
+  },
+  {
+    "id": "meva-g436-may18-1110",
+    "parts": [
+      "https://mevadata-public-01.s3.amazonaws.com/drop-5-mevid/2018-05-18.11-10-06.11-15-06.hospital.G436.r13.avi"
+    ],
+    "scene": "security camera, hospital driveway, May, 5 minutes",
+    "start": 0,
+    "end": 300,
+    "lines": [
+      {
+        "name": "drive",
+        "a": {
+          "x": 0.3,
+          "y": 0.55
+        },
+        "b": {
+          "x": 0.72,
+          "y": 0.55
+        }
+      }
+    ],
+    "truth": {
+      "drive": {
+        "vehicle": 6
+      }
+    },
+    "page": "https://mevadata.org",
+    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "motorcycle"
+    ],
+    "security": false,
+    "crf": 24,
+    "sheetEvery": 10,
+    "motionEvery": 5,
+    "type": "entrance",
+    "checked": "counted twice over the full clip; disagreements settled from frames"
+  },
+  {
+    "id": "meva-g475-ir-10min",
+    "parts": [
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-00-00.11-05-00.bus.G475.r13.avi",
+      "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-07/11/2018-03-07.11-05-00.11-09-59.bus.G475.r13.avi"
+    ],
+    "scene": "thermal security camera, 352x240 road, 10 minutes",
+    "start": 0,
+    "end": 599,
+    "lines": [
+      {
+        "name": "road",
+        "a": {
+          "x": 0.5,
+          "y": 0.3
+        },
+        "b": {
+          "x": 0.5,
+          "y": 0.6
+        }
+      }
+    ],
+    "truth": {
+      "road": {
+        "vehicle": 12
+      }
+    },
+    "page": "https://mevadata.org",
+    "credit": "MEVA dataset, Kitware Inc. and IARPA, CC BY 4.0",
+    "classes": [
+      "car",
+      "truck",
+      "bus",
+      "motorcycle"
+    ],
+    "security": false,
+    "crf": 24,
+    "sheetEvery": 20,
+    "motionEvery": 10,
+    "type": "security-ir",
+    "checked": "counted twice over the full clip; disagreements settled from frames"
   }
 ]
