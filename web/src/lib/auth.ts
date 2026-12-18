@@ -25,6 +25,7 @@ export const enabledSocialProviders = (): string[] => Object.keys(socialProvider
 export const auth = betterAuth({
   appName: "Tallyframe",
   baseURL: env().PUBLIC_URL,
+  trustedOrigins: env().EXTRA_ORIGINS.split(",").map((o) => o.trim()).filter(Boolean),
   secret: env().SECRET_KEY,
   database: drizzleAdapter(db, { provider: "pg", schema }),
   advanced: {

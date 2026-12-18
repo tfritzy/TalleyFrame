@@ -3,6 +3,7 @@ import { z } from "zod";
 const schema = z.object({
   APP_ENV: z.enum(["development", "test", "qa", "production"]).default("development"),
   PUBLIC_URL: z.string().url().default("http://localhost:3000"),
+  EXTRA_ORIGINS: z.string().default(""),
   DATABASE_URL: z.string().default("postgresql://postgres:postgres@localhost:5432/tallyframe"),
   SECRET_KEY: z.string().default("development-only-secret-change-me-0123456789"),
   STORAGE: z.enum(["r2", "local"]).optional(),
