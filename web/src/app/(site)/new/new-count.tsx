@@ -594,6 +594,12 @@ export const NewCount = ({ providers, draftId, retry, sampleUrl }: Props) => {
             onFile={(f) => beginUpload(f)}
             note={session.isPending ? "" : signedIn ? (billing ? `You have ${formatMinutes(remaining)} of counting left.` : "") : undefined}
           />
+          <p className="text-sm text-gray-600">
+            Thermal, low-resolution, drone and moving-camera videos don&apos;t count well.{" "}
+            <Link href="/accuracy" className="text-accent hover:underline">
+              See what counts well and what doesn&apos;t
+            </Link>
+          </p>
         </div>
       </div>
     );

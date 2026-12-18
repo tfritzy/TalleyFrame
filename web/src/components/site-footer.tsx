@@ -25,6 +25,7 @@ export const SiteFooter = () => (
         <ul className="mt-2 space-y-2 text-gray-600">
           <li><Link href="/pricing" className="hover:text-gray-900">Pricing</Link></li>
           <li><Link href="/faq" className="hover:text-gray-900">FAQ</Link></li>
+          <li><Link href="/accuracy" className="hover:text-gray-900">What counts well</Link></li>
           <li><Link href="/docs/api" className="hover:text-gray-900">API</Link></li>
           <li><a href="https://github.com/tfritzy/TalleyFrame" className="hover:text-gray-900">Source code</a></li>
         </ul>

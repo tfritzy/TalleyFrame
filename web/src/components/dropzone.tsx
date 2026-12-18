@@ -2,6 +2,7 @@
 
 import { useRef, useState, type DragEvent } from "react";
 import { buttonClass } from "./ui";
+import Link from "next/link";
 
 interface Props {
   onFile: (file: File) => void;
@@ -94,6 +95,11 @@ const TIPS = (
     <li>Keep the whole road, path or doorway in view.</li>
     <li>Daylight works best. Night footage needs good lighting.</li>
     <li>Straight-down drone or aerial footage isn&apos;t supported.</li>
+    <li>
+      <Link href="/accuracy" className="text-accent hover:underline">
+        See what counts well and what doesn&apos;t
+      </Link>
+    </li>
   </ul>
 );
 
