@@ -10,3 +10,6 @@
 - No `export default` in TypeScript except where Next.js requires it; use `export const`.
 - No explanatory comments.
 - Never cast to `any`.
+
+## Working with Tyler
+- When asking Tyler to run something (a workflow, a page, a setting), always include the direct link to it.
