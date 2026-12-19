@@ -51,7 +51,7 @@ export const UploadProgress = ({ name, sent, total, estimate, error, onCancel, o
   const shown = Math.min(sent, total);
   const fraction = total > 0 ? shown / total : 0;
   const percent = Math.min(100, Math.floor(fraction * 100));
-  const finishing = !error && total > 0 && sent >= total;
+  const finishing = !error && total > 0 && sent >= total * 0.999;
   const left = useTimeLeft(sent, total);
 
   return (
