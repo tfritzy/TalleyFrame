@@ -41,5 +41,14 @@
     "conf": 0.25,
     "tracker": "trackers-bytetrack",
     "group": "detector"
+  },
+  {
+    "name": "rfdetr-large",
+    "model": "rfdetr-large",
+    "imgsz": 704,
+    "fps": 10,
+    "conf": 0.25,
+    "tracker": "trackers-bytetrack",
+    "group": "detector"
   }
 ]

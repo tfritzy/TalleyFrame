@@ -136,9 +136,10 @@ def fetch_rfdetr_weights() -> None:
 
     Path("/weights/rfdetr").mkdir(parents=True, exist_ok=True)
     os.environ["RF_HOME"] = "/weights/rfdetr"
-    from rfdetr import RFDETRMedium
+    from rfdetr import RFDETRLarge, RFDETRMedium
 
     RFDETRMedium()
+    RFDETRLarge()
 
 
 bench_image = (

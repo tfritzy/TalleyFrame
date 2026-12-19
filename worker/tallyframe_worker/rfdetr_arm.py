@@ -11,9 +11,9 @@ _models: dict[str, object] = {}
 
 def load_rfdetr(name: str):
     if name not in _models:
-        from rfdetr import RFDETRMedium, RFDETRSmall
+        from rfdetr import RFDETRLarge, RFDETRMedium, RFDETRSmall
 
-        loader = {"rfdetr-medium": RFDETRMedium, "rfdetr-small": RFDETRSmall}[name]
+        loader = {"rfdetr-medium": RFDETRMedium, "rfdetr-small": RFDETRSmall, "rfdetr-large": RFDETRLarge}[name]
         model = loader()
         try:
             model.optimize_for_inference()
