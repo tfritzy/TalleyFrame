@@ -430,6 +430,7 @@ const workerEvent = z.discriminatedUnion("event", [
     objects: z.number().int().nonnegative(),
     seconds: z.number().nonnegative().optional(),
     detectSeconds: z.number().nonnegative().optional(),
+    details: z.object({ asked: z.number(), answered: z.number(), cost: z.number() }).nullish(),
   }),
   z.object({ event: z.literal("failed"), error: z.string().max(500), detail: z.string().max(1000).optional() }),
 ]);
@@ -477,7 +478,7 @@ export const handleWorkerEvent = async (id: string, token: string | null, raw: u
     .where(and(eq(job.id, id), inArray(job.status, ["queued", "running"])))
     .returning();
   if (!done) return;
-  console.info(`job ${id} done in ${body.seconds ?? "?"}s (detect ${body.detectSeconds ?? "?"}s) for ${row.durationSeconds}s of video`);
+  console.info(`job ${id} done in ${body.seconds ?? "?"}s (detect ${body.detectSeconds ?? "?"}s) for ${row.durationSeconds}s of video${body.details ? `, details ${body.details.answered}/${body.details.asked} for $${body.details.cost}` : ""}`);
   await track("count_finished", ownerOf2(done), { objects: body.objects, seconds: Math.round(body.seconds ?? 0) });
   await notifyDone(done);
 };

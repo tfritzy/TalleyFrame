@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 import urllib.request
 from dataclasses import dataclass, field
@@ -296,6 +297,20 @@ def detect(
     }
 
 
+def describe_in_background(path: Path, tracks: dict, start: float) -> threading.Thread:
+    from .details import describe
+
+    def run() -> None:
+        try:
+            tracks["details"] = describe(path, tracks, start)
+        except Exception as error:
+            print(f"details failed: {error!r}", flush=True)
+
+    thread = threading.Thread(target=run, daemon=True)
+    thread.start()
+    return thread
+
+
 def count(payload: dict, report: Report) -> dict:
     started = time.monotonic()
     work = Path(tempfile.mkdtemp(prefix="tallyframe-"))
@@ -313,10 +328,12 @@ def count(payload: dict, report: Report) -> dict:
         tracks = detect(source, payload["model"], payload["classes"], payload.get("detail", "standard"), start, end, report)
         detect_seconds = time.monotonic() - started
         report("encoding", 0)
+        details = describe_in_background(source, tracks, start)
         preview = work / "preview.mp4"
         cap, fps, _ = open_video(source)
         cap.release()
         make_preview(source, preview, start, end, fps)
+        details.join()
         poster = work / "poster.jpg"
         make_poster(preview, poster)
         tracks_path = work / "tracks.json.gz"
@@ -332,6 +349,7 @@ def count(payload: dict, report: Report) -> dict:
             "height": tracks["height"],
             "duration": tracks["duration"],
             "objects": len(tracks["tracks"]),
+            "details": tracks.get("details"),
             "seconds": round(time.monotonic() - started, 2),
             "detectSeconds": round(detect_seconds, 2),
         }
@@ -474,8 +492,10 @@ def count_part(payload: dict, start: float, end: float) -> dict:
             ]
         )
         tracks = detect(local, payload["model"], payload["classes"], detail, 0, None, lambda _s, _p: None)
+        details = describe_in_background(local, tracks, 0)
         preview = work / "preview.mp4"
         make_preview(local, preview, 0, None, fps, height=540, crf=28)
+        details.join()
         return {"start": start, "tracks": tracks, "preview": preview.read_bytes()}
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -513,6 +533,7 @@ def assemble(payload: dict, parts: list[dict], report: Report, started: float) -
             "height": tracks["height"],
             "duration": tracks["duration"],
             "objects": len(tracks["tracks"]),
+            "details": tracks.get("details"),
             "seconds": round(time.monotonic() - started, 2),
             "detectSeconds": round(time.monotonic() - started, 2),
         }

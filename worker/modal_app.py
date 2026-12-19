@@ -35,16 +35,17 @@ base_image = (
 image = base_image.add_local_python_source("tallyframe_worker")
 
 app = modal.App(APP_NAME, image=image)
+details_secret = modal.Secret.from_dict({"OPEN_ROUTER_API_KEY": os.environ.get("OPEN_ROUTER_API_KEY", "")})
 
 
-@app.function(gpu=GPU, cpu=4.0, memory=8192, timeout=6 * 60 * 60, max_containers=MAX_CONTAINERS, scaledown_window=60, retries=0)
+@app.function(gpu=GPU, cpu=4.0, memory=8192, timeout=6 * 60 * 60, max_containers=MAX_CONTAINERS, scaledown_window=60, retries=0, secrets=[details_secret])
 def count(payload: dict) -> dict | None:
     from tallyframe_worker.callback import run_job
 
     return run_job(payload)
 
 
-@app.function(gpu=GPU, cpu=4.0, memory=8192, timeout=3 * 60 * 60, max_containers=MAX_CONTAINERS, scaledown_window=60, retries=1)
+@app.function(gpu=GPU, cpu=4.0, memory=8192, timeout=3 * 60 * 60, max_containers=MAX_CONTAINERS, scaledown_window=60, retries=1, secrets=[details_secret])
 def count_part(payload: dict, start: float, end: float) -> dict:
     from tallyframe_worker.pipeline import count_part as run
 

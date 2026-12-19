@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { describeDetails } from "@/lib/core/details";
 import { crossingKey, directionAngle, videoTime, type CountEvent, type LineRegion, type Region, type Tracks } from "@/lib/core/counting";
 import { capitalize, countOf, plural } from "@/lib/core/text";
 import { DirectionArrow, directionWords } from "../direction-arrow";
@@ -98,6 +99,7 @@ export const CrossingList = ({ events, regions, tracks, aspect, time, removed, v
                       </span>
                     )}
                   </span>
+                  {!gone && e.details && describeDetails(e.details) && <span className="block truncate text-xs text-gray-600">{describeDetails(e.details)}</span>}
                   {gone && <span className="block text-xs text-gray-500 no-underline">Removed, not in the totals</span>}
                 </span>
                 <span className="tabular shrink-0 text-gray-600">{videoTime(e.t)}</span>

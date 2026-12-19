@@ -80,7 +80,10 @@ const combine = (keep: Track, extra: Track[]): Track => {
       label = l;
     }
   }
-  return { id: keep.id, label, t: keys.map((k) => k / 1000), b: keys.flatMap((k) => points.get(k) ?? []) };
+  const described = [keep, ...extra].filter((tr) => tr.d).sort((x, y) => Number(Boolean(x.d?.junk)) - Number(Boolean(y.d?.junk)) || y.t.length - x.t.length);
+  const merged: Track = { id: keep.id, label, t: keys.map((k) => k / 1000), b: keys.flatMap((k) => points.get(k) ?? []) };
+  if (described[0]?.d) merged.d = described[0].d;
+  return merged;
 };
 
 const groups = (n: number, pairs: [number, number][]): number[][] => {

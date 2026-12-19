@@ -1,4 +1,5 @@
 import { cleanTracks } from "./clean-tracks";
+import { tagWord, tagsOf, wordFor } from "./details";
 import { capitalize, countOf, plural } from "./text";
 
 export interface Point {
@@ -25,11 +26,14 @@ export interface AreaRegion {
 
 export type Region = LineRegion | AreaRegion;
 
+export type TrackDetails = Record<string, string | boolean>;
+
 export interface Track {
   id: number;
   label: number;
   t: number[];
   b: number[];
+  d?: TrackDetails;
 }
 
 export interface Tracks {
@@ -52,6 +56,7 @@ export interface CountEvent {
   regionId: string | null;
   kind: EventKind;
   heading?: number;
+  details?: TrackDetails;
 }
 
 export interface DirectionCounts {
@@ -283,7 +288,7 @@ export const areaVisits = (area: AreaRegion, track: Track): AreaVisit[] => {
   return visits;
 };
 
-const usable = (track: Track): boolean => track.t.length >= MIN_TRACK_POINTS;
+const usable = (track: Track): boolean => track.t.length >= MIN_TRACK_POINTS && !track.d?.junk;
 
 const MIN_MOVEMENT = 0.05;
 const EDGE = 0.03;
@@ -386,7 +391,7 @@ export const computeCounts = (input: Tracks, regions: Region[], removed: readonl
   for (const track of live) {
     const label = tracks.labels[track.label] ?? "object";
     totals[label] = (totals[label] ?? 0) + 1;
-    events.push({ t: track.t[0], trackId: track.id, label, regionId: null, kind: "seen" });
+    events.push({ t: track.t[0], trackId: track.id, label, regionId: null, kind: "seen", details: track.d });
   }
   const results: RegionResult[] = [];
   for (const region of regions) {
@@ -404,7 +409,7 @@ export const computeCounts = (input: Tracks, regions: Region[], removed: readonl
           if (c.direction === "forward") forward++;
           else backward++;
           headings[c.direction].push(c.heading);
-          events.push({ t: c.t, trackId: track.id, label, regionId: region.id, kind: c.direction, heading: Math.round(c.heading) });
+          events.push({ t: c.t, trackId: track.id, label, regionId: region.id, kind: c.direction, heading: Math.round(c.heading), details: track.d });
         }
       }
       results.push({
@@ -439,7 +444,7 @@ export const computeCounts = (input: Tracks, regions: Region[], removed: readonl
           changes.push({ t: v.enter, delta: 1 }, { t: v.exit, delta: -1 });
           if (v.enteredFromOutside) {
             entered++;
-            events.push({ t: v.enter, trackId: track.id, label, regionId: region.id, kind: "entered" });
+            events.push({ t: v.enter, trackId: track.id, label, regionId: region.id, kind: "entered", details: track.d });
           }
         }
       }
@@ -596,13 +601,23 @@ export const eventsCsv = (results: CountResults, regions: Region[], options: Clo
   const header = ["video_time", "seconds"];
   if (options.start) header.push("clock_time", "timestamp_utc");
   header.push("object", "object_id", "line_or_area", "event");
-  const rows = [header];
   const counted = regions.length > 0 ? results.events.filter((e) => e.kind !== "seen") : results.events;
+  const described = counted.some((e) => e.details);
+  if (described) header.push("type", "color", "also");
+  const rows = [header];
   for (const e of counted) {
     const region = e.regionId ? byId.get(e.regionId) : undefined;
     const row = [videoTime(e.t), e.t.toFixed(2)];
     if (options.start) row.push(clockTime(e.t, options) ?? "", isoAt(e.t, options.start));
     row.push(e.label, String(e.trackId), region ? region.name : "whole frame", eventLabel(e.kind, region, e.heading));
+    if (described) {
+      const d = e.details ?? {};
+      row.push(
+        typeof d.kind === "string" ? wordFor("kind", d.kind) : "",
+        typeof d.color === "string" ? wordFor("color", d.color) : "",
+        [typeof d.moving === "string" ? wordFor("moving", d.moving) : "", ...tagsOf(d).map(tagWord)].filter(Boolean).join("; "),
+      );
+    }
     rows.push(row);
   }
   return rows.map((r) => r.map(csvCell).join(",")).join("\n") + "\n";

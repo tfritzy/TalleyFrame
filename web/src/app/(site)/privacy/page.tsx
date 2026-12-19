@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Privacy policy", description: "What 
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy policy" updated="December 17, 2026">
+    <LegalPage title="Privacy policy" updated="December 19, 2026">
       <p>This page explains what Tallyframe collects, why, who helps us run the service, and how long we keep things.</p>
 
       <h2>What we collect</h2>
@@ -30,6 +30,7 @@ export default function PrivacyPage() {
         <li>Railway runs our website and database.</li>
         <li>Cloudflare stores your video files and protects the site.</li>
         <li>Modal runs the computers that count your video.</li>
+        <li>OpenRouter and TypeSafe get small still crops of each vehicle and person, to describe them, like a white SUV or a child on a bike.</li>
         <li>Stripe handles payments.</li>
         <li>Resend sends our emails.</li>
         <li>Google and GitHub, if you choose to sign in with them.</li>

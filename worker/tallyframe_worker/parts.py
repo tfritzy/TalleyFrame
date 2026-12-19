@@ -25,8 +25,11 @@ def merge(parts: list[dict], trim_start: float) -> dict:
     colour_total = 0.0
     colour_weight = 0.0
     duration = 0.0
+    details = {"asked": 0, "answered": 0, "cost": 0.0}
     for index, part in enumerate(ordered):
         data = part["tracks"]
+        for k in details:
+            details[k] += (data.get("details") or {}).get(k, 0)
         offset = part["start"] - trim_start
         remap = []
         for name in data["labels"]:
@@ -34,14 +37,15 @@ def merge(parts: list[dict], trim_start: float) -> dict:
                 labels.append(name)
             remap.append(labels.index(name))
         for track in data["tracks"]:
-            tracks.append(
-                {
-                    "id": index * ID_STRIDE + int(track["id"]),
-                    "label": remap[track["label"]],
-                    "t": [round(t + offset, 3) for t in track["t"]],
-                    "b": track["b"],
-                }
-            )
+            merged = {
+                "id": index * ID_STRIDE + int(track["id"]),
+                "label": remap[track["label"]],
+                "t": [round(t + offset, 3) for t in track["t"]],
+                "b": track["b"],
+            }
+            if "d" in track:
+                merged["d"] = track["d"]
+            tracks.append(merged)
         weight = float(data.get("duration") or 0)
         duration = max(duration, offset + weight)
         footage = data.get("footage") or {}
@@ -63,4 +67,5 @@ def merge(parts: list[dict], trim_start: float) -> dict:
             "saturation": round(colour_total / colour_weight, 1) if colour_weight else None,
         },
         "tracks": tracks,
+        "details": {**details, "cost": round(details["cost"], 5)},
     }

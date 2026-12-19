@@ -27,6 +27,7 @@ import { RegionList } from "../region-list";
 import { lineColors, regionColor } from "../region-colors";
 import { buttonClass, cardClass, inputClass } from "../ui";
 import { CrossingList } from "./crossing-list";
+import { DetailsCard } from "./details-card";
 import { DirectionRows, LineFrame } from "./direction-summary";
 import { Timeline } from "./timeline";
 
@@ -658,6 +659,8 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
       </div>
 
       <div className={`${cardClass} p-5 md:hidden`}>{whenCard}</div>
+
+      <DetailsCard events={results.events.filter((e) => (regions.length > 0 ? e.kind !== "seen" : true))} />
 
       {table && tableBin && (
         <section aria-labelledby="over-time" className={`${cardClass} p-5`}>

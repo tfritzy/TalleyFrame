@@ -61,7 +61,7 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install ultralytics==8.4.244 "lap>=0.5.12" git+https://github.com/ultralytics/CLIP.git pytest
+      - run: pip install ultralytics==8.4.244 "lap>=0.5.12" pytest
       - uses: actions/cache@v4
         with:
           path: .weights
@@ -110,6 +110,8 @@ jobs:
       - run: pip install modal
       - name: Deploy GPU worker to Modal
         working-directory: worker
+        env:
+          OPEN_ROUTER_API_KEY: ${{ secrets.OPEN_ROUTER_API_KEY }}
         run: |
           export MODAL_MAX_CONTAINERS="${MODAL_MAX_CONTAINERS:-$([ "$TARGET" = qa ] && echo 1 || echo 4)}"
           modal deploy modal_app.py
