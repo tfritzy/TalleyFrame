@@ -22,6 +22,7 @@ export interface Charge {
   freeTenths: number;
   paidTenths: number;
   cents: number;
+  leftoverTenths: number;
 }
 
 export const multiplierFor = (detail: Detail): number => (detail === "high" ? HIGH_ACCURACY_MULTIPLIER : 1);
@@ -36,10 +37,15 @@ export const quote = (durationSeconds: number, detail: Detail): Quote => {
 export const centsFor = (paidTenths: number): number =>
   paidTenths <= 0 ? 0 : Math.max(MIN_CHARGE_CENTS, Math.ceil(((paidTenths / 10) * CENTS_PER_HOUR) / 60 - 1e-9));
 
+export const tenthsBought = (cents: number): number => Math.floor((cents * 60 * 10) / CENTS_PER_HOUR + 1e-9);
+
+export const leftoverFor = (cents: number, paidTenths: number): number => (cents > 0 ? Math.max(0, tenthsBought(cents) - paidTenths) : 0);
+
 export const chargeFor = (billableTenths: number, freeTenthsLeft: number): Charge => {
   const freeTenths = Math.max(0, Math.min(freeTenthsLeft, billableTenths));
   const paidTenths = billableTenths - freeTenths;
-  return { freeTenths, paidTenths, cents: centsFor(paidTenths) };
+  const cents = centsFor(paidTenths);
+  return { freeTenths, paidTenths, cents, leftoverTenths: leftoverFor(cents, paidTenths) };
 };
 
 export const formatCents = (cents: number): string =>

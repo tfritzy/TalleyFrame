@@ -22,7 +22,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: "How much does it cost?",
-    a: "Your first hour of video each month is free. After that, counting costs $2 per hour of video, paid when you start a count. There's no subscription. A count can cover up to 24 hours of video.",
+    a: "Your first hour of video each month is free. After that, counting costs $2 per hour of video, paid when you start a count. The smallest charge is $1, and any minutes it covers that your video doesn't use stay on your account for your next count. There's no subscription. A count can cover up to 24 hours of video.",
   },
   {
     q: "How is the length of a video counted?",

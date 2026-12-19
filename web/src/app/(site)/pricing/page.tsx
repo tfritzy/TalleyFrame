@@ -57,7 +57,7 @@ export default function PricingPage() {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-sm text-gray-600">Smallest charge: $1</p>
+        <p className="mt-3 text-sm text-gray-600">Smallest charge: $1. Minutes you don’t use stay on your account.</p>
       </section>
 
       <section className="mx-auto mt-14 max-w-3xl">

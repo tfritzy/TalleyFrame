@@ -20,7 +20,7 @@ import {
   type Tracks,
 } from "@/lib/core/counting";
 import { cleanTracks } from "@/lib/core/clean-tracks";
-import { GUEST_RETENTION_HOURS, MAX_COUNT_SECONDS, RETENTION_DAYS, chargeFor, formatDuration, formatMinutes, quote, type Detail } from "@/lib/core/plans";
+import { GUEST_RETENTION_HOURS, MAX_COUNT_SECONDS, RETENTION_DAYS, chargeFor, formatDuration, formatMinutes, leftoverFor, quote, type Detail } from "@/lib/core/plans";
 import { planTargets, viewOf } from "@/lib/core/targets";
 import { capitalize, countOf, plural } from "@/lib/core/text";
 import { ownerOf, type Actor, type Owner, type UserActor } from "./actor";
@@ -156,7 +156,11 @@ export const startCount = async (actor: UserActor, id: string, raw: unknown): Pr
     const allowance = await allowanceFor(cust, tx);
     const free = allowance.unlimited ? locked.billableTenths : allowance.remainingTenths + allowance.extraTenths;
     const charge = chargeFor(locked.billableTenths, free);
-    if (charge.cents > 0) return { row: locked, charge: chargeFor(locked.billableTenths, allowance.unlimited ? locked.billableTenths : allowance.remainingTenths) };
+    if (charge.cents > 0) {
+      const planTenths = Math.min(allowance.remainingTenths, locked.billableTenths);
+      const extraUsed = Math.min(allowance.extraTenths, locked.billableTenths - planTenths);
+      return { row: locked, charge, planTenths, extraUsed };
+    }
     const planTenths = allowance.unlimited ? 0 : Math.min(allowance.remainingTenths, locked.billableTenths);
     const extraTenths = allowance.unlimited ? 0 : locked.billableTenths - planTenths;
     if (extraTenths > 0) {
@@ -179,21 +183,22 @@ export const startCount = async (actor: UserActor, id: string, raw: unknown): Pr
       })
       .where(eq(job.id, id))
       .returning();
-    return { row, charge };
+    return { row, charge, planTenths, extraUsed: extraTenths };
   });
   if (prepared.charge.cents === 0) {
     await track("count_started", ownerOf(actor), { billing: "plan", minutes: prepared.row.billableTenths / 10, model: prepared.row.model });
     return { job: await dispatch(prepared.row) };
   }
   const { charge } = prepared;
-  const description =
+  const counting =
     charge.freeTenths > 0
       ? `${formatMinutes(charge.paidTenths / 10)} of counting at $2 an hour, after ${formatMinutes(charge.freeTenths / 10)} free`
       : `${formatMinutes(charge.paidTenths / 10)} of counting at $2 an hour`;
+  const description = charge.leftoverTenths >= 10 ? `${counting}. The other ${formatMinutes(charge.leftoverTenths / 10)} stay on your account.` : counting;
   const checkout = await videoCheckout(actor, current.id, current.name, description, charge.cents);
   const [row] = await db
     .update(job)
-    .set({ status: "awaiting_payment", billing: "pay", amountCents: charge.cents, planTenths: charge.freeTenths, extraTenths: 0, stripeSessionId: checkout.id })
+    .set({ status: "awaiting_payment", billing: "pay", amountCents: charge.cents, planTenths: prepared.planTenths, extraTenths: prepared.extraUsed, stripeSessionId: checkout.id })
     .where(eq(job.id, current.id))
     .returning();
   await track("checkout_started", ownerOf(actor), { kind: "video", cents: charge.cents });
@@ -264,12 +269,24 @@ export const onVideoPaid = async (jobId: string, paymentIntentId: string | null,
     }
     return;
   }
+  await adjustBalance(row.userId, paidBalanceChange(row));
   await track("video_paid", ownerOf2(row), { cents: row.amountCents ?? 0 });
   await track("count_started", ownerOf2(row), { billing: "pay", minutes: row.billableTenths / 10, model: row.model });
   await dispatch(row);
 };
 
 const ownerOf2 = (row: JobRow): Owner => ({ userId: row.userId, guestId: row.guestId });
+
+export const paidBalanceChange = (row: Pick<JobRow, "amountCents" | "billableTenths" | "planTenths" | "extraTenths">): number =>
+  leftoverFor(row.amountCents ?? 0, row.billableTenths - row.planTenths - row.extraTenths) - row.extraTenths;
+
+const adjustBalance = async (userId: string | null, tenths: number): Promise<void> => {
+  if (!userId || tenths === 0) return;
+  await db
+    .update(customer)
+    .set({ extraTenths: sql`greatest(0, ${customer.extraTenths} + ${tenths})`, updatedAt: new Date() })
+    .where(eq(customer.userId, userId));
+};
 
 export const loadTracks = async (row: JobRow): Promise<Tracks | null> => {
   if (!row.tracksKey) return null;
@@ -403,6 +420,7 @@ export const failJob = async (row: JobRow, message: string): Promise<JobRow> => 
     try {
       await refundPayment(row.stripePaymentIntentId);
       await db.update(job).set({ refundedAt: new Date() }).where(eq(job.id, row.id));
+      await adjustBalance(row.userId, -paidBalanceChange(row));
       refund = "payment";
     } catch (error) {
       console.error("refund failed", error);

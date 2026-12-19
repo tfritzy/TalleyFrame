@@ -16,9 +16,10 @@ describe("quote", () => {
   });
 
   it("uses free minutes first and charges $2 an hour for the rest", () => {
-    expect(chargeFor(quote(35 * 60, "standard").billableTenths, 600)).toEqual({ freeTenths: 350, paidTenths: 0, cents: 0 });
-    expect(chargeFor(quote(3 * 3600, "standard").billableTenths, 600)).toEqual({ freeTenths: 600, paidTenths: 1200, cents: 400 });
-    expect(chargeFor(quote(5 * 60, "standard").billableTenths, 0).cents).toBe(100);
+    expect(chargeFor(quote(35 * 60, "standard").billableTenths, 600)).toEqual({ freeTenths: 350, paidTenths: 0, cents: 0, leftoverTenths: 0 });
+    expect(chargeFor(quote(3 * 3600, "standard").billableTenths, 600)).toEqual({ freeTenths: 600, paidTenths: 1200, cents: 400, leftoverTenths: 0 });
+    expect(chargeFor(quote(5 * 60, "standard").billableTenths, 0)).toEqual({ freeTenths: 0, paidTenths: 50, cents: 100, leftoverTenths: 250 });
+    expect(chargeFor(quote(31 * 60, "standard").billableTenths, 0)).toEqual({ freeTenths: 0, paidTenths: 310, cents: 104, leftoverTenths: 2 });
     expect(chargeFor(quote(24 * 3600, "standard").billableTenths, 0).cents).toBe(4800);
   });
 });

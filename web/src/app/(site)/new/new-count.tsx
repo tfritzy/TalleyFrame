@@ -499,8 +499,8 @@ export const NewCount = ({ providers, draftId, retry, preset = DEFAULT_PRESET }:
   const tooLong = span > MAX_COUNT_SECONDS + 0.5;
   const coversAll = unlimited || q.billableMinutes <= remaining + 1e-9;
   const charge = coversAll
-    ? { freeTenths: q.billableTenths, paidTenths: 0, cents: 0 }
-    : chargeFor(q.billableTenths, Math.round((billing ? billing.remainingMinutes : FREE_MONTHLY_MINUTES) * 10));
+    ? { freeTenths: q.billableTenths, paidTenths: 0, cents: 0, leftoverTenths: 0 }
+    : chargeFor(q.billableTenths, Math.round(remaining * 10));
   const needsPay = charge.cents > 0;
   const freeSeconds = Math.floor(((charge.freeTenths / 10) * 60) / q.multiplier);
 
@@ -773,8 +773,8 @@ export const NewCount = ({ providers, draftId, retry, preset = DEFAULT_PRESET }:
 
   const limitNote = (() => {
     if (!ready || !trim || !needsPay || tooLong) return null;
-    if (charge.freeTenths > 0) return `${formatMinutes(charge.freeTenths / 10)} free, then $2 per hour`;
-    return "Free hour used this month · $2 per hour";
+    const rate = charge.freeTenths > 0 ? `${formatMinutes(charge.freeTenths / 10)} free, then $2 per hour` : "Free hour used this month · $2 per hour";
+    return charge.leftoverTenths >= 10 ? `${rate} · ${formatMinutes(charge.leftoverTenths / 10)} kept for later` : rate;
   })();
 
   const mainChoice: "plan" | "pay" = needsPay ? "pay" : "plan";
