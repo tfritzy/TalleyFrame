@@ -16,7 +16,6 @@ export interface TargetPlan {
   classes: string[];
 }
 
-export const MAX_TARGETS = 10;
 export const MAX_TARGET_LENGTH = 60;
 export const EVERYTHING = "everything";
 
@@ -116,6 +115,10 @@ export const SUGGESTIONS: { label: string; value: string }[] = [
   { label: "Dogs", value: "dog" },
   { label: "Birds", value: "bird" },
   { label: "Boats", value: "boat" },
+  { label: "Cats", value: "cat" },
+  { label: "Trains", value: "train" },
+  { label: "Planes", value: "airplane" },
+  { label: "Suitcases", value: "suitcase" },
 ];
 
 export const normalize = (text: string): string =>
@@ -169,30 +172,14 @@ export const planTargets = (inputs: string[], view: CameraView = "side"): Target
     }
   }
   if (targets.length === 0) throw new Error("Add at least one thing to count.");
-  const allEveryday = targets.every((t) => t.source === "everyday");
-  if (!allEveryday && targets.length > MAX_TARGETS) {
-    throw new Error(`You can count up to ${MAX_TARGETS} kinds of things at once.`);
-  }
+  const unknown = targets.find((t) => t.source !== "everyday");
+  if (unknown) throw new Error(`Tallyframe can’t count “${unknown.input.trim()}”.`);
   return {
     targets,
-    model: allEveryday && view === "side" ? "everyday" : "open",
+    model: view === "side" ? "everyday" : "open",
     classes: targets.flatMap((t) => DETECTED_AS[t.label] ?? [t.label]),
   };
 };
 
 export const viewOf = (model: string, inputs: string[]): CameraView =>
   model === "open" && inputs.length > 0 && inputs.every((input) => resolveTarget(input).every((t) => t.source === "everyday")) ? "overhead" : "side";
-
-export const suggest = (query: string, limit = 8): string[] => {
-  const text = normalize(query);
-  if (text.length < 2) return [];
-  const out: string[] = [];
-  const push = (label: string) => {
-    if (!out.includes(label) && out.length < limit) out.push(label);
-  };
-  for (const label of EVERYDAY) if (label.startsWith(text)) push(label);
-  for (const [key, label] of Object.entries(SYNONYMS)) if (key.startsWith(text)) push(label);
-  for (const [lower, label] of BROAD) if (lower.startsWith(text)) push(label);
-  for (const [lower, label] of BROAD) if (lower.includes(` ${text}`)) push(label);
-  return out;
-};

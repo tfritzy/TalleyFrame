@@ -1,4 +1,4 @@
-import { Bike, Bird, Bus, Car, Dog, Motorbike, PersonStanding, Sailboat, type LucideIcon } from "lucide-react";
+import { Bike, Bird, Bus, Car, Cat, Dog, Luggage, Motorbike, PersonStanding, Plane, Sailboat, TrainFront, type LucideIcon } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   person: PersonStanding,
@@ -9,6 +9,10 @@ const ICONS: Record<string, LucideIcon> = {
   dog: Dog,
   bird: Bird,
   boat: Sailboat,
+  cat: Cat,
+  train: TrainFront,
+  airplane: Plane,
+  suitcase: Luggage,
 };
 
 export const TargetIcon = ({ value, className = "h-5 w-5" }: { value: string; className?: string }) => {
