@@ -12,6 +12,7 @@ import { api, errorMessage, RequestError } from "@/lib/client/api";
 import { clearPendingFile, peekPendingFile } from "@/lib/client/pending";
 import type { BillingInfo, CountInfo, PreviewResult, VideoInfo } from "@/lib/client/types";
 import { startUpload, type UploadHandle } from "@/lib/client/upload";
+import { inspectVideo, prepareAndUpload, preparedBytes, preparedSize, worthPreparing, type VideoFacts } from "@/lib/client/prepare";
 import { AuthForm, type AuthMode } from "@/components/auth/auth-form";
 import { Dialog } from "@/components/dialog";
 import { Dropzone, GoodCountTipsToggle } from "@/components/dropzone";
@@ -134,6 +135,11 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const upload = useRef<UploadHandle | null>(null);
   const startedInitial = useRef(false);
+  const [prep, setPrep] = useState<{ file: File; facts: VideoFacts; start: number; end: number; error?: string } | null>(null);
+  const [inspecting, setInspecting] = useState(false);
+  const [shrinking, setShrinking] = useState(false);
+  const [localOffset, setLocalOffset] = useState(0);
+  const prepVideo = useRef<HTMLVideoElement>(null);
 
   const [mediaDuration, setMediaDuration] = useState<number | null>(null);
   const [mediaAspect, setMediaAspect] = useState<number | null>(null);
@@ -187,9 +193,8 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     }
   }, []);
 
-  const sendFile = useCallback(
-    (f: File) => {
-      const handle = startUpload(f, setProgress);
+  const watchUpload = useCallback(
+    (handle: UploadHandle, onFail?: (message: string) => void) => {
       upload.current = handle;
       handle.done
         .then((v) => {
@@ -203,11 +208,57 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
         .catch((error: unknown) => {
           if (upload.current !== handle) return;
           if (error instanceof DOMException && error.name === "AbortError") return;
-          setUploadError(errorMessage(error));
+          if (onFail) onFail(errorMessage(error));
+          else setUploadError(errorMessage(error));
         });
     },
     [applyVideo],
   );
+
+  const sendFile = useCallback(
+    (f: File) => {
+      setShrinking(false);
+      setLocalOffset(0);
+      watchUpload(startUpload(f, setProgress));
+    },
+    [watchUpload],
+  );
+
+  const routeFile = useCallback(
+    async (f: File) => {
+      setInspecting(true);
+      const facts = await inspectVideo(f);
+      setInspecting(false);
+      if (facts && worthPreparing(facts)) {
+        setPrep({ file: f, facts, start: 0, end: facts.duration });
+        return;
+      }
+      sendFile(f);
+    },
+    [sendFile],
+  );
+
+  const sendPrepared = () => {
+    if (!prep) return;
+    const chosen = prep;
+    const length = chosen.end - chosen.start;
+    setPrep(null);
+    setShrinking(true);
+    setProgress(0);
+    setUploadError(null);
+    setLocalOffset(chosen.start);
+    setMediaDuration(length);
+    setTrim({ start: 0, end: length });
+    setMediaAspect(chosen.facts.width / chosen.facts.height);
+    watchUpload(prepareAndUpload(chosen.file, chosen.facts, chosen.start, chosen.end, setProgress), (message) => {
+      upload.current = null;
+      setShrinking(false);
+      setLocalOffset(0);
+      setMediaDuration(null);
+      setTrim(null);
+      setPrep({ ...chosen, error: message });
+    });
+  };
 
   const beginUpload = (f: File, force = false) => {
     if (!force && f.size > LARGE_CELLULAR_BYTES && connectionType() === "cellular") {
@@ -226,15 +277,15 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     setUploadError(null);
     setProgress(0);
     if (!touched.current.name) setName(baseName(f.name));
-    sendFile(f);
+    void routeFile(f);
   };
 
   useEffect(() => {
     if (startedInitial.current || !initial || initial.cellular) return;
     startedInitial.current = true;
     clearPendingFile();
-    sendFile(initial.file);
-  }, [initial, sendFile]);
+    void routeFile(initial.file);
+  }, [initial, routeFile]);
 
   useEffect(() => {
     if (!draftId) return;
@@ -293,14 +344,14 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   }, [signedIn]);
 
   useEffect(() => {
-    const uploading = file !== null && video === null && uploadError === null;
+    const uploading = file !== null && video === null && uploadError === null && prep === null;
     if (!uploading) return;
     const warn = (e: BeforeUnloadEvent) => {
       e.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [file, video, uploadError]);
+  }, [file, video, uploadError, prep]);
 
   const ready = video?.status === "ready";
   const scanAll = targets.every((t) => CHIP_VALUES.includes(t));
@@ -410,7 +461,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     setProblem(null);
     setView({ kind: "video" });
     const el = videoEl.current;
-    if (el) el.currentTime = moved === "start" ? start : end;
+    if (el) el.currentTime = localOffset + (moved === "start" ? start : end);
   };
 
   const unlimited = billing?.unlimited ?? false;
@@ -518,6 +569,9 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   const reset = () => {
     upload.current?.cancel();
     upload.current = null;
+    setPrep(null);
+    setShrinking(false);
+    setLocalOffset(0);
     if (localUrl && file) URL.revokeObjectURL(localUrl);
     setFile(null);
     setLocalUrl(null);
@@ -564,6 +618,69 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     );
   }
 
+  if (prep && localUrl) {
+    const length = prep.end - prep.start;
+    const size = preparedSize(prep.facts);
+    const seek = (t: number) => {
+      const el = prepVideo.current;
+      if (el) el.currentTime = t;
+    };
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
+        <h1 className="text-2xl font-semibold tracking-tight">Choose the part to upload</h1>
+        <p className="mt-2 text-gray-700">
+          {prep.file.name} is {formatBytes(prep.file.size)} and {formatDuration(prep.facts.duration)} long. Only the part you choose is uploaded, and your
+          device makes it smaller first, at {size.width}×{size.height}. That&apos;s about {formatBytes(preparedBytes(length))} to upload.
+        </p>
+        {prep.error && (
+          <p className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            {prep.error} You can upload the original file instead.
+          </p>
+        )}
+        <div className="mt-5 overflow-hidden rounded-lg bg-gray-900" style={{ aspectRatio: String(prep.facts.width / prep.facts.height) }}>
+          <video ref={prepVideo} src={`${localUrl}#t=0.1`} className="h-full w-full object-contain" muted playsInline controls preload="metadata" />
+        </div>
+        <div className="mt-4 space-y-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="text-base font-semibold">Part to upload</h2>
+            <p className="tabular text-sm text-gray-700">
+              {formatDuration(prep.start)} to {formatDuration(prep.end)}
+            </p>
+          </div>
+          <TrimSlider
+            duration={prep.facts.duration}
+            start={prep.start}
+            end={prep.end}
+            onChange={(start, end, moved) => {
+              setPrep({ ...prep, start, end, error: undefined });
+              seek(moved === "start" ? start : end);
+            }}
+          />
+        </div>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <button type="button" className={buttonClass("primary", "lg")} onClick={sendPrepared}>
+            Upload {formatDuration(length)} of video
+          </button>
+          <button type="button" className={buttonClass("secondary", "lg")} onClick={() => { const f = prep.file; setPrep(null); sendFile(f); }}>
+            Upload the original file
+          </button>
+          <button type="button" className={buttonClass("ghost", "lg")} onClick={reset}>
+            Choose another video
+          </button>
+        </div>
+        <p className="mt-4 text-sm text-gray-600">Keep this tab open until the upload finishes. You can set up the count while it uploads.</p>
+      </div>
+    );
+  }
+
+  if (inspecting && !video) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16 text-center text-gray-600" aria-live="polite">
+        Checking your video…
+      </div>
+    );
+  }
+
   if (!hasMedia && !draftId) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
@@ -589,7 +706,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   const percent = Math.round(progress * 100);
 
   const summaryLine = (() => {
-    if (!ready || !trim) return uploading ? `Uploading ${percent}%` : "";
+    if (!ready || !trim) return uploading ? `${shrinking ? "Shrinking and uploading" : "Uploading"} ${percent}%` : "";
     const length = `${formatDuration(span)} of video`;
     if (tooLong) return `${length}. A count can cover up to 24 hours. Choose a shorter part.`;
     if (needsPay) return `${length} · ${formatCents(charge.cents)}`;
@@ -608,7 +725,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   const mainLabel = !ready
     ? uploadError
       ? "Upload failed"
-      : `Uploading… ${percent}%`
+      : `${shrinking ? "Shrinking and uploading" : "Uploading"}… ${percent}%`
     : starting
       ? "Starting…"
       : needsPay
@@ -655,7 +772,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
                 ) : localUrl ? (
                   <video
                     ref={videoEl}
-                    src={`${localUrl}#t=0.1`}
+                    src={`${localUrl}#t=${(localOffset + 0.1).toFixed(2)}`}
                     className="h-full w-full object-contain"
                     muted
                     playsInline

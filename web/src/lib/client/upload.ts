@@ -116,3 +116,113 @@ export const startUpload = (file: File, onProgress: (fraction: number) => void):
     },
   };
 };
+
+export type Produce = (write: (data: Uint8Array, position: number) => Promise<void>, signal: AbortSignal) => Promise<void>;
+
+export const startStreamUpload = (
+  filename: string,
+  estimatedBytes: number,
+  produce: Produce,
+  onProgress: (fraction: number) => void,
+): UploadHandle => {
+  const controller = new AbortController();
+  let resolveId: (id: string) => void = () => undefined;
+  const videoId = new Promise<string>((r) => {
+    resolveId = r;
+  });
+  const done = (async () => {
+    const created = await api<CreateResponse>("/api/v1/uploads", {
+      method: "POST",
+      json: { filename, sizeBytes: Math.max(estimatedBytes, 1), contentType: "video/mp4" },
+    });
+    const id = created.video.id;
+    resolveId(id);
+    const { partSize } = created;
+    const parts: { partNumber: number; etag: string }[] = [];
+    const inFlight = new Set<Promise<void>>();
+    let pending: Uint8Array[] = [];
+    let pendingBytes = 0;
+    let written = 0;
+    let partNumber = 0;
+    let failure: unknown = null;
+    const sendPart = (blob: Blob) => {
+      const n = ++partNumber;
+      const task = (async () => {
+        let attempt = 0;
+        for (;;) {
+          try {
+            const res = await api<{ urls: Record<string, string> }>(`/api/v1/uploads/${id}/parts`, { method: "POST", json: { partNumbers: [n] } });
+            const etag = await putPart(res.urls[String(n)] ?? "", blob, () => undefined, controller.signal);
+            parts.push({ partNumber: n, etag });
+            return;
+          } catch (error) {
+            if (controller.signal.aborted || attempt >= 4) throw error;
+            attempt++;
+            await wait(1000 * 2 ** attempt);
+          }
+        }
+      })();
+      const tracked = task.catch((error: unknown) => {
+        failure = error;
+      });
+      inFlight.add(tracked);
+      tracked.finally(() => inFlight.delete(tracked));
+    };
+    const takePart = (size: number): Blob => {
+      const out: Uint8Array[] = [];
+      let need = size;
+      while (need > 0 && pending.length > 0) {
+        const head = pending[0];
+        if (head.length <= need) {
+          out.push(head);
+          pending.shift();
+          need -= head.length;
+        } else {
+          out.push(head.subarray(0, need));
+          pending[0] = head.subarray(need);
+          need = 0;
+        }
+      }
+      pendingBytes -= size - need;
+      return new Blob(out.map((c) => c.slice()));
+    };
+    const write = async (data: Uint8Array, position: number) => {
+      if (failure) throw failure;
+      if (position !== written) throw new Error("The video couldn't be prepared for upload in this browser.");
+      pending.push(data);
+      pendingBytes += data.length;
+      written += data.length;
+      while (pendingBytes >= partSize) {
+        while (inFlight.size >= 2) await Promise.race(inFlight);
+        if (failure) throw failure;
+        sendPart(takePart(partSize));
+      }
+    };
+    await produce(write, controller.signal);
+    if (pendingBytes > 0 || partNumber === 0) sendPart(takePart(pendingBytes));
+    pending = [];
+    await Promise.all(inFlight);
+    if (failure) throw failure;
+    parts.sort((a, b) => a.partNumber - b.partNumber);
+    let result: { video: VideoInfo } | null = null;
+    for (let attempt = 0; attempt < 3 && !result; attempt++) {
+      try {
+        result = await api<{ video: VideoInfo }>(`/api/v1/uploads/${id}/complete`, { method: "POST", json: { parts } });
+      } catch (error) {
+        if (!(error instanceof RequestError) || error.status < 500 || attempt === 2) throw error;
+        await wait(2000);
+      }
+    }
+    onProgress(1);
+    if (!result) throw new Error("The upload couldn't be finished.");
+    return result.video;
+  })();
+  return {
+    done,
+    videoId,
+    cancel: () => {
+      controller.abort();
+      videoId.then((id) => api(`/api/v1/uploads/${id}`, { method: "DELETE" }).catch(() => undefined));
+    },
+  };
+};
