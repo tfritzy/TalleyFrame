@@ -12,7 +12,7 @@ import { api, errorMessage, RequestError } from "@/lib/client/api";
 import { clearPendingFile, peekPendingFile } from "@/lib/client/pending";
 import type { BillingInfo, CountInfo, PreviewResult, VideoInfo } from "@/lib/client/types";
 import { startUpload, type UploadHandle } from "@/lib/client/upload";
-import { inspectVideo, prepareAndUpload, preparedBytes, preparedSize, worthPreparing, type VideoFacts } from "@/lib/client/prepare";
+import { inspectVideo, prepareAndUpload, preparedBytes, worthPreparing, type VideoFacts } from "@/lib/client/prepare";
 import { AuthForm, type AuthMode } from "@/components/auth/auth-form";
 import { Dialog } from "@/components/dialog";
 import { Dropzone, GoodCountTipsToggle } from "@/components/dropzone";
@@ -620,21 +620,19 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
 
   if (prep && localUrl) {
     const length = prep.end - prep.start;
-    const size = preparedSize(prep.facts);
     const seek = (t: number) => {
       const el = prepVideo.current;
       if (el) el.currentTime = t;
     };
     return (
       <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
-        <h1 className="text-2xl font-semibold tracking-tight">Choose the part to upload</h1>
-        <p className="mt-2 text-gray-700">
-          {prep.file.name} is {formatBytes(prep.file.size)} and {formatDuration(prep.facts.duration)} long. Only the part you choose is uploaded, and your
-          device makes it smaller first, at {size.width}×{size.height}. That&apos;s about {formatBytes(preparedBytes(length))} to upload.
+        <h1 className="text-2xl font-semibold tracking-tight">Choose what to upload</h1>
+        <p className="tabular mt-1 text-sm text-gray-600">
+          {prep.file.name} · {formatDuration(prep.facts.duration)} · {formatBytes(prep.file.size)}
         </p>
         {prep.error && (
           <p className="mt-4 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-            {prep.error} You can upload the original file instead.
+            {prep.error}
           </p>
         )}
         <div className="mt-5 overflow-hidden rounded-lg bg-gray-900" style={{ aspectRatio: String(prep.facts.width / prep.facts.height) }}>
@@ -642,10 +640,10 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
         </div>
         <div className="mt-4 space-y-2">
           <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-base font-semibold">Part to upload</h2>
             <p className="tabular text-sm text-gray-700">
               {formatDuration(prep.start)} to {formatDuration(prep.end)}
             </p>
+            <p className="tabular text-sm text-gray-500">About {formatBytes(preparedBytes(length))}</p>
           </div>
           <TrimSlider
             duration={prep.facts.duration}
@@ -659,16 +657,15 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
         </div>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
           <button type="button" className={buttonClass("primary", "lg")} onClick={sendPrepared}>
-            Upload {formatDuration(length)} of video
+            Upload {formatDuration(length)}
           </button>
           <button type="button" className={buttonClass("secondary", "lg")} onClick={() => { const f = prep.file; setPrep(null); sendFile(f); }}>
-            Upload the original file
+            Upload original
           </button>
           <button type="button" className={buttonClass("ghost", "lg")} onClick={reset}>
             Choose another video
           </button>
         </div>
-        <p className="mt-4 text-sm text-gray-600">Keep this tab open until the upload finishes. You can set up the count while it uploads.</p>
       </div>
     );
   }
@@ -676,7 +673,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   if (inspecting && !video) {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center text-gray-600" aria-live="polite">
-        Checking your video…
+        Loading…
       </div>
     );
   }
@@ -716,8 +713,8 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
 
   const limitNote = (() => {
     if (!ready || !trim || !needsPay || tooLong) return null;
-    if (charge.freeTenths > 0) return `Your free time covers ${formatMinutes(charge.freeTenths / 10)}. The rest is $2 per hour of video.`;
-    return "Your free hour is used up this month. Counting is $2 per hour of video.";
+    if (charge.freeTenths > 0) return `${formatMinutes(charge.freeTenths / 10)} free, then $2 per hour`;
+    return "Free hour used this month · $2 per hour";
   })();
 
   const mainChoice: "plan" | "pay" = needsPay ? "pay" : "plan";
@@ -791,9 +788,9 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
 
             {currentFrame && (
               <p className="text-sm text-gray-600">
-                {currentFrame.boxes.length > 0 ? `This frame from ${formatDuration(currentFrame.t)} shows what we found boxed. ` : ""}
+                {currentFrame.boxes.length > 0 ? `Detections at ${formatDuration(currentFrame.t)} · ` : ""}
                 <button type="button" className="link" onClick={() => setView({ kind: "video" })}>
-                  Show the video instead
+                  Show video
                 </button>
               </p>
             )}
@@ -1024,7 +1021,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
                 </div>
               )}
               <p className="text-gray-800">{summaryLine}</p>
-              {detail === "high" && ready && <p className="text-xs text-gray-500">Small or distant objects counts as 3 times the length.</p>}
+              {detail === "high" && ready && <p className="text-xs text-gray-500">Small or distant objects: 3× the length</p>}
             </div>
             <button type="button" className={buttonClass("primary", "lg", "shrink-0")} disabled={!canStart} onClick={onStartClick}>
               {mainLabel}

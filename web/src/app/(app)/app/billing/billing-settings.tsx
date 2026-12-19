@@ -92,13 +92,20 @@ export const BillingSettings = ({ status, sessionId }: Props) => {
       </section>
 
       <section className={`${cardClass} p-5 sm:p-6`}>
-        <h2 className="text-base font-semibold">How pricing works</h2>
-        <ul className="mt-3 space-y-2 text-sm text-gray-700">
-          <li>Every month, your first hour of video is free.</li>
-          <li>After that, counting costs {formatCents(CENTS_PER_HOUR)} per hour of video. You pay when you start a count, and only for the part over your free time.</li>
-          <li>Counting small or distant objects uses {HIGH_ACCURACY_MULTIPLIER} times the time, because it looks at every frame in more detail.</li>
-          <li>No plan or subscription. A count can cover up to 24 hours of video.</li>
-        </ul>
+        <h2 className="text-base font-semibold">Pricing</h2>
+        <dl className="mt-3 divide-y divide-gray-200 text-sm">
+          {[
+            ["First hour each month", "Free"],
+            ["After that", `${formatCents(CENTS_PER_HOUR)} per hour of video`],
+            ["Small or distant objects", `${HIGH_ACCURACY_MULTIPLIER}× the length`],
+            ["Longest count", "24 hours"],
+          ].map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-4 py-2">
+              <dt className="text-gray-600">{k}</dt>
+              <dd className="font-medium text-gray-900">{v}</dd>
+            </div>
+          ))}
+        </dl>
         {billing.hasPayments && (
           <button type="button" className={`${buttonClass("secondary", "sm")} mt-4`} disabled={busy !== null} onClick={() => go("portal", {}, "/api/v1/billing/portal")}>
             {busy === "portal" ? "Opening…" : "Receipts and payment details"}

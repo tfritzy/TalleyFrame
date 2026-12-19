@@ -307,7 +307,7 @@ export const readyEmailContent = (
   const regions = regionsOf(row as JobRow);
   const seconds = (row.trimEnd ?? row.durationSeconds ?? 0) - (row.trimStart ?? 0);
   const base = { name: row.name, url, needsVerification, directions: [] as CountReadyEmail["directions"], rows: [] as CountReadyEmail["rows"] };
-  const note = `From ${formatDuration(seconds)} of video. You asked for an email when this count finished.`;
+  const note = `${formatDuration(seconds)} of video`;
   if (!summary) return { ...base, headline: "Done", caption: "Your report is ready", note };
   const positive = (byLabel: Record<string, number>) => Object.keys(byLabel).filter((l) => byLabel[l] > 0);
   if (summary.regions.length === 0) {

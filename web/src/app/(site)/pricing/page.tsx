@@ -35,7 +35,7 @@ export default function PricingPage() {
       <section className="mx-auto mt-14 max-w-3xl">
         <h2 className="text-xl font-semibold">What things cost</h2>
         <p className="mt-2 text-gray-600">
-          You pay for the length of the part of the video you count. Counting small or distant objects looks at every frame at twice the resolution, so it counts as {HIGH_ACCURACY_MULTIPLIER} times the length.
+          Small or distant objects count as {HIGH_ACCURACY_MULTIPLIER}× the length.
         </p>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[28rem] text-left text-sm">
@@ -57,7 +57,7 @@ export default function PricingPage() {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-sm text-gray-600">The smallest charge is $1, for counts just over your free time.</p>
+        <p className="mt-3 text-sm text-gray-600">Smallest charge: $1</p>
       </section>
 
       <section className="mx-auto mt-14 max-w-3xl">
