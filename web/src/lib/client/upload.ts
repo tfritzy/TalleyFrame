@@ -17,6 +17,8 @@ const putPart = (url: string, body: Blob, onProgress: (loaded: number) => void, 
   new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("PUT", url);
+    xhr.timeout = Math.max(120_000, Math.ceil(body.size / 50));
+    xhr.ontimeout = () => reject(new Error("The upload stalled."));
     xhr.upload.onprogress = (e) => onProgress(e.loaded);
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
