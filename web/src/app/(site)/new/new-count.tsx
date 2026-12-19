@@ -137,7 +137,6 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   const startedInitial = useRef(false);
   const [prep, setPrep] = useState<{ file: File; facts: VideoFacts; start: number; end: number; error?: string } | null>(null);
   const [inspecting, setInspecting] = useState(false);
-  const [shrinking, setShrinking] = useState(false);
   const [localOffset, setLocalOffset] = useState(0);
   const prepVideo = useRef<HTMLVideoElement>(null);
 
@@ -217,7 +216,6 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
 
   const sendFile = useCallback(
     (f: File) => {
-      setShrinking(false);
       setLocalOffset(0);
       watchUpload(startUpload(f, setProgress));
     },
@@ -243,7 +241,6 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     const chosen = prep;
     const length = chosen.end - chosen.start;
     setPrep(null);
-    setShrinking(true);
     setProgress(0);
     setUploadError(null);
     setLocalOffset(chosen.start);
@@ -252,7 +249,6 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     setMediaAspect(chosen.facts.width / chosen.facts.height);
     watchUpload(prepareAndUpload(chosen.file, chosen.facts, chosen.start, chosen.end, setProgress), (message) => {
       upload.current = null;
-      setShrinking(false);
       setLocalOffset(0);
       setMediaDuration(null);
       setTrim(null);
@@ -570,7 +566,6 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     upload.current?.cancel();
     upload.current = null;
     setPrep(null);
-    setShrinking(false);
     setLocalOffset(0);
     if (localUrl && file) URL.revokeObjectURL(localUrl);
     setFile(null);
@@ -703,7 +698,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   const percent = Math.round(progress * 100);
 
   const summaryLine = (() => {
-    if (!ready || !trim) return uploading ? `${shrinking ? "Shrinking and uploading" : "Uploading"} ${percent}%` : "";
+    if (!ready || !trim) return uploading ? `Uploading ${percent}%` : "";
     const length = `${formatDuration(span)} of video`;
     if (tooLong) return `${length}. A count can cover up to 24 hours. Choose a shorter part.`;
     if (needsPay) return `${length} · ${formatCents(charge.cents)}`;
@@ -722,7 +717,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   const mainLabel = !ready
     ? uploadError
       ? "Upload failed"
-      : `${shrinking ? "Shrinking and uploading" : "Uploading"}… ${percent}%`
+      : `Uploading… ${percent}%`
     : starting
       ? "Starting…"
       : needsPay
