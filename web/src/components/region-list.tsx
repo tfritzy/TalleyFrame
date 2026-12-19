@@ -1,6 +1,8 @@
 "use client";
 
-import { directionAngle, type Region } from "@/lib/core/counting";
+import { useState } from "react";
+import { ArrowLeftRight, Trash2 } from "lucide-react";
+import { directionAngle, type LineRegion, type Region } from "@/lib/core/counting";
 import { DirectionArrow } from "./direction-arrow";
 import { lineColors, regionColor } from "./region-colors";
 import { inputClass } from "./ui";
@@ -13,65 +15,99 @@ interface Props {
   aspect?: number;
 }
 
+const smallButton = "inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-40";
+const iconButton = "flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-gray-500 disabled:opacity-40";
+
 export const RegionList = ({ regions, selectedId, onSelect, onChange, aspect = 16 / 9 }: Props) => {
+  const [namingDirections, setNamingDirections] = useState<Set<string>>(() => new Set());
   const update = (id: string, patch: Partial<Region>) =>
     onChange(regions.map((r) => (r.id === id ? ({ ...r, ...patch } as Region) : r)));
+  const remove = (id: string) => {
+    onChange(regions.filter((x) => x.id !== id));
+    onSelect(null);
+  };
+
   if (regions.length === 0) {
-    return (
-      <p className="text-sm text-gray-600">
-        No lines or areas. Each object seen in the video will be counted once.
-      </p>
-    );
+    return <p className="text-sm text-gray-600">No lines or areas. Each object seen in the video will be counted once.</p>;
   }
-  return (
-    <ul className="divide-y divide-gray-200 rounded-md border border-gray-200">
-      {regions.map((r, i) => {
-        return (
-          <li key={r.id} className={selectedId === r.id ? "bg-gray-50" : ""} onFocus={() => onSelect(r.id)}>
-            <div className="flex items-center gap-2 px-3 pt-3 pb-1">
-              <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: regionColor(i) }} aria-hidden="true" />
-              <span className="text-sm font-medium text-gray-900">{r.kind === "line" ? "Line" : "Area"}</span>
+
+  const directions = (r: LineRegion, i: number) => {
+    const colors = lineColors(regions, i);
+    const named = Boolean(r.forwardName?.trim() || r.backwardName?.trim());
+    if (!named && !namingDirections.has(r.id)) {
+      return (
+        <button type="button" className={smallButton} onClick={() => setNamingDirections((s) => new Set(s).add(r.id))}>
+          <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+          Name directions
+        </button>
+      );
+    }
+    return (
+      <div className="flex items-center gap-2">
+        <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
+          {(["forward", "backward"] as const).map((dir) => (
+            <div key={dir} className="relative">
+              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center">
+                <DirectionArrow angle={directionAngle(r, dir, aspect)} color={colors[dir]} />
+              </span>
+              <input
+                aria-label={dir === "forward" ? "Name for this direction" : "Name for the other direction"}
+                className={`${inputClass} pl-9`}
+                value={(dir === "forward" ? r.forwardName : r.backwardName) ?? ""}
+                placeholder="Direction name"
+                maxLength={24}
+                autoFocus={dir === "forward" && !named}
+                onChange={(e) => update(r.id, dir === "forward" ? { forwardName: e.target.value } : { backwardName: e.target.value })}
+              />
             </div>
-            <div className="space-y-3 px-3 pb-3">
-              <label className="block text-sm">
-                <span className="text-gray-700">Name</span>
-                <input className={`${inputClass} mt-1`} value={r.name} maxLength={40} onChange={(e) => update(r.id, { name: e.target.value })} />
-              </label>
-              {r.kind === "line" && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-700">Direction names</span>
-                    <button
-                      type="button"
-                      className="rounded px-2 py-1 text-gray-600 hover:bg-gray-200 disabled:opacity-40"
-                      disabled={!r.forwardName?.trim() && !r.backwardName?.trim()}
-                      onClick={() => update(r.id, { forwardName: r.backwardName, backwardName: r.forwardName })}
-                    >
-                      Swap
-                    </button>
-                  </div>
-                  {(["forward", "backward"] as const).map((dir) => (
-                    <div key={dir} className="flex items-center gap-2">
-                      <span className="flex h-10 w-8 shrink-0 items-center justify-center">
-                        <DirectionArrow angle={directionAngle(r, dir, aspect)} color={lineColors(regions, i)[dir]} label={dir === "forward" ? "One way" : "Other way"} />
-                      </span>
-                      <input
-                        aria-label={dir === "forward" ? "Name for this direction" : "Name for the other direction"}
-                        className={inputClass}
-                        value={(dir === "forward" ? r.forwardName : r.backwardName) ?? ""}
-                        placeholder="Optional"
-                        maxLength={24}
-                        onChange={(e) => update(r.id, dir === "forward" ? { forwardName: e.target.value } : { backwardName: e.target.value })}
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-              {r.kind === "area" && (
-                <div className="flex gap-2">
+          ))}
+        </div>
+        <button
+          type="button"
+          className={`${iconButton} hover:bg-gray-100 hover:text-gray-900`}
+          aria-label="Swap direction names"
+          title="Swap"
+          disabled={!named}
+          onClick={() => update(r.id, { forwardName: r.backwardName, backwardName: r.forwardName })}
+        >
+          <ArrowLeftRight className="h-4 w-4 rotate-90 sm:rotate-0" aria-hidden="true" />
+        </button>
+      </div>
+    );
+  };
+
+  return (
+    <ul className="space-y-2">
+      {regions.map((r, i) => {
+        const color = r.kind === "line" ? lineColors(regions, i).line : regionColor(i);
+        const label = r.kind === "line" ? "Line" : "Area";
+        return (
+          <li
+            key={r.id}
+            className={`rounded-lg border p-3 ${selectedId === r.id ? "border-gray-400 bg-gray-50" : "border-gray-200 bg-white"}`}
+            onFocus={() => onSelect(r.id)}
+          >
+            <div className="flex items-center gap-2">
+              <span className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: color }} aria-hidden="true" />
+              <input aria-label={`${label} name`} className={inputClass} value={r.name} maxLength={40} onChange={(e) => update(r.id, { name: e.target.value })} />
+              <button
+                type="button"
+                className={`${iconButton} hover:bg-red-50 hover:text-red-700`}
+                aria-label={`Delete ${r.name.trim() || label.toLowerCase()}`}
+                title="Delete"
+                onClick={() => remove(r.id)}
+              >
+                <Trash2 className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="mt-2 pl-5">
+              {r.kind === "line" ? (
+                directions(r, i)
+              ) : (
+                <div className="flex gap-1">
                   <button
                     type="button"
-                    className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-white disabled:opacity-50"
+                    className={smallButton}
                     disabled={r.points.length >= 32}
                     onClick={() => {
                       const pts = r.points;
@@ -82,26 +118,11 @@ export const RegionList = ({ regions, selectedId, onSelect, onChange, aspect = 1
                   >
                     Add corner
                   </button>
-                  <button
-                    type="button"
-                    className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-white disabled:opacity-50"
-                    disabled={r.points.length <= 3}
-                    onClick={() => update(r.id, { points: r.points.slice(0, -1) })}
-                  >
+                  <button type="button" className={smallButton} disabled={r.points.length <= 3} onClick={() => update(r.id, { points: r.points.slice(0, -1) })}>
                     Remove corner
                   </button>
                 </div>
               )}
-              <button
-                type="button"
-                className="text-sm font-medium text-red-700 hover:underline"
-                onClick={() => {
-                  onChange(regions.filter((x) => x.id !== r.id));
-                  onSelect(null);
-                }}
-              >
-                Delete {r.kind === "line" ? "line" : "area"}
-              </button>
             </div>
           </li>
         );
