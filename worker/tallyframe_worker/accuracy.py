@@ -16,8 +16,7 @@ def run_arm(clip: dict, arm: dict, video: Path) -> dict:
         tracks["gpuSeconds"] = round(time.monotonic() - started, 1)
         return {"id": clip["id"], "arm": arm["name"], "tracks": tracks}
     use_local_weights()
-    if arm["model"] != "open":
-        load_model(arm["model"], clip["classes"])
+    load_model(arm["model"], clip["classes"])
     started = time.monotonic()
     if "assist" in arm:
         tracks = detect_assisted(video, arm, clip["classes"], Assist.from_arm(arm))

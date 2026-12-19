@@ -161,7 +161,7 @@ export const resolveTarget = (input: string): Target[] => {
 
 export type CameraView = "side" | "overhead";
 
-export const planTargets = (inputs: string[], view: CameraView = "side"): TargetPlan => {
+export const planTargets = (inputs: string[]): TargetPlan => {
   const seen = new Set<string>();
   const targets: Target[] = [];
   for (const input of inputs) {
@@ -176,7 +176,7 @@ export const planTargets = (inputs: string[], view: CameraView = "side"): Target
   if (unknown) throw new Error(`Tallyframe can’t count “${unknown.input.trim()}”.`);
   return {
     targets,
-    model: view === "side" ? "everyday" : "open",
+    model: "everyday",
     classes: targets.flatMap((t) => DETECTED_AS[t.label] ?? [t.label]),
   };
 };

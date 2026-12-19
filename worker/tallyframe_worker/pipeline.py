@@ -17,7 +17,6 @@ import cv2
 
 WEIGHTS_DIR = Path(os.environ.get("TALLYFRAME_WEIGHTS", "/weights"))
 EVERYDAY_WEIGHTS = "yolo11m.pt"
-OPEN_WEIGHTS = "yoloe-11l-seg.pt"
 
 DETAIL = {
     "standard": {"sample_fps": 10.0, "imgsz": 640},
@@ -94,13 +93,9 @@ def use_local_weights() -> None:
 
 
 def load_model(model: str, classes: list[str]):
-    from ultralytics import RTDETR, YOLO, YOLOE
+    from ultralytics import RTDETR, YOLO
 
     use_local_weights()
-    if model == "open":
-        m = YOLOE(weights_path(OPEN_WEIGHTS))
-        m.set_classes(classes, m.get_text_pe(classes))
-        return m, None, list(classes)
     if model not in _models:
         if model == "everyday":
             _models[model] = YOLO(weights_path(EVERYDAY_WEIGHTS))

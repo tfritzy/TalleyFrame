@@ -8,8 +8,6 @@ MAX_CONTAINERS = int(os.environ.get("MODAL_MAX_CONTAINERS", "4"))
 
 WEIGHTS = {
     "yolo11m.pt": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11m.pt",
-    "yoloe-11l-seg.pt": "https://github.com/ultralytics/assets/releases/download/v8.3.0/yoloe-11l-seg.pt",
-    "mobileclip_blt.ts": "https://github.com/ultralytics/assets/releases/download/v8.4.0/mobileclip_blt.ts",
 }
 
 
@@ -30,7 +28,6 @@ base_image = (
         "torchvision==0.29.2",
         "ultralytics==8.4.244",
         "lap>=0.5.12",
-        "git+https://github.com/ultralytics/CLIP.git",
     )
     .env({"TALLYFRAME_WEIGHTS": "/weights", "YOLO_OFFLINE": "1", "YOLO_CONFIG_DIR": "/tmp/ultralytics"})
     .run_function(fetch_weights)

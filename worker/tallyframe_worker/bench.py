@@ -11,8 +11,6 @@ from .pipeline import count, download, use_local_weights
 CASES = [
     ("everyday", ["car", "truck", "bus", "person"], "standard"),
     ("everyday", ["car", "truck", "bus", "person"], "high"),
-    ("open", ["car", "person"], "standard"),
-    ("open", ["car", "person"], "high"),
 ]
 
 

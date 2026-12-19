@@ -149,16 +149,9 @@ export const previewKeyFor = (targets: string[]): string =>
 
 const normTarget = (t: string): string => t.trim().toLowerCase();
 
-export const previewViewFor = (row: VideoRow, targets: string[]): CameraView => {
-  const p = row.preview;
-  if (!p) return "side";
-  const covers = p.targets ? targets.every((t) => p.targets?.includes(normTarget(t))) : p.key === previewKeyFor(targets);
-  return covers ? (p.view ?? "side") : "side";
-};
-
-const planFor = (targets: string[], view: CameraView) => {
+const planFor = (targets: string[]) => {
   try {
-    return planTargets(targets, view);
+    return planTargets(targets);
   } catch (error) {
     throw badRequest(error instanceof Error ? error.message : "Check what you want to count.");
   }
@@ -166,7 +159,7 @@ const planFor = (targets: string[], view: CameraView) => {
 
 export const previewVideo = async (actor: Actor, id: string, raw: unknown) => {
   const { targets } = z.object({ targets: z.array(z.string().max(60)).min(1).max(20) }).parse(raw);
-  const side = planFor(targets, "side");
+  const side = planFor(targets);
   const row = await getVideo(actor, id);
   if (row.status !== "ready" || !row.durationSeconds) throw badRequest("The video is still uploading.");
   const key = previewKeyFor(targets);
@@ -195,13 +188,9 @@ export const previewVideo = async (actor: Actor, id: string, raw: unknown) => {
       tracks: result.tracks ?? [],
     };
   };
-  let preview = await run(side, "side");
-  if (side.model === "everyday" && found(preview) === 0) {
-    const above = await run(planFor(targets, "overhead"), "overhead");
-    if (found(above) > 0) preview = above;
-  }
+  const preview = await run(side, "side");
   await db.update(video).set({ preview, previewAt: new Date() }).where(eq(video.id, row.id));
-  await track("preview_run", owner, { model: preview.view === "overhead" ? "open" : side.model, view: preview.view ?? "side" });
+  await track("preview_run", owner, { model: side.model });
   return withUrls(preview);
 };
 
@@ -209,8 +198,6 @@ export const motionWindow = (duration: number): { start: number; seconds: number
   const seconds = Math.min(MOTION_SECONDS, duration);
   return { start: Number(Math.max(0, duration / 2 - seconds / 2).toFixed(2)), seconds: Number(seconds.toFixed(2)), fps: 10 };
 };
-
-const found = (preview: VideoPreview): number => preview.frames.reduce((n, f) => n + f.boxes.length, 0);
 
 const withUrls = async (preview: VideoPreview) => ({
   view: preview.view ?? "side",

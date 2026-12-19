@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planTargets, resolveTarget, viewOf } from "./targets";
+import { planTargets, resolveTarget } from "./targets";
 
 describe("targets", () => {
   it("maps common words onto the everyday model", () => {
@@ -23,12 +23,4 @@ describe("targets", () => {
     expect(() => planTargets(["  "])).toThrow();
   });
 
-  it("uses the open model for overhead cameras and keeps the labels", () => {
-    const plan = planTargets(["cars"], "overhead");
-    expect(plan.model).toBe("open");
-    expect(plan.classes).toEqual(["car", "truck"]);
-    expect(viewOf(plan.model, ["cars"])).toBe("overhead");
-    expect(viewOf("open", ["shopping cart"])).toBe("side");
-    expect(viewOf("everyday", ["car"])).toBe("side");
-  });
 });

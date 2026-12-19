@@ -31,7 +31,7 @@ import { pruneRateLimits } from "./rate-limit";
 import { jobToken, verifyHmac } from "./sign";
 import { jobPrefix, storage } from "./storage";
 import { allowanceFor, lockCustomer } from "./usage";
-import { getVideo, claimGuestVideos, previewViewFor } from "./videos";
+import { getVideo, claimGuestVideos } from "./videos";
 import { callbackUrl, spawnCount } from "./worker";
 
 export type JobRow = typeof job.$inferSelect;
@@ -89,7 +89,7 @@ export const createCount = async (actor: Actor, raw: unknown): Promise<JobRow> =
   let plan;
   try {
     regions = parseRegions(input.regions);
-    plan = planTargets(input.targets, input.view ?? previewViewFor(v, input.targets));
+    plan = planTargets(input.targets);
   } catch (error) {
     throw badRequest(error instanceof Error ? error.message : "Check your settings.");
   }
