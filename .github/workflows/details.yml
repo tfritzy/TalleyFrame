@@ -1,0 +1,42 @@
+name: Vehicle and people details
+
+on:
+  workflow_dispatch:
+    inputs:
+      clips:
+        description: Comma-separated clip ids
+        default: meva-g436-cars-20min,meva-g424-lot-20min,meva-g340-lot-7min,mk-4272-traffic-light,px-36149368-chongqing-street,suburban-bus,meva-g336-path-10min
+      vehicles:
+        description: Vehicles to ask about per clip
+        default: "12"
+      people:
+        description: People to ask about per clip
+        default: "6"
+
+permissions:
+  contents: write
+
+jobs:
+  details:
+    runs-on: ubuntu-latest
+    environment: qa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow opencv-python-headless
+      - run: |
+          git fetch origin bench-results
+          git worktree add "$RUNNER_TEMP/results" origin/bench-results
+      - name: Ask Jev
+        env:
+          OPEN_ROUTER_API_KEY: ${{ secrets.OPEN_ROUTER_API_KEY }}
+        run: python -I bench/details.py "$RUNNER_TEMP/results" "$RUNNER_TEMP/details" "${{ inputs.clips }}" "${{ inputs.vehicles }}" "${{ inputs.people }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish
+        run: |
+          cd "$RUNNER_TEMP/results"
+          git checkout -q -B bench-results origin/bench-results
+          rm -rf details && cp -r "$RUNNER_TEMP/details" details
+          git add details
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Vehicle and people details" && git push -q origin bench-results
