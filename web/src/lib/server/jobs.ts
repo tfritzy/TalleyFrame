@@ -13,6 +13,7 @@ import {
   directionNames,
   parseRegions,
   toSummary,
+  SUMMARY_VERSION,
   type CountSummary,
   type LineResult,
   type Region,
@@ -542,6 +543,22 @@ export const deleteCount = async (actor: Actor, id: string): Promise<void> => {
   await db.delete(job).where(eq(job.id, row.id));
 };
 
+export const refreshSummary = async (row: JobRow): Promise<JobRow> => {
+  if (row.status !== "done") return row;
+  const current = row.summary as CountSummary | null;
+  if (current?.version === SUMMARY_VERSION) return row;
+  try {
+    const tracks = await loadTracks(row);
+    if (!tracks) return row;
+    const summary = toSummary(computeCounts(tracks, regionsOf(row), removedOf(row)));
+    const [updated] = await db.update(job).set({ summary }).where(eq(job.id, row.id)).returning();
+    return updated ?? row;
+  } catch (error) {
+    console.error("summary refresh failed", row.id, error);
+    return row;
+  }
+};
+
 export const listCounts = async (actor: Actor, cursor?: string | null, pageSize = 30) => {
   await recoverStale();
   const owner = ownerOf(actor);
@@ -549,7 +566,10 @@ export const listCounts = async (actor: Actor, cursor?: string | null, pageSize 
     ? and(ownerFilter(owner), ne(job.status, "draft"), lt(job.createdAt, new Date(cursor)))
     : and(ownerFilter(owner), ne(job.status, "draft"));
   const rows = await db.select().from(job).where(where).orderBy(desc(job.createdAt)).limit(pageSize + 1);
-  return { rows: rows.slice(0, pageSize), nextCursor: rows.length > pageSize ? rows[pageSize - 1].createdAt.toISOString() : null };
+  return {
+    rows: await Promise.all(rows.slice(0, pageSize).map(refreshSummary)),
+    nextCursor: rows.length > pageSize ? rows[pageSize - 1].createdAt.toISOString() : null,
+  };
 };
 
 export const claimGuest = async (guestId: string, userId: string): Promise<string | null> => {

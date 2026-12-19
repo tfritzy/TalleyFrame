@@ -89,6 +89,7 @@ export const prepareAndUpload = (
         },
         audio: { discard: true },
         trim: { start, end },
+        tags: (tags) => ({ ...tags, creationTime: tags.creationTime ? new Date(tags.creationTime.getTime() + start * 1000) : null }),
       });
       if (!conversion.isValid) throw new Error("This browser can't shrink this video. Upload the original instead.");
       conversion.onProgress = (p) => onProgress(Math.min(0.97, p * 0.97));

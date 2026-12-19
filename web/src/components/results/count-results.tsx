@@ -99,7 +99,8 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
     [count.recordedAt, count.trimStart],
   );
   const clock = { start, timeZone: tz };
-  const when = (t: number, seconds = false) => clockTime(t, clock, seconds) ?? videoTime(t);
+  const short = duration < 10 * 60;
+  const when = (t: number, seconds = short) => clockTime(t, clock, seconds) ?? videoTime(t);
 
   const removedSet = useMemo(() => new Set(removed), [removed]);
   const results = useMemo(() => computeCounts(tracks, regions, removed), [tracks, regions, removed]);
@@ -340,7 +341,16 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
               <dt className="text-sm text-gray-600">Video</dt>
               <dd className="mt-0.5 text-gray-900">
                 {start
-                  ? `${start.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: tz })} to ${when(duration)}`
+                  ? `${start.toLocaleString("en-US", {
+                      weekday: "short",
+                      month: "short",
+                      day: "numeric",
+                      year: start.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
+                      hour: "numeric",
+                      minute: "2-digit",
+                      second: short ? "2-digit" : undefined,
+                      timeZone: tz,
+                    })} to ${when(duration)}`
                   : `${videoTime(duration)} long`}
               </dd>
             </div>

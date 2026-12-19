@@ -720,7 +720,10 @@ export const busiestWindow = (
   return best.count > 0 ? best : null;
 };
 
+export const SUMMARY_VERSION = 2;
+
 export interface CountSummary {
+  version?: number;
   totals: Record<string, number>;
   total: number;
   regions: RegionResult[];
@@ -728,6 +731,7 @@ export interface CountSummary {
 }
 
 export const toSummary = (results: CountResults): CountSummary => ({
+  version: SUMMARY_VERSION,
   totals: results.totals,
   total: results.total,
   regions: results.regions,

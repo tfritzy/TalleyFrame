@@ -109,7 +109,7 @@ export const CountList = () => {
               <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
             </div>
             <p className="mt-1 text-xs text-gray-500">
-              {formatMinutes(used)} of {formatMinutes(included)} used
+              {used >= included ? "All free minutes used" : `${formatMinutes(used)} of ${formatMinutes(included)} used`}
               {billing.extraMinutes > 0 ? `, plus ${formatMinutes(billing.extraMinutes)} of credit` : ""}. Resets{" "}
               {new Date(billing.periodEnd).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.
             </p>

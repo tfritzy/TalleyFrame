@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { handle, readJson } from "@/lib/server/errors";
 import { requireActor } from "@/lib/server/actor";
-import { countJson, deleteCount, getJob, patchCount, recoverStale } from "@/lib/server/jobs";
+import { countJson, deleteCount, getJob, patchCount, recoverStale, refreshSummary } from "@/lib/server/jobs";
 import { track } from "@/lib/server/analytics";
 import { ownerOf } from "@/lib/server/actor";
 
@@ -11,7 +11,7 @@ export const GET = handle(async (request: Request, { params }: Ctx) => {
   const { id } = await params;
   const actor = await requireActor();
   await recoverStale();
-  const row = await getJob(actor, id);
+  const row = await refreshSummary(await getJob(actor, id));
   const locked = actor.kind === "user" && !actor.emailVerified && row.status === "done";
   if (row.status === "done" && new URL(request.url).searchParams.get("view") === "1") {
     await track("results_viewed", ownerOf(actor), { locked });

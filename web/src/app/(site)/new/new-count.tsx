@@ -858,7 +858,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
                   </button>
                 </div>
               )}
-              {ready && !previewLoading && preview && totalFound === 0 && (
+              {ready && !previewLoading && preview && totalFound === 0 && sampleTracks.length === 0 && (
                 <p className="rounded-md bg-amber-50 px-3 py-2 text-amber-900">
                   {"We didn't find anything you picked in these frames. Check what to count, or turn on Small or distant objects if they're far from the camera."}
                 </p>
@@ -870,7 +870,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
           <div className="order-3 min-w-0 space-y-3 lg:col-start-1 lg:row-start-2">
             <RegionList regions={regions} selectedId={selectedId} onSelect={setSelectedId} onChange={editRegions} aspect={aspect} />
 
-            {ready && !previewLoading && preview && <GoodCountTipsToggle open={totalFound === 0 || smallObjects} />}
+            {ready && !previewLoading && preview && <GoodCountTipsToggle open={(totalFound === 0 && sampleTracks.length === 0) || smallObjects} />}
 
             {duration > 0 && trim && (
               <div className="space-y-2 pt-2">
