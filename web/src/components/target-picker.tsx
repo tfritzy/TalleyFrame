@@ -23,8 +23,13 @@ export const TargetPicker = ({ value, seen, onChange }: Props) => {
 
   const toggle = (v: string) => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
   const add = (v: string) => {
-    const text = v.trim().toLowerCase();
-    if (!text || value.includes(text) || value.length >= 10) return;
+    const typed = v.trim().toLowerCase();
+    const resolved = resolveTarget(typed);
+    const text = resolved.length === 1 && chipValues.has(resolved[0].label) ? resolved[0].label : typed;
+    if (!text || value.includes(text) || value.length >= 10) {
+      setQuery("");
+      return;
+    }
     onChange([...value, text]);
     setQuery("");
     setActive(0);

@@ -30,6 +30,7 @@ export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
   advanced: {
     database: { generateId: "uuid" },
+    ipAddress: { ipAddressHeaders: ["cf-connecting-ip", "x-real-ip"] },
   },
   emailAndPassword: {
     enabled: true,

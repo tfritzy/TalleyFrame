@@ -124,12 +124,12 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   const [initial] = useState(() => {
     const f = peekPendingFile();
     if (!f) return null;
-    const cellular = f.size > LARGE_CELLULAR_BYTES && connectionType() === "cellular";
-    return { file: f, cellular, url: cellular ? null : URL.createObjectURL(f) };
+    return { file: f, url: URL.createObjectURL(f) };
   });
-  const [file, setFile] = useState<File | null>(initial && !initial.cellular ? initial.file : null);
+  const [file, setFile] = useState<File | null>(initial ? initial.file : null);
   const [localUrl, setLocalUrl] = useState<string | null>(initial?.url ?? null);
-  const [cellularFile, setCellularFile] = useState<File | null>(initial?.cellular ? initial.file : null);
+  const [cellularFile, setCellularFile] = useState<{ file: File; bytes: number } | null>(null);
+  const [sendBytes, setSendBytes] = useState<{ bytes: number; estimate: boolean } | null>(null);
   const [video, setVideo] = useState<VideoInfo | null>(null);
   const [progress, setProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -142,7 +142,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
 
   const [mediaDuration, setMediaDuration] = useState<number | null>(null);
   const [mediaAspect, setMediaAspect] = useState<number | null>(null);
-  const [targets, setTargets] = useState<string[]>(["car", "person"]);
+  const [targets, setTargets] = useState<string[]>(["vehicle", "person"]);
   const [regions, setRegions] = useState<Region[]>(() => [newLine([])]);
   const [history, setHistory] = useState<Region[][]>([]);
   const regionsEdited = useRef(false);
@@ -155,7 +155,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   const [trim, setTrim] = useState<{ start: number; end: number } | null>(null);
   const [recordedAt, setRecordedAt] = useState("");
   const [recordedFromFile, setRecordedFromFile] = useState(false);
-  const [name, setName] = useState(() => (initial && !initial.cellular ? baseName(initial.file.name) : ""));
+  const [name, setName] = useState(() => (initial ? baseName(initial.file.name) : ""));
   const touched = useRef({ recordedAt: false, name: false });
 
   const [rawPreview, setPreview] = useState<PreviewResult | null>(null);
@@ -217,6 +217,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   const sendFile = useCallback(
     (f: File) => {
       setLocalOffset(0);
+      setSendBytes({ bytes: f.size, estimate: false });
       watchUpload(startUpload(f, setProgress));
     },
     [watchUpload],
@@ -232,6 +233,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
       setMediaDuration(length);
       setTrim({ start: 0, end: length });
       setMediaAspect(chosen.facts.width / chosen.facts.height);
+      setSendBytes({ bytes: preparedBytes(length, chosen.facts), estimate: true });
       watchUpload(prepareAndUpload(chosen.file, chosen.facts, chosen.start, chosen.end, setProgress), (message) => {
         upload.current = null;
         setLocalOffset(0);
@@ -244,7 +246,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   );
 
   const routeFile = useCallback(
-    async (f: File) => {
+    async (f: File, force = false) => {
       setInspecting(true);
       const facts = await inspectVideo(f);
       setInspecting(false);
@@ -252,7 +254,14 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
         setPrep({ file: f, facts, start: 0, end: facts.duration });
         return;
       }
-      if (facts && worthShrinking(facts)) {
+      const shrink = facts !== null && worthShrinking(facts);
+      const bytes = facts && shrink ? preparedBytes(facts.duration, facts) : f.size;
+      if (!force && bytes > LARGE_CELLULAR_BYTES && connectionType() === "cellular") {
+        setCellularFile({ file: f, bytes });
+        return;
+      }
+      setCellularFile(null);
+      if (facts && shrink) {
         sendPrepared({ file: f, facts, start: 0, end: facts.duration });
         return;
       }
@@ -263,11 +272,8 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
 
 
   const beginUpload = (f: File, force = false) => {
-    if (!force && f.size > LARGE_CELLULAR_BYTES && connectionType() === "cellular") {
-      setCellularFile(f);
-      return;
-    }
     setCellularFile(null);
+    setSendBytes(null);
     setFile(f);
     setLocalUrl(URL.createObjectURL(f));
     setVideo(null);
@@ -279,11 +285,11 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     setUploadError(null);
     setProgress(0);
     if (!touched.current.name) setName(baseName(f.name));
-    void routeFile(f);
+    void routeFile(f, force);
   };
 
   useEffect(() => {
-    if (startedInitial.current || !initial || initial.cellular) return;
+    if (startedInitial.current || !initial) return;
     startedInitial.current = true;
     clearPendingFile();
     void routeFile(initial.file);
@@ -569,6 +575,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   };
 
   const reset = () => {
+    setSendBytes(null);
     upload.current?.cancel();
     upload.current = null;
     setPrep(null);
@@ -590,6 +597,11 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   };
 
   const hasMedia = localUrl !== null || video !== null;
+  const uploadSize = (() => {
+    if (video?.status === "ready") return formatBytes(video.sizeBytes);
+    if (sendBytes) return `${sendBytes.estimate ? "About " : ""}${formatBytes(sendBytes.bytes)}`;
+    return file ? formatBytes(file.size) : "";
+  })();
 
   useEffect(() => {
     const el = barRef.current;
@@ -603,15 +615,17 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     return (
       <div className="mx-auto max-w-xl px-4 py-10 sm:py-16">
         <h1 className="text-2xl font-semibold tracking-tight">Upload over mobile data?</h1>
-        <p className="mt-3 text-gray-700">
-          {cellularFile.name} is {formatBytes(cellularFile.size)}. You look like you&apos;re on a mobile connection, so this could use a lot of
-          data and take a while. Wi-Fi is faster.
+        <p className="tabular mt-3 text-gray-700">
+          {cellularFile.file.name} · {formatBytes(cellularFile.bytes)} to upload
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <button type="button" className={buttonClass("primary", "lg")} onClick={() => beginUpload(cellularFile, true)}>
+          <button type="button" className={buttonClass("primary", "lg")} onClick={() => beginUpload(cellularFile.file, true)}>
             Upload anyway
           </button>
-          <button type="button" className={buttonClass("secondary", "lg")} onClick={() => setCellularFile(null)}>
+          <button type="button" className={buttonClass("secondary", "lg")} onClick={() => {
+              setCellularFile(null);
+              reset();
+            }}>
             Choose another video
           </button>
         </div>
@@ -644,7 +658,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
             <p className="tabular text-sm text-gray-700">
               {formatDuration(prep.start)} to {formatDuration(prep.end)}
             </p>
-            <p className="tabular text-sm text-gray-500">About {formatBytes(preparedBytes(length))}</p>
+            <p className="tabular text-sm text-gray-500">About {formatBytes(preparedBytes(length, prep.facts))}</p>
           </div>
           <TrimSlider
             duration={prep.facts.duration}
@@ -745,7 +759,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold tracking-tight">Set up your count</h1>
             <p className="mt-1 truncate text-sm text-gray-600">
-              {file ? `${file.name} · ${formatBytes(file.size)}` : video ? video.filename : ""}
+              {file ? `${file.name} · ${uploadSize}` : video ? video.filename : ""}
               {duration > 0 ? ` · ${formatDuration(duration)}` : ""}
             </p>
           </div>

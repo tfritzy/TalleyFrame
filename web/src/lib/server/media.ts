@@ -6,6 +6,7 @@ export interface Probe {
   height: number;
   fps: number;
   recordedAt: Date | null;
+  sizeBytes: number | null;
 }
 
 interface FfprobeStream {
@@ -21,7 +22,7 @@ interface FfprobeStream {
 
 interface FfprobeOutput {
   streams?: FfprobeStream[];
-  format?: { duration?: string; tags?: Record<string, string> };
+  format?: { duration?: string; size?: string; tags?: Record<string, string> };
 }
 
 const rate = (value: string | undefined): number => {
@@ -55,12 +56,14 @@ export const parseProbe = (raw: FfprobeOutput): Probe | null => {
   const sideways = rotation % 180 === 90;
   const created = raw.format?.tags?.creation_time ?? stream.tags?.creation_time;
   const recordedAt = created ? new Date(created) : null;
+  const size = Number(raw.format?.size);
   return {
     durationSeconds,
     width: sideways ? stream.height : stream.width,
     height: sideways ? stream.width : stream.height,
     fps: rate(stream.avg_frame_rate) || rate(stream.r_frame_rate) || 30,
     recordedAt: recordedAt && !Number.isNaN(recordedAt.getTime()) && recordedAt.getFullYear() > 2000 ? recordedAt : null,
+    sizeBytes: Number.isFinite(size) && size > 0 ? Math.round(size) : null,
   };
 };
 

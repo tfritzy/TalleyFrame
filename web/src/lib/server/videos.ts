@@ -118,6 +118,7 @@ export const completeUpload = async (actor: Actor, id: string, raw: unknown) => 
       height: info.height,
       fps: info.fps,
       recordedAt: info.recordedAt,
+      sizeBytes: info.sizeBytes ?? row.sizeBytes,
       readyAt: new Date(),
     })
     .where(eq(video.id, row.id))
