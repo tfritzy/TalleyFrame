@@ -1,3 +1,5 @@
+import type { PickerPreset } from "@/lib/core/catalog";
+
 export interface UseCase {
   slug: string;
   short: string;
@@ -6,6 +8,7 @@ export interface UseCase {
   headline: string;
   intro: string;
   targets: string[];
+  picker: PickerPreset;
   setup: string[];
   outputs: string[];
   tips: string[];
@@ -22,6 +25,10 @@ export const USE_CASES: UseCase[] = [
     intro:
       "Film a road or intersection with a phone or any camera, upload the video, and draw a line across each lane or approach. Tallyframe counts every vehicle that crosses, by type and direction.",
     targets: ["Cars", "Trucks", "Buses", "Motorcycles", "Bikes"],
+    picker: {
+      featured: ["vehicle", "bus", "motorcycle", "bicycle", "person", "train", "skateboard", "dog", "horse", "bird", "boat"],
+      selected: ["vehicle", "bus", "motorcycle", "bicycle"],
+    },
     setup: [
       "Draw one line across the road for a two-way count, or one line per approach for an intersection.",
       "Name the directions, for example Northbound and Southbound.",
@@ -49,6 +56,10 @@ export const USE_CASES: UseCase[] = [
     intro:
       "Point a camera at a door, a sidewalk or a trailhead. Draw a line where people cross, or an area to see how many were inside at once.",
     targets: ["People"],
+    picker: {
+      featured: ["person", "bicycle", "dog", "backpack", "suitcase", "handbag", "umbrella", "skateboard", "vehicle", "cat", "bird"],
+      selected: ["person"],
+    },
     setup: [
       "Draw a line across the doorway or path. If you like, name each direction, like Into the store and Out of the store.",
       "Add an area to count how many people were in a space at the busiest moment.",
@@ -76,6 +87,10 @@ export const USE_CASES: UseCase[] = [
     intro:
       "Export a recording from your camera or recorder, upload it, and draw a line across the door, gate or driveway. Tallyframe counts everyone and everything that crosses, by direction and time of day.",
     targets: ["People", "Cars", "Trucks", "Bikes"],
+    picker: {
+      featured: ["person", "vehicle", "bicycle", "motorcycle", "bus", "dog", "cat", "bird", "backpack", "suitcase", "handbag"],
+      selected: ["person", "vehicle"],
+    },
     setup: [
       "Export the recording as MP4 from your recorder or its player. Most other video files work too.",
       "Draw a line across the doorway, gate or driveway. If you like, name each direction, like Arriving and Leaving.",
@@ -103,6 +118,10 @@ export const USE_CASES: UseCase[] = [
     intro:
       "Film the lane or path, draw a line across it, and see how many bikes and people passed each way, hour by hour.",
     targets: ["Bikes", "People"],
+    picker: {
+      featured: ["bicycle", "person", "motorcycle", "skateboard", "vehicle", "bus", "dog", "horse", "bird", "cat", "umbrella"],
+      selected: ["bicycle", "person"],
+    },
     setup: [
       "Draw one line across the whole path so both directions are counted.",
       "Count bikes and people together, and the results split them for you.",

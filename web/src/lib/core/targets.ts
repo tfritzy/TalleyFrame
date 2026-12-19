@@ -106,21 +106,6 @@ const GROUPS: Record<string, string[]> = {
   livestock: ["cow", "sheep", "horse"],
 };
 
-export const SUGGESTIONS: { label: string; value: string }[] = [
-  { label: "People", value: "person" },
-  { label: "Vehicles", value: "vehicle" },
-  { label: "Bikes", value: "bicycle" },
-  { label: "Buses", value: "bus" },
-  { label: "Motorcycles", value: "motorcycle" },
-  { label: "Dogs", value: "dog" },
-  { label: "Birds", value: "bird" },
-  { label: "Boats", value: "boat" },
-  { label: "Cats", value: "cat" },
-  { label: "Trains", value: "train" },
-  { label: "Planes", value: "airplane" },
-  { label: "Suitcases", value: "suitcase" },
-];
-
 export const normalize = (text: string): string =>
   text
     .toLowerCase()

@@ -7,7 +7,8 @@ import { Pentagon, Slash } from "lucide-react";
 import { MIN_TRACK_POINTS, lineCrossings, movingTracks, suggestLine, type LineRegion, type Region } from "@/lib/core/counting";
 import { FREE_MONTHLY_MINUTES, MAX_COUNT_SECONDS, chargeFor, formatCents, formatDuration, formatMinutes, quote, type Detail } from "@/lib/core/plans";
 import { countOf } from "@/lib/core/text";
-import { SUGGESTIONS, type CameraView } from "@/lib/core/targets";
+import type { CameraView } from "@/lib/core/targets";
+import { CATALOG_VALUES, DEFAULT_PRESET, type PickerPreset } from "@/lib/core/catalog";
 import { authClient } from "@/lib/auth-client";
 import { api, errorMessage, RequestError } from "@/lib/client/api";
 import { clearPendingFile, peekPendingFile } from "@/lib/client/pending";
@@ -27,6 +28,7 @@ interface Props {
   providers: string[];
   draftId: string | null;
   retry: boolean;
+  preset?: PickerPreset;
 }
 
 type View = { kind: "video" } | { kind: "frame"; index: number };
@@ -52,7 +54,7 @@ const formatBytes = (bytes: number): string => {
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 };
 
-const CHIP_VALUES = SUGGESTIONS.map((s) => s.value);
+const SCAN_KEY = CATALOG_VALUES.join("|");
 
 const seenByLabel = (p: PreviewResult): Map<string, number> => {
   const seen = new Map<string, number>();
@@ -118,7 +120,7 @@ const bestFrame = (frames: { boxes: unknown[] }[]): number => {
   return best;
 };
 
-export const NewCount = ({ providers, draftId, retry }: Props) => {
+export const NewCount = ({ providers, draftId, retry, preset = DEFAULT_PRESET }: Props) => {
   const router = useRouter();
   const session = authClient.useSession();
   const signedIn = Boolean(session.data?.user);
@@ -145,7 +147,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
 
   const [mediaDuration, setMediaDuration] = useState<number | null>(null);
   const [mediaAspect, setMediaAspect] = useState<number | null>(null);
-  const [targets, setTargets] = useState<string[]>(["vehicle", "person"]);
+  const [targets, setTargets] = useState<string[]>(preset.selected);
   const [regions, setRegions] = useState<Region[]>(() => [newLine([])]);
   const [history, setHistory] = useState<Region[][]>([]);
   const regionsEdited = useRef(false);
@@ -370,8 +372,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   }, [file, video, uploadError, prep]);
 
   const ready = video?.status === "ready";
-  const scanAll = targets.every((t) => CHIP_VALUES.includes(t));
-  const targetKey = (scanAll ? CHIP_VALUES : targets).join("|");
+  const targetKey = SCAN_KEY;
   const readyVideoId = ready ? video.id : null;
 
   useEffect(() => {
@@ -387,8 +388,16 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
         setPreview(result);
         setCameraView(result.view);
         const seen = seenByLabel(result);
-        const found = CHIP_VALUES.filter((v) => (seen.get(v) ?? 0) > 0);
-        if (!targetsTouched.current && list.length === CHIP_VALUES.length && found.length > 0) setTargets(found);
+        const count = (v: string) => seen.get(v) ?? 0;
+        const inView = (values: string[]) => values.filter((v) => count(v) > 0);
+        const found = [
+          inView(preset.selected),
+          inView(preset.featured),
+          inView(CATALOG_VALUES)
+            .sort((a, b) => count(b) - count(a))
+            .slice(0, 3),
+        ].find((hits) => hits.length > 0);
+        if (!targetsTouched.current && found) setTargets(found);
         const placed = regionsEdited.current ? null : suggestLine(result.tracks ?? []);
         if (placed) setRegions((rs) => (rs.length === 1 && rs[0].kind === "line" ? [{ ...rs[0], a: placed.a, b: placed.b }] : rs));
         if (result.frames.length > 0) setView({ kind: "frame", index: bestFrame(result.frames) });
@@ -399,13 +408,13 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
       }
     }, 700);
     return () => clearTimeout(timer);
-  }, [readyVideoId, targetKey]);
+  }, [readyVideoId, targetKey, preset.featured, preset.selected]);
 
   const duration = mediaDuration ?? 0;
   const aspect = mediaAspect ?? 16 / 9;
   const span = trim ? Math.max(0, trim.end - trim.start) : duration;
-  const preview = useMemo(() => (rawPreview && scanAll ? onlyLabels(rawPreview, targets) : rawPreview), [rawPreview, scanAll, targets]);
-  const seenCounts = useMemo(() => (rawPreview && scanAll ? seenByLabel(rawPreview) : null), [rawPreview, scanAll]);
+  const preview = useMemo(() => (rawPreview ? onlyLabels(rawPreview, targets) : rawPreview), [rawPreview, targets]);
+  const seenCounts = useMemo(() => (rawPreview ? seenByLabel(rawPreview) : null), [rawPreview]);
   const currentFrame = view.kind === "frame" ? preview?.frames[view.index] : undefined;
   const boxes: OverlayBox[] = (currentFrame?.boxes ?? []).map((b) => ({ x: b.b[0], y: b.b[1], w: b.b[2], h: b.b[3], label: b.label }));
   const totalFound = preview?.frames.reduce((n, f) => n + f.boxes.length, 0) ?? 0;
@@ -929,6 +938,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
               </h2>
               <TargetPicker
                 value={targets}
+                featured={preset.featured}
                 seen={seenCounts}
                 onChange={(v) => {
                   targetsTouched.current = true;

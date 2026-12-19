@@ -48,7 +48,7 @@ const isTimeZone = (tz: string): boolean => {
 export const createCountInput = z.object({
   videoId: z.string().uuid(),
   name: z.string().trim().max(120).optional(),
-  targets: z.array(z.string().max(60)).min(1).max(20),
+  targets: z.array(z.string().max(60)).min(1).max(100),
   detail: z.enum(["standard", "high"]).default("standard"),
   view: z.enum(["side", "overhead"]).optional(),
   regions: z.array(z.unknown()).max(20).default([]),

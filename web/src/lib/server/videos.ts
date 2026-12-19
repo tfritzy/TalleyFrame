@@ -158,7 +158,7 @@ const planFor = (targets: string[]) => {
 };
 
 export const previewVideo = async (actor: Actor, id: string, raw: unknown) => {
-  const { targets } = z.object({ targets: z.array(z.string().max(60)).min(1).max(20) }).parse(raw);
+  const { targets } = z.object({ targets: z.array(z.string().max(60)).min(1).max(100) }).parse(raw);
   const side = planFor(targets);
   const row = await getVideo(actor, id);
   if (row.status !== "ready" || !row.durationSeconds) throw badRequest("The video is still uploading.");

@@ -48,7 +48,7 @@ export default async function UseCasePage({ params }: PageProps<"/uses/[slug]">)
             </Link>
           </p>
         </div>
-        <HomeDropzone />
+        <HomeDropzone href={`/new?for=${useCase.slug}`} />
       </div>
 
       <div className="mt-14 grid gap-10 md:grid-cols-3">
@@ -69,7 +69,7 @@ export default async function UseCasePage({ params }: PageProps<"/uses/[slug]">)
       <div className="mt-14 rounded-lg bg-gray-50 px-6 py-8 text-center">
         <p className="text-lg font-medium">Try it on your own video. Free accounts count 15 minutes of video a month.</p>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
-          <Link href="/new" className={buttonClass("primary", "lg")}>
+          <Link href={`/new?for=${useCase.slug}`} className={buttonClass("primary", "lg")}>
             Count a video
           </Link>
           <Link href="/pricing" className={buttonClass("secondary", "lg")}>
