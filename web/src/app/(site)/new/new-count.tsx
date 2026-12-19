@@ -7,7 +7,7 @@ import { Pentagon, Slash } from "lucide-react";
 import { MIN_TRACK_POINTS, lineCrossings, movingTracks, suggestLine, type LineRegion, type Region } from "@/lib/core/counting";
 import { FREE_MONTHLY_MINUTES, MAX_COUNT_SECONDS, chargeFor, formatCents, formatDuration, formatMinutes, quote, type Detail } from "@/lib/core/plans";
 import { countOf } from "@/lib/core/text";
-import type { CameraView } from "@/lib/core/targets";
+import { reportedLabel, type CameraView } from "@/lib/core/targets";
 import { CATALOG_VALUES, DEFAULT_PRESET, type PickerPreset } from "@/lib/core/catalog";
 import { authClient } from "@/lib/auth-client";
 import { api, errorMessage, RequestError } from "@/lib/client/api";
@@ -61,13 +61,14 @@ const seenByLabel = (p: PreviewResult): Map<string, number> => {
   const seen = new Map<string, number>();
   for (const f of p.frames) {
     const inFrame = new Map<string, number>();
-    for (const b of f.boxes) inFrame.set(b.label, (inFrame.get(b.label) ?? 0) + 1);
+    for (const b of f.boxes) inFrame.set(reportedLabel(b.label), (inFrame.get(reportedLabel(b.label)) ?? 0) + 1);
     for (const [label, n] of inFrame) seen.set(label, Math.max(seen.get(label) ?? 0, n));
   }
   const ids = new Map<string, Set<number>>();
   for (const t of p.tracks) {
-    const label = p.labels[t.label];
-    if (!label) continue;
+    const raw = p.labels[t.label];
+    if (!raw) continue;
+    const label = reportedLabel(raw);
     if (!ids.has(label)) ids.set(label, new Set());
     ids.get(label)?.add(t.id);
   }
@@ -77,8 +78,8 @@ const seenByLabel = (p: PreviewResult): Map<string, number> => {
 
 const onlyLabels = (p: PreviewResult, keep: string[]): PreviewResult => ({
   ...p,
-  frames: p.frames.map((f) => ({ ...f, boxes: f.boxes.filter((b) => keep.includes(b.label)) })),
-  tracks: p.tracks.filter((t) => keep.includes(p.labels[t.label] ?? "")),
+  frames: p.frames.map((f) => ({ ...f, boxes: f.boxes.filter((b) => keep.includes(reportedLabel(b.label))) })),
+  tracks: p.tracks.filter((t) => keep.includes(reportedLabel(p.labels[t.label] ?? ""))),
 });
 
 const browserZone = (): string | null => {

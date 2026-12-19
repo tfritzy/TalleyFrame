@@ -33,7 +33,7 @@ interface Tally {
   matched: number;
 }
 
-const GROUPS: Record<string, string[]> = { vehicle: ["car", "truck", "bus", "motorcycle"] };
+const GROUPS: Record<string, string[]> = { vehicle: ["vehicle", "car", "truck", "bus", "motorcycle"] };
 const MATCH_SECONDS = 1.5;
 
 const [clipsPath, publicDir, armName, outPath, runDate] = process.argv.slice(2);

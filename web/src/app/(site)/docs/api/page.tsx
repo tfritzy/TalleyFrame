@@ -101,7 +101,7 @@ curl -X POST https://tallyframe.app/api/v1/uploads/$VIDEO_ID/complete \\
   -d '{
     "videoId": "'$VIDEO_ID'",
     "name": "Main St, Tuesday",
-    "targets": ["vehicle", "bus"],
+    "targets": ["vehicle", "person"],
     "detail": "standard",
       "recordedAt": "2026-03-03T07:00:00-06:00",
     "trimStart": 0,
@@ -126,7 +126,7 @@ curl -X POST https://tallyframe.app/api/v1/counts/$COUNT_ID/start \\
           <Code>{`curl https://tallyframe.app/api/v1/counts/$COUNT_ID \\
   -H "Authorization: Bearer $TALLYFRAME_KEY"
 
-# => {"count": {"status": "done", "summary": {"totals": {"vehicle": 412, "bus": 31}, "regions": […]}, …}}
+# => {"count": {"status": "done", "summary": {"totals": {"vehicle": 412, "person": 96}, "regions": […]}, …}}
 
 curl "https://tallyframe.app/api/v1/counts/$COUNT_ID/intervals.csv?bin=900&tz=America/Chicago" \\
   -H "Authorization: Bearer $TALLYFRAME_KEY" -o intervals.csv`}</Code>

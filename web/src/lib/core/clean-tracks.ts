@@ -1,7 +1,6 @@
 import type { Track, Tracks } from "./counting";
 import { reportedLabel } from "./targets";
 
-const SAME_KIND: Record<string, string> = { bus: "vehicle" };
 const DUPLICATE_IOU = 0.5;
 const DUPLICATE_SHARE = 0.6;
 const MAX_GAP = 2;
@@ -19,8 +18,7 @@ interface Piece {
 const cleaned = new WeakMap<Tracks, Tracks>();
 
 const kindOf = (labels: string[], label: number): string => {
-  const name = labels[label] ?? "";
-  return SAME_KIND[name] ?? name;
+  return labels[label] ?? "";
 };
 
 const relabel = (tracks: Tracks): Tracks => {
