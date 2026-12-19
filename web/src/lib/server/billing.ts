@@ -22,10 +22,18 @@ const url = (path: string): string => `${env().PUBLIC_URL}${path}`;
 
 export const ensureStripeCustomer = async (actor: UserActor): Promise<string> => {
   const row = await ensureCustomer(actor.userId);
-  if (row.stripeCustomerId) return row.stripeCustomerId;
+  if (row.stripeCustomerId) {
+    const existing = await stripe()
+      .customers.retrieve(row.stripeCustomerId)
+      .catch((error: unknown) => {
+        if (error instanceof Stripe.errors.StripeInvalidRequestError && error.code === "resource_missing") return null;
+        throw error;
+      });
+    if (existing && !existing.deleted) return existing.id;
+  }
   const created = await stripe().customers.create(
     { email: actor.email, name: actor.name || undefined, metadata: { userId: actor.userId } },
-    { idempotencyKey: `customer-${actor.userId}` },
+    { idempotencyKey: `customer-${actor.userId}-${row.stripeCustomerId ?? "new"}` },
   );
   await db
     .update(customer)
