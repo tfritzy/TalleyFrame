@@ -138,9 +138,10 @@ def crop(frame, box):
     y1 = min(fh, int((y + h * (1 + pad)) * fh))
     img = Image.fromarray(cv2.cvtColor(frame[y0:y1, x0:x1], cv2.COLOR_BGR2RGB))
     scale = CROP_SIZE / max(img.size)
-    if scale < 1:
-        img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
-    return img
+    img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
+    square = Image.new("RGB", (CROP_SIZE, CROP_SIZE), (128, 128, 128))
+    square.paste(img, ((CROP_SIZE - img.width) // 2, (CROP_SIZE - img.height) // 2))
+    return square
 
 
 def read_frames(video, times):
