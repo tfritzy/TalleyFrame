@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { X } from "lucide-react";
 import { SUGGESTIONS, resolveTarget, suggest } from "@/lib/core/targets";
 import { capitalize } from "@/lib/core/text";
 import { TargetIcon } from "./target-icon";
@@ -38,7 +39,7 @@ export const TargetPicker = ({ value, seen, onChange }: Props) => {
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Common things to count">
+      <div className="grid grid-cols-4 gap-2" role="group" aria-label="Common things to count">
         {SUGGESTIONS.map((s) => {
           const on = value.includes(s.value);
           const n = seen?.get(s.value) ?? 0;
@@ -49,13 +50,15 @@ export const TargetPicker = ({ value, seen, onChange }: Props) => {
               aria-pressed={on}
               aria-label={seen ? `${s.label}, ${n} seen in the preview` : undefined}
               onClick={() => toggle(s.value)}
-              className={`inline-flex h-10 items-center gap-1.5 rounded-full border pl-3 pr-3.5 text-sm font-medium transition-colors ${
+              className={`relative flex aspect-square flex-col items-center justify-center gap-1.5 rounded-lg border text-xs font-medium transition-colors sm:text-sm ${
                 on ? "border-accent bg-accent text-white" : "border-gray-300 bg-white text-gray-800 hover:bg-gray-50"
               }`}
             >
-              <TargetIcon value={s.value} className="h-5 w-5 shrink-0" />
+              <TargetIcon value={s.value} className="h-7 w-7 shrink-0 sm:h-8 sm:w-8" />
               {s.label}
-              {seen && n > 0 && <span className={`ml-1.5 tabular-nums ${on ? "text-white/80" : "text-gray-500"}`}>{n}</span>}
+              {seen && n > 0 && (
+                <span className={`absolute right-1.5 top-1 text-xs tabular-nums ${on ? "text-white/80" : "text-gray-500"}`}>{n}</span>
+              )}
             </button>
           );
         })}
@@ -68,9 +71,7 @@ export const TargetPicker = ({ value, seen, onChange }: Props) => {
               {capitalize(v)}
               {isBeta(v) && <span className="ml-1 rounded bg-white px-1.5 py-0.5 text-[11px] font-semibold uppercase text-gray-600">Beta</span>}
               <button type="button" onClick={() => toggle(v)} className="rounded-full p-1.5 text-gray-600 hover:bg-white" aria-label={`Remove ${v}`}>
-                <svg viewBox="0 0 12 12" className="h-3 w-3" aria-hidden="true">
-                  <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                </svg>
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </span>
           ))}

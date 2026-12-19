@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Menu, X } from "lucide-react";
 import { buttonClass } from "./ui";
 
 const siteLinks = [
@@ -44,13 +45,7 @@ export const HeaderNav = ({ pending }: { pending: boolean }) => {
           onClick={() => setOpen((v) => !v)}
         >
           <span className="sr-only">Menu</span>
-          <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden="true">
-            {open ? (
-              <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            ) : (
-              <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            )}
-          </svg>
+          {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
         </button>
       </div>
       {open && (

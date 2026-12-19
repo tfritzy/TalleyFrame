@@ -1,16 +1,11 @@
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { CENTS_PER_HOUR, FREE_MONTHLY_MINUTES, formatCents } from "@/lib/core/plans";
 import { buttonClass, cardClass } from "@/components/ui";
 
-const Check = () => (
-  <svg viewBox="0 0 16 16" className="mt-0.5 h-4 w-4 flex-none text-accent" aria-hidden="true">
-    <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="m3.5 8.5 3 3 6-7" />
-  </svg>
-);
-
 const Feature = ({ children }: { children: React.ReactNode }) => (
   <li className="flex gap-2">
-    <Check />
+    <Check className="mt-0.5 h-4 w-4 flex-none text-accent" strokeWidth={2.25} aria-hidden="true" />
     <span>{children}</span>
   </li>
 );

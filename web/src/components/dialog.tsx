@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { X } from "lucide-react";
 
 interface Props {
   open: boolean;
@@ -37,9 +38,7 @@ export const Dialog = ({ open, onClose, title, description, children }: Props) =
             {description && <div className="mt-1 text-sm text-gray-600">{description}</div>}
           </div>
           <button type="button" onClick={onClose} className="-mr-2 -mt-1 rounded-md p-2 text-gray-500 hover:bg-gray-100" aria-label="Close">
-            <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
-              <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            </svg>
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
         {children}

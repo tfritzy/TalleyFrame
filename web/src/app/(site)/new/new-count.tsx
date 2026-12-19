@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { Pentagon, Slash } from "lucide-react";
 import { MIN_TRACK_POINTS, lineCrossings, movingTracks, suggestLine, type LineRegion, type Region } from "@/lib/core/counting";
 import { FREE_MONTHLY_MINUTES, MAX_COUNT_SECONDS, chargeFor, formatCents, formatDuration, formatMinutes, quote, type Detail } from "@/lib/core/plans";
 import { countOf } from "@/lib/core/text";
@@ -843,15 +844,11 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
 
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" className={buttonClass("secondary", "sm")} onClick={addLine}>
-                <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
-                  <path d="M2 12L14 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                </svg>
+                <Slash className="h-4 w-4" aria-hidden="true" />
                 Add line
               </button>
               <button type="button" className={buttonClass("secondary", "sm")} onClick={addArea}>
-                <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true" fill="none">
-                  <path d="M3 4l9-1 1 9-10 1z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                </svg>
+                <Pentagon className="h-4 w-4" aria-hidden="true" />
                 Add area
               </button>
               <button type="button" className={buttonClass("ghost", "sm")} onClick={undo} disabled={history.length === 0}>

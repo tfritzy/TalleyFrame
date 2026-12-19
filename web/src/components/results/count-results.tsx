@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, Pause, Play } from "lucide-react";
 import {
   busiestWindow,
   clockTime,
@@ -412,7 +413,7 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
           label={
             <>
               Download
-              <Caret />
+              <ChevronDown className="h-3.5 w-3.5 text-gray-500" aria-hidden="true" />
             </>
           }
         >
@@ -609,14 +610,9 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
                 aria-label={playing ? "Pause" : "Play"}
               >
                 {playing ? (
-                  <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true">
-                    <rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor" />
-                    <rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor" />
-                  </svg>
+                  <Pause className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" />
                 ) : (
-                  <svg viewBox="0 0 16 16" className="ml-0.5 h-3.5 w-3.5" aria-hidden="true">
-                    <path d="M4 2.5v11l9-5.5z" fill="currentColor" />
-                  </svg>
+                  <Play className="ml-0.5 h-3.5 w-3.5" fill="currentColor" aria-hidden="true" />
                 )}
               </button>
             )}
@@ -786,9 +782,3 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
 
 const binName = (seconds: number): string =>
   seconds === 3600 ? "hour" : seconds === 60 ? "minute" : `${Math.round(seconds / 60)} minutes`;
-
-const Caret = () => (
-  <svg viewBox="0 0 12 12" className="h-3 w-3 text-gray-500" aria-hidden="true">
-    <path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);

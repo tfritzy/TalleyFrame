@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type DragEvent } from "react";
+import { Video } from "lucide-react";
 import { buttonClass } from "./ui";
 import Link from "next/link";
 
@@ -56,10 +57,7 @@ export const Dropzone = ({ onFile, compact = false, note = "Free accounts count 
           over ? "border-accent bg-accent-soft" : "border-gray-300 bg-white"
         } ${compact ? "gap-3 px-4 py-8" : "gap-4 px-6 py-8 sm:py-16"}`}
       >
-        <svg viewBox="0 0 24 24" className="h-10 w-10 text-gray-400" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
-          <rect x="3" y="5" width="13" height="14" rx="2" />
-          <path d="M16 10l5-3v10l-5-3" strokeLinejoin="round" />
-        </svg>
+        <Video className="h-10 w-10 text-gray-400" strokeWidth={1.5} aria-hidden="true" />
         <div>
           <button type="button" className={buttonClass("primary", "lg")} onClick={() => input.current?.click()}>
             Choose a video
