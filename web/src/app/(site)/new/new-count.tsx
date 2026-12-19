@@ -397,6 +397,7 @@ export const NewCount = ({ providers, draftId, retry, preset = DEFAULT_PRESET }:
           inView(preset.selected),
           inView(preset.featured),
           inView(CATALOG_VALUES)
+            .filter((v) => count(v) >= 2)
             .sort((a, b) => count(b) - count(a))
             .slice(0, 3),
         ].find((hits) => hits.length > 0);
