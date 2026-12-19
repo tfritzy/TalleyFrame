@@ -5,13 +5,11 @@ import { DemoFrame } from "@/components/marketing/demo-frame";
 import { DIRECTION_COLORS } from "@/components/region-colors";
 import { DirectionRows, LineFrame } from "@/components/results/direction-summary";
 import { buttonClass, cardClass } from "@/components/ui";
-import { byCategory, overall, percent } from "@/lib/core/benchmark";
 import { directionWords } from "@/components/direction-arrow";
 import { DEMO } from "@/lib/content/demo";
 import { FAQS } from "@/lib/content/faq";
 import { USE_CASES } from "@/lib/content/use-cases";
 import { PAY_PER_VIDEO, PLANS, formatCents } from "@/lib/core/plans";
-import { loadBenchmark } from "@/lib/server/benchmark";
 
 export const dynamic = "force-dynamic";
 
@@ -55,12 +53,30 @@ const STEPS = [
   },
 ];
 
-export default async function HomePage() {
-  const bench = await loadBenchmark().catch(() => null);
-  const clips = bench?.clips ?? [];
-  const all = clips.length ? overall(clips) : null;
-  const groups = clips.length ? byCategory(clips).sort((a, b) => b.accuracy - a.accuracy) : [];
+const FIT = [
+  {
+    title: "Counts well",
+    good: true,
+    items: [
+      "Security cameras mounted high and angled down",
+      "Daylight or well-lit scenes",
+      "Cars, trucks and people crossing one at a time",
+      "Roads, driveways, doorways and paths",
+    ],
+  },
+  {
+    title: "Has trouble with",
+    good: false,
+    items: [
+      "Low-resolution thermal or night video",
+      "Crowds where people hide behind each other",
+      "Cameras that pan, shake or are handheld",
+      "Straight-down drone or aerial footage",
+    ],
+  },
+];
 
+export default async function HomePage() {
   return (
     <>
       <section className="border-b border-gray-200">
@@ -152,40 +168,32 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {all && (
-        <section className="mx-auto max-w-6xl px-4 py-14 sm:py-20" aria-labelledby="accuracy-heading">
-          <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-start">
-            <div>
-              <h2 id="accuracy-heading" className="text-3xl font-semibold tracking-tight">
-                How accurate it is
-              </h2>
-              <p className="mt-3 text-lg text-gray-700">
-                We checked Tallyframe against {all.videos} test videos with {all.truth} crossings between them. Here is how close it came, including where it falls
-                short.
-              </p>
-              <Link href="/benchmark" className={`${buttonClass("secondary", "md")} mt-6`}>
-                See every test video
-              </Link>
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:py-20" aria-labelledby="accuracy-heading">
+        <h2 id="accuracy-heading" className="text-3xl font-semibold tracking-tight">
+          Where it works best
+        </h2>
+        <p className="mt-3 max-w-2xl text-lg text-gray-700">
+          Tallyframe is most accurate on steady daytime video where things cross the line one at a time. Every count is marked in the video, so you can check it.
+        </p>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          {FIT.map((f) => (
+            <div key={f.title} className={`${cardClass} p-5`}>
+              <h3 className="font-semibold text-gray-900">{f.title}</h3>
+              <ul className="mt-3 space-y-2">
+                {f.items.map((item) => (
+                  <li key={item} className="flex gap-2.5 text-gray-700">
+                    <span className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${f.good ? "bg-gray-800" : "bg-amber-500"}`} aria-hidden="true" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className={`${cardClass} divide-y divide-gray-100`}>
-              {groups.map((g) => (
-                <li key={g.key} className="flex items-center gap-4 px-5 py-4">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium text-gray-900">{g.label}</p>
-                    <p className="text-sm text-gray-600">
-                      {g.videos} {g.videos === 1 ? "video" : "videos"}, {g.truth} crossings
-                    </p>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
-                      <div className={`h-full rounded-full ${g.accuracy >= 0.9 ? "bg-gray-800" : "bg-amber-500"}`} style={{ width: `${g.accuracy * 100}%` }} />
-                    </div>
-                  </div>
-                  <p className="tabular w-16 text-right text-2xl font-semibold">{percent(g.accuracy)}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
+          ))}
+        </div>
+        <Link href="/benchmark" className="link mt-6 inline-block font-medium text-gray-900">
+          See our test results
+        </Link>
+      </section>
 
       <section className="border-y border-gray-200 bg-paper" aria-labelledby="uses-heading">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
