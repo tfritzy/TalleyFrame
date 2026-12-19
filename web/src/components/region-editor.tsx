@@ -36,7 +36,7 @@ interface Props {
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
-export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, boxes, children, counts, headings, markAt = 0.5, overlay }: Props) => {
+export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, boxes, children, counts, headings, markAt, overlay }: Props) => {
   const shadowId = `shadow${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const svgRef = useRef<SVGSVGElement>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
@@ -107,10 +107,10 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
   const px = (p: Point) => ({ x: p.x * W, y: p.y * H });
   const handleR = 7 * unit;
   const hitR = 20 * unit;
-  const stroke = 3.5 * unit;
+  const stroke = (editable ? 3.5 : 2.5) * unit;
 
-  const chipH = 24 * unit;
-  const chipFont = 13 * unit;
+  const chipH = (editable ? 24 : 20) * unit;
+  const chipFont = (editable ? 13 : 11.5) * unit;
 
   const chipSize = (text: string, arrow: boolean) => {
     if (!text) return { w: chipH, h: chipH };
@@ -157,7 +157,10 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
     const dy = b.y - a.y;
     const len = Math.hypot(dx, dy) || 1;
     const n = { x: -dy / len, y: dx / len };
-    const anchor = { x: a.x + dx * markAt, y: a.y + dy * markAt };
+    const edgeDistance = (p: Point) => Math.min(p.x, W - p.x, p.y, H - p.y);
+    const outer = edgeDistance(a) <= edgeDistance(b) ? 0.12 : 0.88;
+    const at = markAt ?? (editable ? 0.5 : outer);
+    const anchor = { x: a.x + dx * at, y: a.y + dy * at };
     const selected = selectedId === r.id;
     const c = counts?.[r.id];
     const normalAngle = (sign: 1 | -1) => (Math.atan2(sign * n.y, sign * n.x) * 180) / Math.PI;
@@ -175,10 +178,8 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
     });
     return (
       <g key={r.id}>
-        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#0f1115" strokeOpacity={0.55} strokeWidth={stroke + 3 * unit} strokeLinecap="round" />
-        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeWidth={stroke} strokeLinecap="round" />
-        {!editable &&
-          [a, b].map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={4.5 * unit} fill={color} stroke="white" strokeWidth={1.5 * unit} pointerEvents="none" />)}
+        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#0f1115" strokeOpacity={editable ? 0.55 : 0.35} strokeWidth={stroke + (editable ? 3 : 1.5) * unit} strokeLinecap="round" />
+        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color} strokeOpacity={editable ? 1 : 0.85} strokeWidth={stroke} strokeLinecap="round" />
         {marks}
         {editable && (
           <>
@@ -266,11 +267,12 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
               width={bx.w * W}
               height={bx.h * H}
               fill="none"
-              stroke={bx.color ?? "rgba(255,255,255,0.9)"}
-              strokeWidth={(bx.color ? 2.5 : 1.5) * unit}
+              stroke={bx.color ?? "rgba(255,255,255,0.75)"}
+              strokeOpacity={bx.color ? 0.9 : 1}
+              strokeWidth={(bx.color ? 2 : 1.25) * unit}
             />
             {bx.label && (
-            <text x={bx.x * W + 3 * unit} y={bx.y * H - 4 * unit} fontSize={11 * unit} fontWeight={600} fill={bx.color ?? "white"} stroke="black" strokeWidth={0.6 * unit} paintOrder="stroke">
+            <text x={bx.x * W + 3 * unit} y={bx.y * H - 4 * unit} fontSize={10 * unit} fontWeight={600} fill={bx.color ?? "white"} stroke="black" strokeWidth={0.6 * unit} paintOrder="stroke">
               {bx.label}
             </text>
             )}

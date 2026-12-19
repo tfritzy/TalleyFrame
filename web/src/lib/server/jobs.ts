@@ -164,13 +164,6 @@ export const startCount = async (actor: UserActor, id: string, raw: unknown): Pr
     const cust = await lockCustomer(actor.userId, tx);
     const allowance = await allowanceFor(cust, tx);
     const plan = allowance.plan;
-    if (allowance.activeJobs >= plan.concurrentJobs) {
-      throw conflict(
-        plan.concurrentJobs === 1
-          ? "Your other count is still running. Start this one when it finishes."
-          : `You can run ${plan.concurrentJobs} counts at once. Start this one when another finishes.`,
-      );
-    }
     const options = {
       payPerVideoCents: locked.amountCents ?? quote(counted, "standard").payPerVideoCents,
       payPerVideoAllowed: counted <= PAY_PER_VIDEO.maxVideoSeconds,

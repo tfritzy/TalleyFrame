@@ -8,7 +8,6 @@ export interface Plan {
   monthlyMinutes: number;
   maxVideoSeconds: number;
   maxStreamMinutes: number;
-  concurrentJobs: number;
   retentionDays: number;
   canBuyMinutes: boolean;
   blurb: string;
@@ -23,7 +22,6 @@ export const PLANS: Record<PlanId, Plan> = {
     monthlyMinutes: 15,
     maxVideoSeconds: 15 * 60,
     maxStreamMinutes: 0,
-    concurrentJobs: 1,
     retentionDays: 30,
     canBuyMinutes: false,
     blurb: "Try it on your own footage.",
@@ -36,7 +34,6 @@ export const PLANS: Record<PlanId, Plan> = {
     monthlyMinutes: 400,
     maxVideoSeconds: 2 * 60 * 60,
     maxStreamMinutes: 120,
-    concurrentJobs: 3,
     retentionDays: 30,
     canBuyMinutes: true,
     blurb: "For regular counts and small studies.",
@@ -49,7 +46,6 @@ export const PLANS: Record<PlanId, Plan> = {
     monthlyMinutes: 1500,
     maxVideoSeconds: 4 * 60 * 60,
     maxStreamMinutes: 480,
-    concurrentJobs: 10,
     retentionDays: 30,
     canBuyMinutes: true,
     blurb: "For teams that count every week.",

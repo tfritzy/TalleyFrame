@@ -144,7 +144,6 @@ export const BillingSettings = ({ status, sessionId }: Props) => {
                   <ul className="mt-3 flex-1 space-y-1 text-sm text-gray-700">
                     <li>{p.monthlyMinutes.toLocaleString("en-US")} minutes of video a month</li>
                     <li>Videos up to {p.maxVideoSeconds / 3600} hours long</li>
-                    <li>{p.concurrentJobs} counts at once</li>
                     <li>Buy more minutes any time</li>
                   </ul>
                   <button

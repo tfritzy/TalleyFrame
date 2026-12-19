@@ -16,7 +16,7 @@ export const AppHeader = () => {
   return (
     <header className="no-print sticky top-0 z-30 border-b border-gray-200 bg-white">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:gap-4">
-        <Logo compact />
+        <Logo compact href="/app/counts" />
         <nav className="flex min-w-0 flex-1 items-center overflow-x-auto sm:ml-4 sm:gap-0.5" aria-label="Account">
           {links.map((l) => {
             const active = path.startsWith(l.href);

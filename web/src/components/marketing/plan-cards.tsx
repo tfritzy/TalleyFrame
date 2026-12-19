@@ -74,7 +74,6 @@ export const PlanCards = () => {
               <ul className="mt-4 flex-1 space-y-2 text-sm text-gray-700">
                 <Feature>{p.monthlyMinutes.toLocaleString("en-US")} minutes of video a month</Feature>
                 <Feature>Videos up to {p.maxVideoSeconds / 3600} hours long</Feature>
-                <Feature>{p.concurrentJobs} counts at once</Feature>
                 <Feature>Buy extra minutes any time</Feature>
                 <Feature>API access</Feature>
               </ul>
