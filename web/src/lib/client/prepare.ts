@@ -9,8 +9,8 @@ export interface VideoFacts {
 }
 
 export const PREPARED_LONG_SIDE = 1280;
-export const PREPARED_FPS = 15;
-const PREPARED_BITRATE = 1_500_000;
+export const PREPARED_FPS = 30;
+const PREPARED_BITRATE = 2_000_000;
 const LONG_VIDEO_SECONDS = 10 * 60;
 
 const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
@@ -42,11 +42,10 @@ export const inspectVideo = async (file: File): Promise<VideoFacts | null> => {
   }
 };
 
-export const worthPreparing = (facts: VideoFacts): boolean =>
-  facts.duration > LONG_VIDEO_SECONDS ||
-  Math.max(facts.width, facts.height) > PREPARED_LONG_SIDE * 1.1 ||
-  facts.fps > PREPARED_FPS * 1.5 ||
-  facts.bitrate > PREPARED_BITRATE * 2;
+export const worthShrinking = (facts: VideoFacts): boolean =>
+  Math.max(facts.width, facts.height) > PREPARED_LONG_SIDE * 1.1 || facts.fps > PREPARED_FPS * 1.5 || facts.bitrate > PREPARED_BITRATE * 2;
+
+export const worthTrimming = (facts: VideoFacts): boolean => facts.duration > LONG_VIDEO_SECONDS;
 
 export const prepareAndUpload = (
   file: File,

@@ -12,7 +12,7 @@ import { api, errorMessage, RequestError } from "@/lib/client/api";
 import { clearPendingFile, peekPendingFile } from "@/lib/client/pending";
 import type { BillingInfo, CountInfo, PreviewResult, VideoInfo } from "@/lib/client/types";
 import { startUpload, type UploadHandle } from "@/lib/client/upload";
-import { inspectVideo, prepareAndUpload, preparedBytes, worthPreparing, type VideoFacts } from "@/lib/client/prepare";
+import { inspectVideo, prepareAndUpload, preparedBytes, worthShrinking, worthTrimming, type VideoFacts } from "@/lib/client/prepare";
 import { AuthForm, type AuthMode } from "@/components/auth/auth-form";
 import { Dialog } from "@/components/dialog";
 import { Dropzone, GoodCountTipsToggle } from "@/components/dropzone";
@@ -222,39 +222,45 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     [watchUpload],
   );
 
+  const sendPrepared = useCallback(
+    (chosen: { file: File; facts: VideoFacts; start: number; end: number }) => {
+      const length = chosen.end - chosen.start;
+      setPrep(null);
+      setProgress(0);
+      setUploadError(null);
+      setLocalOffset(chosen.start);
+      setMediaDuration(length);
+      setTrim({ start: 0, end: length });
+      setMediaAspect(chosen.facts.width / chosen.facts.height);
+      watchUpload(prepareAndUpload(chosen.file, chosen.facts, chosen.start, chosen.end, setProgress), (message) => {
+        upload.current = null;
+        setLocalOffset(0);
+        setMediaDuration(null);
+        setTrim(null);
+        setPrep({ ...chosen, error: message });
+      });
+    },
+    [watchUpload],
+  );
+
   const routeFile = useCallback(
     async (f: File) => {
       setInspecting(true);
       const facts = await inspectVideo(f);
       setInspecting(false);
-      if (facts && worthPreparing(facts)) {
+      if (facts && worthTrimming(facts)) {
         setPrep({ file: f, facts, start: 0, end: facts.duration });
+        return;
+      }
+      if (facts && worthShrinking(facts)) {
+        sendPrepared({ file: f, facts, start: 0, end: facts.duration });
         return;
       }
       sendFile(f);
     },
-    [sendFile],
+    [sendFile, sendPrepared],
   );
 
-  const sendPrepared = () => {
-    if (!prep) return;
-    const chosen = prep;
-    const length = chosen.end - chosen.start;
-    setPrep(null);
-    setProgress(0);
-    setUploadError(null);
-    setLocalOffset(chosen.start);
-    setMediaDuration(length);
-    setTrim({ start: 0, end: length });
-    setMediaAspect(chosen.facts.width / chosen.facts.height);
-    watchUpload(prepareAndUpload(chosen.file, chosen.facts, chosen.start, chosen.end, setProgress), (message) => {
-      upload.current = null;
-      setLocalOffset(0);
-      setMediaDuration(null);
-      setTrim(null);
-      setPrep({ ...chosen, error: message });
-    });
-  };
 
   const beginUpload = (f: File, force = false) => {
     if (!force && f.size > LARGE_CELLULAR_BYTES && connectionType() === "cellular") {
@@ -651,7 +657,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
           />
         </div>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <button type="button" className={buttonClass("primary", "lg")} onClick={sendPrepared}>
+          <button type="button" className={buttonClass("primary", "lg")} onClick={() => sendPrepared(prep)}>
             Upload {formatDuration(length)}
           </button>
           <button type="button" className={buttonClass("secondary", "lg")} onClick={() => { const f = prep.file; setPrep(null); sendFile(f); }}>
