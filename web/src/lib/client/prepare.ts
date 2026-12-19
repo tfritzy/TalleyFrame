@@ -58,6 +58,7 @@ export const prepareAndUpload = (
   start: number,
   end: number,
   onProgress: (fraction: number) => void,
+  onSent: (bytes: number) => void,
 ): UploadHandle => {
   const name = `${file.name.replace(/\.[^.]+$/, "") || "video"}.mp4`;
   return startStreamUpload(
@@ -97,5 +98,6 @@ export const prepareAndUpload = (
       await conversion.execute();
     },
     onProgress,
+    onSent,
   );
 };

@@ -45,6 +45,7 @@ const connectionType = (): string | null => {
 };
 
 const formatBytes = (bytes: number): string => {
+  if (bytes <= 0) return "0 MB";
   if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
   if (bytes >= 1024 ** 2) return `${Math.round(bytes / 1024 ** 2)} MB`;
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -130,6 +131,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   const [localUrl, setLocalUrl] = useState<string | null>(initial?.url ?? null);
   const [cellularFile, setCellularFile] = useState<{ file: File; bytes: number } | null>(null);
   const [sendBytes, setSendBytes] = useState<{ bytes: number; estimate: boolean } | null>(null);
+  const [streamedBytes, setStreamedBytes] = useState(0);
   const [video, setVideo] = useState<VideoInfo | null>(null);
   const [progress, setProgress] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -234,7 +236,8 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
       setTrim({ start: 0, end: length });
       setMediaAspect(chosen.facts.width / chosen.facts.height);
       setSendBytes({ bytes: preparedBytes(length, chosen.facts), estimate: true });
-      watchUpload(prepareAndUpload(chosen.file, chosen.facts, chosen.start, chosen.end, setProgress), (message) => {
+      setStreamedBytes(0);
+      watchUpload(prepareAndUpload(chosen.file, chosen.facts, chosen.start, chosen.end, setProgress, setStreamedBytes), (message) => {
         upload.current = null;
         setLocalOffset(0);
         setMediaDuration(null);
@@ -597,6 +600,29 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   };
 
   const hasMedia = localUrl !== null || video !== null;
+  const transferring = file !== null && !prep && !cellularFile && video?.status !== "ready" && !uploadError;
+
+  useEffect(() => {
+    if (!transferring || typeof navigator === "undefined" || !("wakeLock" in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let active = true;
+    const acquire = async () => {
+      if (!active || document.visibilityState !== "visible" || (lock && !lock.released)) return;
+      try {
+        lock = await navigator.wakeLock.request("screen");
+      } catch {
+        lock = null;
+      }
+    };
+    const onVisible = () => void acquire();
+    void acquire();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      active = false;
+      document.removeEventListener("visibilitychange", onVisible);
+      void lock?.release().catch(() => undefined);
+    };
+  }, [transferring]);
   const uploadSize = (() => {
     if (video?.status === "ready") return formatBytes(video.sizeBytes);
     if (sendBytes) return `${sendBytes.estimate ? "About " : ""}${formatBytes(sendBytes.bytes)}`;
@@ -716,9 +742,14 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
 
   const uploading = !ready && !uploadError;
   const percent = Math.round(progress * 100);
+  const sentText = (() => {
+    if (!sendBytes) return "";
+    const sent = sendBytes.estimate ? streamedBytes : progress * sendBytes.bytes;
+    return ` · ${formatBytes(sent)} of ${sendBytes.estimate ? "about " : ""}${formatBytes(sendBytes.bytes)}`;
+  })();
 
   const summaryLine = (() => {
-    if (!ready || !trim) return uploading ? `Uploading ${percent}%` : "";
+    if (!ready || !trim) return uploading ? `Uploading ${percent}%${sentText}` : "";
     const length = `${formatDuration(span)} of video`;
     if (tooLong) return `${length}. A count can cover up to 24 hours. Choose a shorter part.`;
     if (needsPay) return `${length} · ${formatCents(charge.cents)}`;
@@ -838,7 +869,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
             </p>
 
             <div aria-live="polite" className="text-sm">
-              {!ready && !uploadError && <p className="text-gray-600">You can set things up while the video uploads ({percent}%).</p>}
+              {!ready && !uploadError && <p className="text-gray-600">You can set things up while the video uploads. Keep this page open.</p>}
               {ready && previewLoading && <p className="text-gray-600">Checking a few frames for what you picked…</p>}
               {ready && !previewLoading && previewError && <p className="text-amber-800">{previewError}</p>}
               {ready && !previewLoading && preview && movingCount > 0 && missedLines.length === 0 && lineChecks.length > 0 && (

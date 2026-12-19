@@ -124,6 +124,7 @@ export const startStreamUpload = (
   estimatedBytes: number,
   produce: Produce,
   onProgress: (fraction: number) => void,
+  onSent: (bytes: number) => void = () => undefined,
 ): UploadHandle => {
   const controller = new AbortController();
   let resolveId: (id: string) => void = () => undefined;
@@ -144,6 +145,7 @@ export const startStreamUpload = (
     let pendingBytes = 0;
     let written = 0;
     let partNumber = 0;
+    let sent = 0;
     let failure: unknown = null;
     const sendPart = (blob: Blob) => {
       const n = ++partNumber;
@@ -154,6 +156,8 @@ export const startStreamUpload = (
             const res = await api<{ urls: Record<string, string> }>(`/api/v1/uploads/${id}/parts`, { method: "POST", json: { partNumbers: [n] } });
             const etag = await putPart(res.urls[String(n)] ?? "", blob, () => undefined, controller.signal);
             parts.push({ partNumber: n, etag });
+            sent += blob.size;
+            onSent(sent);
             return;
           } catch (error) {
             if (controller.signal.aborted || attempt >= 4) throw error;
