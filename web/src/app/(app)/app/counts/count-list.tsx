@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { directionNames } from "@/lib/core/counting";
-import { PLANS, formatMinutes } from "@/lib/core/plans";
+import { formatMinutes } from "@/lib/core/plans";
 import { capitalize, plural } from "@/lib/core/text";
 import { api, errorMessage } from "@/lib/client/api";
 import type { BillingInfo, CountInfo, CountStatus } from "@/lib/client/types";
@@ -99,10 +99,10 @@ export const CountList = () => {
           <div className="w-full max-w-xs text-sm sm:w-72">
             <div className="flex justify-between text-gray-700">
               <span>
-                {PLANS[billing.plan].name} plan · {formatMinutes(billing.remainingMinutes)} left
+                {billing.unlimited ? "Free counting" : `${formatMinutes(billing.remainingMinutes)} free this month`}
               </span>
               <Link href="/app/billing" className="link">
-                {billing.plan === "free" ? "Upgrade" : "Billing"}
+                Billing
               </Link>
             </div>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-200" role="meter" aria-valuenow={used} aria-valuemin={0} aria-valuemax={included} aria-label="Minutes used">
@@ -110,7 +110,7 @@ export const CountList = () => {
             </div>
             <p className="mt-1 text-xs text-gray-500">
               {formatMinutes(used)} of {formatMinutes(included)} used
-              {billing.extraMinutes > 0 ? `, plus ${formatMinutes(billing.extraMinutes)} bought` : ""}. Resets{" "}
+              {billing.extraMinutes > 0 ? `, plus ${formatMinutes(billing.extraMinutes)} of credit` : ""}. Resets{" "}
               {new Date(billing.periodEnd).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.
             </p>
           </div>

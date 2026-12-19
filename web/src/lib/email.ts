@@ -136,7 +136,7 @@ export const sendCountFailedEmail = async (
     refund === "payment"
       ? "Your payment has been refunded. It can take 5 to 10 days to show on your statement."
       : refund === "minutes"
-        ? "The minutes it would have used are back in your account."
+        ? "The free time it would have used is back in your account."
         : "";
   const lines = [`We couldn't finish your count "${name}".`, reason, refundLine].filter(Boolean);
   await sendEmail({

@@ -9,7 +9,7 @@ import { directionWords } from "@/components/direction-arrow";
 import { DEMO } from "@/lib/content/demo";
 import { FAQS } from "@/lib/content/faq";
 import { USE_CASES } from "@/lib/content/use-cases";
-import { PAY_PER_VIDEO, PLANS, formatCents } from "@/lib/core/plans";
+import { CENTS_PER_HOUR, chargeFor, formatCents, quote } from "@/lib/core/plans";
 
 export const dynamic = "force-dynamic";
 
@@ -95,7 +95,7 @@ export default async function HomePage() {
                 See an example report
               </Link>
             </div>
-            <p className="mt-4 text-sm text-gray-600">Count {PLANS.free.monthlyMinutes} minutes of video free every month. No card needed.</p>
+            <p className="mt-4 text-sm text-gray-600">Your first hour of video each month is free. No card needed.</p>
           </div>
           <DemoFrame />
         </div>
@@ -217,8 +217,8 @@ export default async function HomePage() {
             Pay for the video you count
           </h2>
           <p className="mt-3 text-lg text-gray-700">
-            Free accounts get {PLANS.free.monthlyMinutes} minutes of video a month. After that, pay {PAY_PER_VIDEO.centsPerMinute}¢ a minute with no subscription, or
-            pick a plan from {formatCents(PLANS.starter.priceCents)} a month.
+            Your first hour of video each month is free. After that, it&apos;s {formatCents(CENTS_PER_HOUR)} per hour of video, paid when you start a count. No
+            subscription.
           </p>
           <Link href="/pricing" className={`${buttonClass("secondary", "md")} mt-6`}>
             See pricing
@@ -226,8 +226,8 @@ export default async function HomePage() {
         </div>
         <div className={`${cardClass} p-6`}>
           <p className="text-sm text-gray-600">A 2-hour traffic video</p>
-          <p className="tabular mt-1 text-4xl font-semibold">{formatCents(120 * PAY_PER_VIDEO.centsPerMinute)}</p>
-          <p className="mt-2 text-sm text-gray-600">Paid once, or 120 of the {PLANS.starter.monthlyMinutes} minutes in a Starter plan.</p>
+          <p className="tabular mt-1 text-4xl font-semibold">{formatCents(chargeFor(quote(2 * 3600, "standard").billableTenths, 600).cents)}</p>
+          <p className="mt-2 text-sm text-gray-600">After your free hour. A full 24-hour day is {formatCents(chargeFor(quote(24 * 3600, "standard").billableTenths, 0).cents)}.</p>
         </div>
       </section>
 

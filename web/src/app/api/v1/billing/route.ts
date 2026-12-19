@@ -8,17 +8,14 @@ export const GET = handle(async () => {
   const row = await ensureCustomer(actor.userId);
   const a = await allowanceFor(row);
   return NextResponse.json({
-    plan: a.plan.id,
-    interval: row.billingInterval,
-    status: row.subscriptionStatus,
-    cancelAtPeriodEnd: row.cancelAtPeriodEnd,
     periodStart: a.periodStart.toISOString(),
     periodEnd: a.periodEnd.toISOString(),
     includedMinutes: a.includedTenths / 10,
     usedMinutes: a.usedTenths / 10,
     remainingMinutes: a.remainingTenths / 10,
     extraMinutes: a.extraTenths / 10,
-    activeCounts: a.activeJobs,
+    unlimited: a.unlimited,
+    hasPayments: Boolean(row.stripeCustomerId),
     emailVerified: actor.emailVerified,
   });
 });

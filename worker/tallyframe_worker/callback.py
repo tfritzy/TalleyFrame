@@ -31,7 +31,7 @@ def friendly(error: Exception) -> str:
         return "The video was too large to process at this accuracy. Try Standard accuracy or a shorter part."
     if "http error 403" in text or "http error 404" in text:
         return "We couldn't download the uploaded video. Please upload it again."
-    return "Something went wrong while counting. Your minutes were returned. Try again, and if it fails again reply to the email and we'll look into it."
+    return "Something went wrong while counting. Your free time and any payment were returned. Try again, and if it fails again reply to the email and we'll look into it."
 
 
 def reporter(payload: dict):

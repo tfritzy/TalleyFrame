@@ -24,7 +24,7 @@ export default function TermsPage() {
       <h2>Payments</h2>
       <ul>
         <li>Prices are shown on the <Link href="/pricing" className="link">pricing page</Link> and at checkout. Payments are handled by Stripe.</li>
-        <li>Plans renew each month or year until you cancel. You can cancel any time from Billing, and your plan runs to the end of the period you paid for.</li>
+        <li>Each month, your first hour of video is free. After that, you pay for each count when you start it. There is no subscription and nothing renews.</li>
         <li>Plan minutes reset each period and don&apos;t roll over. Minutes you buy separately don&apos;t expire while your account is open.</li>
         <li>If a count fails because of a problem on our side, we return the minutes or refund the payment for that count. For other refunds, email support@tallyframe.app.</li>
       </ul>

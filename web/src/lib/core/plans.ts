@@ -1,85 +1,13 @@
-export type PlanId = "free" | "starter" | "pro";
-
-export interface Plan {
-  id: PlanId;
-  name: string;
-  priceCents: number;
-  yearlyPriceCents: number;
-  monthlyMinutes: number;
-  maxVideoSeconds: number;
-  maxStreamMinutes: number;
-  retentionDays: number;
-  canBuyMinutes: boolean;
-  blurb: string;
-}
-
-export const PLANS: Record<PlanId, Plan> = {
-  free: {
-    id: "free",
-    name: "Free",
-    priceCents: 0,
-    yearlyPriceCents: 0,
-    monthlyMinutes: 15,
-    maxVideoSeconds: 15 * 60,
-    maxStreamMinutes: 0,
-    retentionDays: 30,
-    canBuyMinutes: false,
-    blurb: "Try it on your own footage.",
-  },
-  starter: {
-    id: "starter",
-    name: "Starter",
-    priceCents: 1400,
-    yearlyPriceCents: 14000,
-    monthlyMinutes: 400,
-    maxVideoSeconds: 2 * 60 * 60,
-    maxStreamMinutes: 120,
-    retentionDays: 30,
-    canBuyMinutes: true,
-    blurb: "For regular counts and small studies.",
-  },
-  pro: {
-    id: "pro",
-    name: "Pro",
-    priceCents: 4900,
-    yearlyPriceCents: 49000,
-    monthlyMinutes: 1500,
-    maxVideoSeconds: 4 * 60 * 60,
-    maxStreamMinutes: 480,
-    retentionDays: 30,
-    canBuyMinutes: true,
-    blurb: "For teams that count every week.",
-  },
-};
-
-export const PAID_PLANS: PlanId[] = ["starter", "pro"];
-
-export interface MinutePack {
-  id: string;
-  minutes: number;
-  priceCents: number;
-}
-
-export const MINUTE_PACKS: MinutePack[] = [
-  { id: "pack_100", minutes: 100, priceCents: 300 },
-  { id: "pack_500", minutes: 500, priceCents: 1500 },
-  { id: "pack_2000", minutes: 2000, priceCents: 6000 },
-];
-
-export const PAY_PER_VIDEO = {
-  centsPerMinute: 5,
-  minimumCents: 200,
-  maxVideoSeconds: 2 * 60 * 60,
-  retentionDays: 30,
-};
-
+export const FREE_MONTHLY_MINUTES = 60;
+export const CENTS_PER_HOUR = 200;
+export const MIN_CHARGE_CENTS = 100;
+export const MAX_COUNT_SECONDS = 24 * 60 * 60;
+export const RETENTION_DAYS = 30;
 export const HIGH_ACCURACY_MULTIPLIER = 3;
 export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024 * 1024;
 export const GUEST_MAX_UPLOAD_BYTES = 2 * 1024 * 1024 * 1024;
 export const GUEST_RETENTION_HOURS = 24;
 export const PREVIEW_FRAMES = 3;
-
-export type BillingInterval = "month" | "year";
 
 export type Detail = "standard" | "high";
 
@@ -88,12 +16,13 @@ export interface Quote {
   multiplier: number;
   billableTenths: number;
   billableMinutes: number;
-  payPerVideoCents: number;
 }
 
-export const isPlanId = (value: string): value is PlanId => value in PLANS;
-
-export const planFor = (id: string | null | undefined): Plan => (id && isPlanId(id) ? PLANS[id] : PLANS.free);
+export interface Charge {
+  freeTenths: number;
+  paidTenths: number;
+  cents: number;
+}
 
 export const multiplierFor = (detail: Detail): number => (detail === "high" ? HIGH_ACCURACY_MULTIPLIER : 1);
 
@@ -101,17 +30,16 @@ export const quote = (durationSeconds: number, detail: Detail): Quote => {
   const multiplier = multiplierFor(detail);
   const seconds = Math.max(1, Math.round(durationSeconds));
   const billableTenths = Math.max(1, Math.ceil((seconds / 60) * multiplier * 10 - 1e-9));
-  const payPerVideoCents = Math.max(
-    PAY_PER_VIDEO.minimumCents,
-    Math.ceil((billableTenths / 10) * PAY_PER_VIDEO.centsPerMinute),
-  );
-  return {
-    durationSeconds,
-    multiplier,
-    billableTenths,
-    billableMinutes: billableTenths / 10,
-    payPerVideoCents,
-  };
+  return { durationSeconds, multiplier, billableTenths, billableMinutes: billableTenths / 10 };
+};
+
+export const centsFor = (paidTenths: number): number =>
+  paidTenths <= 0 ? 0 : Math.max(MIN_CHARGE_CENTS, Math.ceil(((paidTenths / 10) * CENTS_PER_HOUR) / 60 - 1e-9));
+
+export const chargeFor = (billableTenths: number, freeTenthsLeft: number): Charge => {
+  const freeTenths = Math.max(0, Math.min(freeTenthsLeft, billableTenths));
+  const paidTenths = billableTenths - freeTenths;
+  return { freeTenths, paidTenths, cents: centsFor(paidTenths) };
 };
 
 export const formatCents = (cents: number): string =>

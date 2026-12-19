@@ -215,7 +215,7 @@ export const AccountSettings = ({ email, name, emailVerified }: Props) => {
         )}
       </Section>
 
-      <Section title="API keys" description="Use a key to upload videos and get counts from your own code. Counts made with a key use your plan's minutes.">
+      <Section title="API keys" description="Use a key to upload videos and get counts from your own code. Counts made with a key are priced like any other count.">
         {newKey && (
           <div className="mb-4 rounded-md border border-green-200 bg-green-50 p-3 text-sm">
             <p className="font-medium text-green-900">Copy your new key now. You won&apos;t see it again.</p>
@@ -263,7 +263,7 @@ export const AccountSettings = ({ email, name, emailVerified }: Props) => {
         </p>
       </Section>
 
-      <Section title="Delete account" description="This deletes your videos, counts and API keys and cancels any subscription. It can't be undone.">
+      <Section title="Delete account" description="This deletes your videos, counts and API keys. It can't be undone.">
         <div className="space-y-3">
           <div className="space-y-1.5">
             <label htmlFor="confirm-delete" className={labelClass}>

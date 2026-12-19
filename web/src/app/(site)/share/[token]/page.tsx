@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CountView } from "@/components/results/count-view";
 import { buttonClass } from "@/components/ui";
-import { PLANS } from "@/lib/core/plans";
 
 export const metadata: Metadata = { title: "Shared count", robots: { index: false, follow: false } };
 
@@ -15,7 +14,7 @@ export default async function SharedCountPage({ params }: PageProps<"/share/[tok
         <div>
           <p className="font-medium text-gray-900">This report was made with Tallyframe</p>
           <p className="mt-1 text-sm text-gray-700">
-            Upload your own video, draw a line, and get the same report. Free accounts count {PLANS.free.monthlyMinutes} minutes of video a month.
+            Upload your own video, draw a line, and get the same report. Your first hour of video each month is free.
           </p>
         </div>
         <Link href="/new" className={buttonClass("primary", "md", "shrink-0")}>

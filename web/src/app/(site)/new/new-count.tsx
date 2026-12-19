@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { MIN_TRACK_POINTS, lineCrossings, movingTracks, suggestLine, type LineRegion, type Region } from "@/lib/core/counting";
-import { PAY_PER_VIDEO, PLANS, formatCents, formatDuration, formatMinutes, quote, type Detail } from "@/lib/core/plans";
+import { FREE_MONTHLY_MINUTES, MAX_COUNT_SECONDS, chargeFor, formatCents, formatDuration, formatMinutes, quote, type Detail } from "@/lib/core/plans";
 import { countOf } from "@/lib/core/text";
 import { SUGGESTIONS, type CameraView } from "@/lib/core/targets";
 import { authClient } from "@/lib/auth-client";
@@ -413,14 +413,16 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     if (el) el.currentTime = moved === "start" ? start : end;
   };
 
-  const plan = billing ? PLANS[billing.plan] : PLANS.free;
-  const remaining = billing ? billing.remainingMinutes + billing.extraMinutes : PLANS.free.monthlyMinutes;
+  const unlimited = billing?.unlimited ?? false;
+  const remaining = billing ? billing.remainingMinutes + billing.extraMinutes : FREE_MONTHLY_MINUTES;
   const q = quote(Math.max(1, span), detail);
-  const tooLong = span > plan.maxVideoSeconds + 0.5;
-  const notEnough = q.billableMinutes > remaining + 1e-9;
-  const needsPay = tooLong || notEnough;
-  const payAllowed = span <= PAY_PER_VIDEO.maxVideoSeconds + 0.5;
-  const onFree = plan.id === "free";
+  const tooLong = span > MAX_COUNT_SECONDS + 0.5;
+  const coversAll = unlimited || q.billableMinutes <= remaining + 1e-9;
+  const charge = coversAll
+    ? { freeTenths: q.billableTenths, paidTenths: 0, cents: 0 }
+    : chargeFor(q.billableTenths, Math.round((billing ? billing.remainingMinutes : FREE_MONTHLY_MINUTES) * 10));
+  const needsPay = charge.cents > 0;
+  const freeSeconds = Math.floor(((charge.freeTenths / 10) * 60) / q.multiplier);
 
   const signature = JSON.stringify({
     videoId: video?.id,
@@ -589,23 +591,20 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
   const summaryLine = (() => {
     if (!ready || !trim) return uploading ? `Uploading ${percent}%` : "";
     const length = `${formatDuration(span)} of video`;
-    if (needsPay) {
-      if (!payAllowed) return `${length}. Counts can be up to 2 hours long. Choose a shorter part.`;
-      return `${length} · ${formatCents(q.payPerVideoCents)}`;
-    }
-    if (onFree) return `${length} · Free, uses ${formatMinutes(q.billableMinutes)} of your ${formatMinutes(remaining)}`;
-    return `${length} · Uses ${formatMinutes(q.billableMinutes)} of your ${formatMinutes(remaining)}`;
+    if (tooLong) return `${length}. A count can cover up to 24 hours. Choose a shorter part.`;
+    if (needsPay) return `${length} · ${formatCents(charge.cents)}`;
+    if (unlimited) return `${length} · Free`;
+    return `${length} · Free, uses ${formatMinutes(q.billableMinutes)} of your ${formatMinutes(remaining)} this month`;
   })();
 
   const limitNote = (() => {
-    if (!ready || !trim || !needsPay) return null;
-    if (tooLong && onFree) return `Free counts cover up to ${formatDuration(plan.maxVideoSeconds)} of video.`;
-    if (tooLong) return `Your ${plan.name} plan counts up to ${formatDuration(plan.maxVideoSeconds)} of video at a time.`;
-    if (onFree) return `You have ${formatMinutes(remaining)} of free counting left this month.`;
-    return `You have ${formatMinutes(remaining)} left this period.`;
+    if (!ready || !trim || !needsPay || tooLong) return null;
+    if (charge.freeTenths > 0) return `Your free time covers ${formatMinutes(charge.freeTenths / 10)}. The rest is $2 per hour of video.`;
+    return "Your free hour is used up this month. Counting is $2 per hour of video.";
   })();
 
   const mainChoice: "plan" | "pay" = needsPay ? "pay" : "plan";
+  const freePart = trim && freeSeconds >= 60 ? { start: trim.start, end: Math.min(trim.end, trim.start + freeSeconds) } : null;
   const mainLabel = !ready
     ? uploadError
       ? "Upload failed"
@@ -613,7 +612,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     : starting
       ? "Starting…"
       : needsPay
-        ? `Pay ${formatCents(q.payPerVideoCents)} and start`
+        ? `Pay ${formatCents(charge.cents)} and start`
         : "Start count";
   const onStartClick = () => {
     if (missedLines.length > 0 && !lineWarning) {
@@ -622,7 +621,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
     }
     start(mainChoice);
   };
-  const canStart = ready && trim !== null && targets.length > 0 && !starting && (!needsPay || payAllowed);
+  const canStart = ready && trim !== null && targets.length > 0 && !starting && !tooLong;
 
   return (
     <div style={{ paddingBottom: barHeight + 24 }}>
@@ -890,17 +889,13 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
           {limitNote && (
             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-700">
               <span>{limitNote}</span>
-              {tooLong && trim && (
-                <button
-                  type="button"
-                  className="font-medium link"
-                  onClick={() => onTrim(trim.start, Math.min(duration, trim.start + plan.maxVideoSeconds), "end")}
-                >
-                  Count {formatDuration(trim.start)} to {formatDuration(Math.min(duration, trim.start + plan.maxVideoSeconds))} instead
+              {freePart && (
+                <button type="button" className="font-medium link" onClick={() => onTrim(freePart.start, freePart.end, "end")}>
+                  Count {formatDuration(freePart.start)} to {formatDuration(freePart.end)} free instead
                 </button>
               )}
-              <Link href={signedIn ? "/app/billing" : "/pricing"} className="font-medium link">
-                See plans
+              <Link href="/pricing" className="font-medium link">
+                How pricing works
               </Link>
             </div>
           )}
@@ -912,7 +907,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
                 </div>
               )}
               <p className="text-gray-800">{summaryLine}</p>
-              {detail === "high" && ready && <p className="text-xs text-gray-500">Small or distant objects uses 3 times the minutes.</p>}
+              {detail === "high" && ready && <p className="text-xs text-gray-500">Small or distant objects counts as 3 times the length.</p>}
             </div>
             <button type="button" className={buttonClass("primary", "lg", "shrink-0")} disabled={!canStart} onClick={onStartClick}>
               {mainLabel}

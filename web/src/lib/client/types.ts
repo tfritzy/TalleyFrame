@@ -80,16 +80,13 @@ export interface CountInfo {
 }
 
 export interface BillingInfo {
-  plan: "free" | "starter" | "pro";
-  interval: "month" | "year" | null;
-  status: string | null;
-  cancelAtPeriodEnd: boolean;
   periodStart: string;
   periodEnd: string;
   includedMinutes: number;
   usedMinutes: number;
   remainingMinutes: number;
   extraMinutes: number;
-  activeCounts: number;
+  unlimited: boolean;
+  hasPayments: boolean;
   emailVerified: boolean;
 }

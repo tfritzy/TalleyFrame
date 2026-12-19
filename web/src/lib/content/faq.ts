@@ -14,15 +14,19 @@ export const FAQS: Faq[] = [
   },
   {
     q: "What does the Small or distant objects option do?",
-    a: "Normally we look at 10 frames a second at normal resolution, which suits most traffic and people counts. With Small or distant objects turned on, we look at every frame at twice the resolution, which helps with small or fast objects far from the camera. It uses three times as many minutes.",
+    a: "Normally we look at 10 frames a second at normal resolution, which suits most traffic and people counts. With Small or distant objects turned on, we look at every frame at twice the resolution, which helps with small or fast objects far from the camera. It counts as three times the length of video.",
   },
   {
-    q: "How is a minute of video counted?",
-    a: "We count the length of the part of the video you choose, rounded up to the next tenth of a minute. A 10-minute video uses 10 minutes, or 30 with Small or distant objects turned on. You can trim a video to count only part of it.",
+    q: "How much does it cost?",
+    a: "Your first hour of video each month is free. After that, counting costs $2 per hour of video, paid when you start a count. There's no subscription. A count can cover up to 24 hours of video.",
+  },
+  {
+    q: "How is the length of a video counted?",
+    a: "We count the length of the part of the video you choose, rounded up to the next tenth of a minute. A 10-minute video counts as 10 minutes, or 30 with Small or distant objects turned on. You can trim a video to count only part of it.",
   },
   {
     q: "What happens if a count fails?",
-    a: "Your minutes are returned or your payment is refunded automatically, and we email you with what went wrong and what to try.",
+    a: "Your free time comes back and any payment is refunded automatically, and we email you with what went wrong and what to try.",
   },
   {
     q: "Do I need an account?",

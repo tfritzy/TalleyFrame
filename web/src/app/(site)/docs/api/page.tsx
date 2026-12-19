@@ -36,7 +36,7 @@ const ENDPOINTS: [string, string, string][] = [
   ["GET", "/api/v1/counts/{id}/intervals.csv", "Counts per time interval. Query: bin (seconds), tz."],
   ["GET", "/api/v1/counts/{id}/events.csv", "Every crossing with its time. Query: tz."],
   ["GET", "/api/v1/counts/{id}/tracks", "A link to the raw object tracks as JSON."],
-  ["GET", "/api/v1/billing", "Your plan and minutes used this month."],
+  ["GET", "/api/v1/billing", "Your free minutes left this month."],
 ];
 
 export default function ApiDocsPage() {

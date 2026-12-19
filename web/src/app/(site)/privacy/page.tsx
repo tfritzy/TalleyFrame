@@ -46,7 +46,7 @@ export default function PrivacyPage() {
 
       <h2>Your choices</h2>
       <p>
-        You can download your results as CSV, delete any count, and delete your account from the Account page. Deleting your account removes your videos, counts and API keys and cancels your plan. You can also email us to see, correct or delete your data.
+        You can download your results as CSV, delete any count, and delete your account from the Account page. Deleting your account removes your videos, counts and API keys. You can also email us to see, correct or delete your data.
       </p>
 
       <h2>Cookies</h2>

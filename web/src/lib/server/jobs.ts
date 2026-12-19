@@ -19,7 +19,7 @@ import {
   type Tracks,
 } from "@/lib/core/counting";
 import { cleanTracks } from "@/lib/core/clean-tracks";
-import { GUEST_RETENTION_HOURS, PAY_PER_VIDEO, formatDuration, planFor, quote, type Detail } from "@/lib/core/plans";
+import { GUEST_RETENTION_HOURS, MAX_COUNT_SECONDS, RETENTION_DAYS, chargeFor, formatDuration, formatMinutes, quote, type Detail } from "@/lib/core/plans";
 import { planTargets, viewOf } from "@/lib/core/targets";
 import { capitalize, countOf, plural } from "@/lib/core/text";
 import { ownerOf, type Actor, type Owner, type UserActor } from "./actor";
@@ -122,7 +122,7 @@ export const createCount = async (actor: Actor, raw: unknown): Promise<JobRow> =
       height: v.height,
       multiplier: q.multiplier,
       billableTenths: q.billableTenths,
-      amountCents: q.payPerVideoCents,
+      amountCents: null,
       notify: input.notify,
     })
     .returning();
@@ -138,53 +138,26 @@ const hasStartedBefore = async (userId: string, exceptId: string): Promise<boole
 };
 
 export const startCount = async (actor: UserActor, id: string, raw: unknown): Promise<{ job: JobRow; checkoutUrl?: string }> => {
-  const { billing } = z.object({ billing: z.enum(["plan", "pay"]).default("plan") }).parse(raw ?? {});
+  z.object({ billing: z.enum(["plan", "pay"]).optional() }).parse(raw ?? {});
   const current = await getJob(actor, id);
   if (current.status !== "draft" && current.status !== "awaiting_payment") throw conflict("This count has already started.");
   if (!actor.emailVerified && (await hasStartedBefore(actor.userId, id))) {
     throw new ApiError(403, "verify_email", "Confirm your email address to start another count. Check your inbox for the link.");
   }
   const counted = current.durationSeconds ?? 0;
-  if (billing === "pay") {
-    if (counted > PAY_PER_VIDEO.maxVideoSeconds) {
-      throw badRequest("Pay per video works for videos up to 2 hours. Trim the video or choose a plan.");
-    }
-    const q = quote(counted, current.detail === "high" ? "high" : "standard");
-    const checkout = await videoCheckout(actor, current.id, current.name, q.billableMinutes, q.payPerVideoCents);
-    const [row] = await db
-      .update(job)
-      .set({ status: "awaiting_payment", billing: "pay", amountCents: q.payPerVideoCents, stripeSessionId: checkout.id })
-      .where(eq(job.id, current.id))
-      .returning();
-    await track("checkout_started", ownerOf(actor), { kind: "video" });
-    return { job: row, checkoutUrl: checkout.url };
+  if (counted > MAX_COUNT_SECONDS + 0.5) {
+    throw badRequest("A count can cover up to 24 hours of video. Choose a part of the video up to 24 hours long.");
   }
-  const started = await db.transaction(async (tx) => {
+  const prepared = await db.transaction(async (tx) => {
     const [locked] = await tx.select().from(job).where(eq(job.id, id)).for("update").limit(1);
     if (!locked || (locked.status !== "draft" && locked.status !== "awaiting_payment")) throw conflict("This count has already started.");
     const cust = await lockCustomer(actor.userId, tx);
     const allowance = await allowanceFor(cust, tx);
-    const plan = allowance.plan;
-    const options = {
-      payPerVideoCents: locked.amountCents ?? quote(counted, "standard").payPerVideoCents,
-      payPerVideoAllowed: counted <= PAY_PER_VIDEO.maxVideoSeconds,
-      remainingTenths: allowance.remainingTenths + allowance.extraTenths,
-      billableTenths: locked.billableTenths,
-      plan: plan.id,
-      maxVideoSeconds: plan.maxVideoSeconds,
-    };
-    if (counted > plan.maxVideoSeconds + 0.5) {
-      throw paymentRequired(
-        `Your plan counts up to ${countOf(Math.round(plan.maxVideoSeconds / 60), "minute")} of video at a time.`,
-        { reason: "length", options },
-      );
-    }
-    const available = allowance.remainingTenths + allowance.extraTenths;
-    if (available < locked.billableTenths) {
-      throw paymentRequired("You don't have enough minutes left for this count.", { reason: "minutes", options });
-    }
-    const planTenths = Math.min(allowance.remainingTenths, locked.billableTenths);
-    const extraTenths = locked.billableTenths - planTenths;
+    const free = allowance.unlimited ? locked.billableTenths : allowance.remainingTenths + allowance.extraTenths;
+    const charge = chargeFor(locked.billableTenths, free);
+    if (charge.cents > 0) return { row: locked, charge: chargeFor(locked.billableTenths, allowance.unlimited ? locked.billableTenths : allowance.remainingTenths) };
+    const planTenths = allowance.unlimited ? 0 : Math.min(allowance.remainingTenths, locked.billableTenths);
+    const extraTenths = allowance.unlimited ? 0 : locked.billableTenths - planTenths;
     if (extraTenths > 0) {
       await tx
         .update(customer)
@@ -201,14 +174,29 @@ export const startCount = async (actor: UserActor, id: string, raw: unknown): Pr
         extraTenths,
         startedAt: now,
         heartbeatAt: now,
-        expiresAt: new Date(now.getTime() + plan.retentionDays * 86_400_000),
+        expiresAt: new Date(now.getTime() + RETENTION_DAYS * 86_400_000),
       })
       .where(eq(job.id, id))
       .returning();
-    return row;
+    return { row, charge };
   });
-  await track("count_started", ownerOf(actor), { billing: "plan", minutes: started.billableTenths / 10, model: started.model });
-  return { job: await dispatch(started) };
+  if (prepared.charge.cents === 0) {
+    await track("count_started", ownerOf(actor), { billing: "plan", minutes: prepared.row.billableTenths / 10, model: prepared.row.model });
+    return { job: await dispatch(prepared.row) };
+  }
+  const { charge } = prepared;
+  const description =
+    charge.freeTenths > 0
+      ? `${formatMinutes(charge.paidTenths / 10)} of counting at $2 an hour, after ${formatMinutes(charge.freeTenths / 10)} free`
+      : `${formatMinutes(charge.paidTenths / 10)} of counting at $2 an hour`;
+  const checkout = await videoCheckout(actor, current.id, current.name, description, charge.cents);
+  const [row] = await db
+    .update(job)
+    .set({ status: "awaiting_payment", billing: "pay", amountCents: charge.cents, planTenths: charge.freeTenths, extraTenths: 0, stripeSessionId: checkout.id })
+    .where(eq(job.id, current.id))
+    .returning();
+  await track("checkout_started", ownerOf(actor), { kind: "video", cents: charge.cents });
+  return { job: row, checkoutUrl: checkout.url };
 };
 
 export const dispatch = async (row: JobRow): Promise<JobRow> => {
@@ -264,7 +252,7 @@ export const onVideoPaid = async (jobId: string, paymentIntentId: string | null,
       heartbeatAt: now,
       stripePaymentIntentId: paymentIntentId,
       stripeSessionId: sessionId,
-      expiresAt: new Date(now.getTime() + PAY_PER_VIDEO.retentionDays * 86_400_000),
+      expiresAt: new Date(now.getTime() + RETENTION_DAYS * 86_400_000),
     })
     .where(and(eq(job.id, jobId), inArray(job.status, ["awaiting_payment", "draft"])))
     .returning();
@@ -470,7 +458,7 @@ export const handleWorkerEvent = async (id: string, token: string | null, raw: u
   }
   const summary = await summarize(row);
   if (!summary) {
-    await failJob(row, "The counting service finished but its results were missing. Your minutes were returned. Please try again.");
+    await failJob(row, "The counting service finished but its results were missing. Your free time and any payment were returned. Please try again.");
     return;
   }
   const [done] = await db
@@ -604,7 +592,7 @@ export const recoverStale = async (force = false): Promise<void> => {
       await db.update(job).set({ status: "queued", progress: 0, heartbeatAt: new Date() }).where(eq(job.id, row.id));
       await dispatch({ ...row, status: "queued" });
     } else {
-      await failJob(row, "The count stopped responding twice, so we cancelled it. Your minutes were returned. Please try again.");
+      await failJob(row, "The count stopped responding twice, so we cancelled it. Your free time and any payment were returned. Please try again.");
     }
   }
 };
@@ -625,7 +613,7 @@ export const cleanup = async (force = false): Promise<void> => {
   const oldVideos = await db
     .select()
     .from(video)
-    .where(and(ne(video.status, "deleted"), lt(video.createdAt, new Date(now.getTime() - planFor("free").retentionDays * 86_400_000))))
+    .where(and(ne(video.status, "deleted"), lt(video.createdAt, new Date(now.getTime() - RETENTION_DAYS * 86_400_000))))
     .limit(200);
   for (const v of oldVideos) {
     if (v.multipartId) await s.abortMultipart(v.objectKey, v.multipartId);

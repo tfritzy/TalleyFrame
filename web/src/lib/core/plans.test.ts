@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCents, formatDuration, quote } from "./plans";
+import { chargeFor, formatCents, formatDuration, quote } from "./plans";
 import { plural } from "./text";
 
 describe("quote", () => {
@@ -15,9 +15,11 @@ describe("quote", () => {
     expect(quote(60, "high").billableTenths).toBe(30);
   });
 
-  it("has a minimum price per video", () => {
-    expect(quote(30, "standard").payPerVideoCents).toBe(200);
-    expect(quote(60 * 60, "standard").payPerVideoCents).toBe(300);
+  it("uses free minutes first and charges $2 an hour for the rest", () => {
+    expect(chargeFor(quote(35 * 60, "standard").billableTenths, 600)).toEqual({ freeTenths: 350, paidTenths: 0, cents: 0 });
+    expect(chargeFor(quote(3 * 3600, "standard").billableTenths, 600)).toEqual({ freeTenths: 600, paidTenths: 1200, cents: 400 });
+    expect(chargeFor(quote(5 * 60, "standard").billableTenths, 0).cents).toBe(100);
+    expect(chargeFor(quote(24 * 3600, "standard").billableTenths, 0).cents).toBe(4800);
   });
 });
 
