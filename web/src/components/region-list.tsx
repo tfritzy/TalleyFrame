@@ -36,7 +36,7 @@ export const RegionList = ({ regions, selectedId, onSelect, onChange, aspect = 1
     const named = Boolean(r.forwardName?.trim() || r.backwardName?.trim());
     if (!named && !namingDirections.has(r.id)) {
       return (
-        <button type="button" className={smallButton} onClick={() => setNamingDirections((s) => new Set(s).add(r.id))}>
+        <button type="button" className={`${smallButton} -ml-2`} onClick={() => setNamingDirections((s) => new Set(s).add(r.id))}>
           <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
           Name directions
         </button>
@@ -89,7 +89,7 @@ export const RegionList = ({ regions, selectedId, onSelect, onChange, aspect = 1
           >
             <div className="flex items-center gap-2">
               <span className="h-3 w-3 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: color }} aria-hidden="true" />
-              <input aria-label={`${label} name`} className={inputClass} value={r.name} maxLength={40} onChange={(e) => update(r.id, { name: e.target.value })} />
+              <input aria-label={`${label} name`} className={`${inputClass} font-medium`} value={r.name} maxLength={40} onChange={(e) => update(r.id, { name: e.target.value })} />
               <button
                 type="button"
                 className={`${iconButton} hover:bg-red-50 hover:text-red-700`}
@@ -104,7 +104,7 @@ export const RegionList = ({ regions, selectedId, onSelect, onChange, aspect = 1
               {r.kind === "line" ? (
                 directions(r, i)
               ) : (
-                <div className="flex gap-1">
+                <div className="-ml-2 flex gap-1">
                   <button
                     type="button"
                     className={smallButton}
