@@ -250,7 +250,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
       setInspecting(true);
       const facts = await inspectVideo(f);
       setInspecting(false);
-      if (facts && worthTrimming(facts)) {
+      if (facts && worthTrimming(facts) && worthShrinking(facts)) {
         setPrep({ file: f, facts, start: 0, end: facts.duration });
         return;
       }

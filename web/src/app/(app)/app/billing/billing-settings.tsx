@@ -78,7 +78,9 @@ export const BillingSettings = ({ status, sessionId }: Props) => {
             <div className="mt-4">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-700">
-                  {formatMinutes(billing.usedMinutes)} of {formatMinutes(billing.includedMinutes)} used
+                  {billing.usedMinutes >= billing.includedMinutes
+                    ? "All free minutes used"
+                    : `${formatMinutes(billing.usedMinutes)} of ${formatMinutes(billing.includedMinutes)} used`}
                 </span>
                 <span className="text-gray-500">Resets {formatDay(billing.periodEnd)}</span>
               </div>
