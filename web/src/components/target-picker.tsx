@@ -3,6 +3,7 @@
 import { useId, useMemo, useState } from "react";
 import { SUGGESTIONS, resolveTarget, suggest } from "@/lib/core/targets";
 import { capitalize } from "@/lib/core/text";
+import { TargetIcon } from "./target-icon";
 import { inputClass } from "./ui";
 
 interface Props {
@@ -48,10 +49,11 @@ export const TargetPicker = ({ value, seen, onChange }: Props) => {
               aria-pressed={on}
               aria-label={seen ? `${s.label}, ${n} seen in the preview` : undefined}
               onClick={() => toggle(s.value)}
-              className={`h-9 rounded-full border px-3.5 text-sm font-medium transition-colors ${
+              className={`inline-flex h-10 items-center gap-1.5 rounded-full border pl-3 pr-3.5 text-sm font-medium transition-colors ${
                 on ? "border-accent bg-accent text-white" : "border-gray-300 bg-white text-gray-800 hover:bg-gray-50"
               }`}
             >
+              <TargetIcon value={s.value} className="h-5 w-5 shrink-0" />
               {s.label}
               {seen && n > 0 && <span className={`ml-1.5 tabular-nums ${on ? "text-white/80" : "text-gray-500"}`}>{n}</span>}
             </button>

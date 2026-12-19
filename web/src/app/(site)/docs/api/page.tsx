@@ -101,7 +101,7 @@ curl -X POST https://tallyframe.app/api/v1/uploads/$VIDEO_ID/complete \\
   -d '{
     "videoId": "'$VIDEO_ID'",
     "name": "Main St, Tuesday",
-    "targets": ["cars and trucks", "bus"],
+    "targets": ["vehicle", "bus"],
     "detail": "standard",
       "recordedAt": "2026-03-03T07:00:00-06:00",
     "trimStart": 0,

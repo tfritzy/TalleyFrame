@@ -109,7 +109,7 @@ const GROUPS: Record<string, string[]> = {
 
 export const SUGGESTIONS: { label: string; value: string }[] = [
   { label: "People", value: "person" },
-  { label: "Cars and trucks", value: "vehicle" },
+  { label: "Vehicles", value: "vehicle" },
   { label: "Bikes", value: "bicycle" },
   { label: "Buses", value: "bus" },
   { label: "Motorcycles", value: "motorcycle" },

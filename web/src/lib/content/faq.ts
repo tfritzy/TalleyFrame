@@ -6,7 +6,7 @@ export interface Faq {
 export const FAQS: Faq[] = [
   {
     q: "What can Tallyframe count?",
-    a: "Cars and trucks (counted together), buses, motorcycles, bikes, people, dogs, cats, birds, boats and about 70 other everyday things are counted with our standard model. You can also type something else, like a forklift or a shopping cart. That uses our open model, which is in beta, so check the preview frames before you start.",
+    a: "Vehicles, buses, motorcycles, bikes, people, dogs, cats, birds, boats and about 70 other everyday things are counted with our standard model. You can also type something else, like a forklift or a shopping cart. That uses our open model, which is in beta, so check the preview before you start.",
   },
   {
     q: "How accurate are the counts?",
