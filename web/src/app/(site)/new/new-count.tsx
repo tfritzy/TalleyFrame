@@ -13,7 +13,7 @@ import { api, errorMessage, RequestError } from "@/lib/client/api";
 import { clearPendingFile, peekPendingFile } from "@/lib/client/pending";
 import type { BillingInfo, CountInfo, PreviewResult, VideoInfo } from "@/lib/client/types";
 import { startUpload, type UploadHandle } from "@/lib/client/upload";
-import { inspectVideo, prepareAndUpload, preparedBytes, worthShrinking, worthTrimming, type VideoFacts } from "@/lib/client/prepare";
+import { inspectVideo, keyFrameBefore, trimAndUpload, trimmedBytes, worthTrimming, type VideoFacts } from "@/lib/client/prepare";
 import { AuthForm, type AuthMode } from "@/components/auth/auth-form";
 import { Dialog } from "@/components/dialog";
 import { Dropzone, GoodCountTipsToggle } from "@/components/dropzone";
@@ -236,9 +236,9 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
       setMediaDuration(length);
       setTrim({ start: 0, end: length });
       setMediaAspect(chosen.facts.width / chosen.facts.height);
-      setSendBytes({ bytes: preparedBytes(length, chosen.facts), estimate: true });
+      setSendBytes({ bytes: trimmedBytes(length, chosen.facts), estimate: true });
       setStreamedBytes(0);
-      watchUpload(prepareAndUpload(chosen.file, chosen.facts, chosen.start, chosen.end, setProgress, setStreamedBytes), (message) => {
+      watchUpload(trimAndUpload(chosen.file, chosen.facts, chosen.start, chosen.end, setProgress, setStreamedBytes), (message) => {
         upload.current = null;
         setLocalOffset(0);
         setMediaDuration(null);
@@ -254,25 +254,29 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
       setInspecting(true);
       const facts = await inspectVideo(f);
       setInspecting(false);
-      if (facts && worthTrimming(facts) && worthShrinking(facts)) {
+      if (facts && worthTrimming(facts)) {
         setPrep({ file: f, facts, start: 0, end: facts.duration });
         return;
       }
-      const shrink = facts !== null && worthShrinking(facts);
-      const bytes = facts && shrink ? preparedBytes(facts.duration, facts) : f.size;
-      if (!force && bytes > LARGE_CELLULAR_BYTES && connectionType() === "cellular") {
-        setCellularFile({ file: f, bytes });
+      if (!force && f.size > LARGE_CELLULAR_BYTES && connectionType() === "cellular") {
+        setCellularFile({ file: f, bytes: f.size });
         return;
       }
       setCellularFile(null);
-      if (facts && shrink) {
-        sendPrepared({ file: f, facts, start: 0, end: facts.duration });
-        return;
-      }
       sendFile(f);
     },
-    [sendFile, sendPrepared],
+    [sendFile],
   );
+
+  const uploadChosen = async (chosen: { file: File; facts: VideoFacts; start: number; end: number }) => {
+    if (chosen.start <= 0 && chosen.end >= chosen.facts.duration - 0.5) {
+      setPrep(null);
+      sendFile(chosen.file);
+      return;
+    }
+    const start = await keyFrameBefore(chosen.file, chosen.start);
+    sendPrepared({ ...chosen, start });
+  };
 
 
   const beginUpload = (f: File, force = false) => {
@@ -685,7 +689,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
             <p className="tabular text-sm text-gray-700">
               {formatDuration(prep.start)} to {formatDuration(prep.end)}
             </p>
-            <p className="tabular text-sm text-gray-500">About {formatBytes(preparedBytes(length, prep.facts))}</p>
+            <p className="tabular text-sm text-gray-500">About {formatBytes(trimmedBytes(length, prep.facts))}</p>
           </div>
           <TrimSlider
             duration={prep.facts.duration}
@@ -698,7 +702,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
           />
         </div>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <button type="button" className={buttonClass("primary", "lg")} onClick={() => sendPrepared(prep)}>
+          <button type="button" className={buttonClass("primary", "lg")} onClick={() => void uploadChosen(prep)}>
             Upload {formatDuration(length)}
           </button>
           <button type="button" className={buttonClass("secondary", "lg")} onClick={() => { const f = prep.file; setPrep(null); sendFile(f); }}>

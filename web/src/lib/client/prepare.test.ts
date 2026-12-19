@@ -1,24 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { preparedBitrate, preparedBytes, worthShrinking } from "./prepare";
+import { trimmedBytes, worthTrimming } from "./prepare";
 
-const facts = (bitrate: number, duration = 600) => ({ duration, width: 1920, height: 1080, fps: 30, bitrate });
+const facts = (bitrate: number, duration = 600) => ({ duration, width: 1920, height: 1080, bitrate });
 
 describe("prepare", () => {
-  it("never encodes above the source bitrate", () => {
-    expect(preparedBitrate(facts(1_000_000))).toBe(1_000_000);
-    expect(preparedBitrate(facts(20_000_000))).toBe(2_000_000);
-    expect(preparedBitrate(facts(50_000))).toBe(600_000);
-  });
-
-  it("estimates a phone video at about a tenth of its size", () => {
+  it("estimates a trimmed part from the original's bitrate", () => {
     const f = facts(19_000_000, 35 * 60);
-    const original = (f.bitrate * f.duration) / 8;
-    expect(preparedBytes(f.duration, f)).toBeLessThan(original / 8);
-    expect(worthShrinking(f)).toBe(true);
+    const part = trimmedBytes(12 * 60, f);
+    expect(part).toBeGreaterThan(1.7e9);
+    expect(part).toBeLessThan(1.8e9);
   });
 
-  it("uploads a small low-bitrate video as it is", () => {
-    expect(worthShrinking(facts(90_000, 660))).toBe(false);
-    expect(worthShrinking(facts(2_500_000))).toBe(false);
+  it("offers trimming only for long videos", () => {
+    expect(worthTrimming(facts(5_000_000, 11 * 60))).toBe(true);
+    expect(worthTrimming(facts(5_000_000, 9 * 60))).toBe(false);
   });
 });
