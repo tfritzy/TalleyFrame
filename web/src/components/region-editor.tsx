@@ -54,6 +54,20 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
     return () => ro.disconnect();
   }, []);
 
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const hold = (e: TouchEvent) => {
+      if (e.target instanceof Element && e.target.closest("[data-handle]")) e.preventDefault();
+    };
+    el.addEventListener("touchstart", hold, { passive: false });
+    el.addEventListener("touchmove", hold, { passive: false });
+    return () => {
+      el.removeEventListener("touchstart", hold);
+      el.removeEventListener("touchmove", hold);
+    };
+  }, []);
+
   const toPoint = useCallback((e: { clientX: number; clientY: number }): Point => {
     const rect = svgRef.current?.getBoundingClientRect();
     if (!rect || rect.width === 0) return { x: 0, y: 0 };
@@ -190,13 +204,14 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
               y2={b.y}
               stroke="transparent"
               strokeWidth={hitR * 1.4}
+              data-handle=""
               style={{ cursor: "move", touchAction: "none" }}
               onPointerDown={(e) => begin(e, { kind: "line", id: r.id })}
             />
             {(["a", "b"] as const).map((k) => {
               const p = k === "a" ? a : b;
               return (
-                <g key={k} style={{ cursor: "grab", touchAction: "none" }} onPointerDown={(e) => begin(e, { kind: k, id: r.id })}>
+                <g key={k} data-handle="" style={{ cursor: "grab", touchAction: "none" }} onPointerDown={(e) => begin(e, { kind: k, id: r.id })}>
                   <circle cx={p.x} cy={p.y} r={hitR} fill="transparent" />
                   <circle cx={p.x} cy={p.y} r={handleR * (selected ? 1.25 : 1)} fill="white" stroke={color} strokeWidth={2.5 * unit} />
                 </g>
@@ -225,13 +240,14 @@ export const RegionEditor = ({ aspect, regions, onChange, selectedId, onSelect, 
           stroke={color}
           strokeWidth={stroke}
           strokeLinejoin="round"
+          data-handle={editable ? "" : undefined}
           style={editable ? { cursor: "move", touchAction: "none" } : undefined}
           onPointerDown={editable ? (e) => begin(e, { kind: "area", id: r.id }) : undefined}
         />
         {chip("n", { x: cx, y: cy }, color, c ? `${r.name}: ${(c.entered ?? 0).toLocaleString("en-US")}` : r.name)}
         {editable &&
           pts.map((p, i) => (
-            <g key={i} style={{ cursor: "grab", touchAction: "none" }} onPointerDown={(e) => begin(e, { kind: "vertex", id: r.id, index: i })}>
+            <g key={i} data-handle="" style={{ cursor: "grab", touchAction: "none" }} onPointerDown={(e) => begin(e, { kind: "vertex", id: r.id, index: i })}>
               <circle cx={p.x} cy={p.y} r={hitR} fill="transparent" />
               <circle cx={p.x} cy={p.y} r={handleR} fill="white" stroke={color} strokeWidth={2.5 * unit} />
             </g>

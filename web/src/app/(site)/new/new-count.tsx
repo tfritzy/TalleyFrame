@@ -908,7 +908,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
                 />
                 <span>
                   <span className="block text-sm font-medium text-gray-900">Small or distant objects</span>
-                  <span className="block text-sm text-gray-600">Looks closer at every frame. Uses 3 times the minutes.</span>
+                  <span className="block text-sm text-gray-600">3× the length</span>
                 </span>
               </label>
               {smallObjects && detail !== "high" && (
