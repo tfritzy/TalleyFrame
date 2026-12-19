@@ -10,12 +10,15 @@ import { sendPasswordResetEmail, sendSignInCodeEmail, sendVerificationEmail } fr
 
 const socialProviders = () => {
   const e = env();
-  const providers: Record<string, { clientId: string; clientSecret: string }> = {};
+  const providers: Record<string, { clientId: string; clientSecret: string; tenantId?: string }> = {};
   if (e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET) {
     providers.google = { clientId: e.GOOGLE_CLIENT_ID, clientSecret: e.GOOGLE_CLIENT_SECRET };
   }
   if (e.GITHUB_CLIENT_ID && e.GITHUB_CLIENT_SECRET) {
     providers.github = { clientId: e.GITHUB_CLIENT_ID, clientSecret: e.GITHUB_CLIENT_SECRET };
+  }
+  if (e.MICROSOFT_CLIENT_ID && e.MICROSOFT_CLIENT_SECRET) {
+    providers.microsoft = { clientId: e.MICROSOFT_CLIENT_ID, clientSecret: e.MICROSOFT_CLIENT_SECRET, tenantId: "common" };
   }
   return providers;
 };
@@ -74,7 +77,7 @@ export const auth = betterAuth({
     },
   },
   account: {
-    accountLinking: { enabled: true, trustedProviders: ["google", "github"] },
+    accountLinking: { enabled: true, trustedProviders: ["google", "github", "microsoft"] },
   },
   session: {
     expiresIn: 60 * 60 * 24 * 30,

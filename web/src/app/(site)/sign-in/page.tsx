@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Sign in", robots: { index: false } }
 
 const ERRORS: Record<string, string> = {
   social: "That sign-in didn't work. Try again, or use your email and password.",
-  account_not_linked: "This email already has an account. Sign in with your password, then you can use Google or GitHub next time.",
+  account_not_linked: "This email already has an account. Sign in with your password, then you can use Google, GitHub or Microsoft next time.",
 };
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {

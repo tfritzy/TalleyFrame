@@ -28,7 +28,7 @@ const Section = ({ title, description, children }: { title: string; description?
 );
 
 const signInMethod = (providers: string[]) => {
-  const names = [providers.includes("google") && "Google", providers.includes("github") && "GitHub"].filter((n): n is string => Boolean(n));
+  const names = [providers.includes("google") && "Google", providers.includes("github") && "GitHub", providers.includes("microsoft") && "Microsoft"].filter((n): n is string => Boolean(n));
   if (names.length === 0) return "You sign in with a code we email you.";
   return `You sign in with ${names.join(" or ")}.`;
 };

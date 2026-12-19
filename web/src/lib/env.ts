@@ -29,6 +29,8 @@ const schema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().default(""),
   GITHUB_CLIENT_ID: z.string().default(""),
   GITHUB_CLIENT_SECRET: z.string().default(""),
+  MICROSOFT_CLIENT_ID: z.string().default(""),
+  MICROSOFT_CLIENT_SECRET: z.string().default(""),
   ACCESS_TEAM_DOMAIN: z.string().default(""),
   ACCESS_AUD: z.string().default(""),
   COMP_PLANS: z.string().default(""),

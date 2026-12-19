@@ -10,7 +10,7 @@ export default function PrivacyPage() {
 
       <h2>What we collect</h2>
       <ul>
-        <li>Your account details: email, name, and a hashed password, or the basic profile Google or GitHub shares when you sign in with them.</li>
+        <li>Your account details: email, name, and a hashed password, or the basic profile Google, GitHub or Microsoft shares when you sign in with them.</li>
         <li>The videos you upload and the results we make from them, including the positions of the objects we find.</li>
         <li>Billing details, handled by Stripe. We never see or store your card number.</li>
         <li>Basic usage records, like when you uploaded a video or started a count, and your IP address for security and to limit abuse.</li>
@@ -33,7 +33,7 @@ export default function PrivacyPage() {
         <li>OpenRouter and TypeSafe get small still crops of each vehicle and person, to describe them, like a white SUV or a child on a bike.</li>
         <li>Stripe handles payments.</li>
         <li>Resend sends our emails.</li>
-        <li>Google and GitHub, if you choose to sign in with them.</li>
+        <li>Google, GitHub and Microsoft, if you choose to sign in with them.</li>
       </ul>
       <p>Each only gets what it needs to do its part.</p>
 

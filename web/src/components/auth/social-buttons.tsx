@@ -4,7 +4,7 @@ import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { buttonClass } from "../ui";
 
-const LABELS: Record<string, string> = { google: "Google", github: "GitHub" };
+const LABELS: Record<string, string> = { google: "Google", github: "GitHub", microsoft: "Microsoft" };
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 18 18" className="h-[18px] w-[18px]" aria-hidden="true">
@@ -23,6 +23,17 @@ const GitHubIcon = () => (
     />
   </svg>
 );
+
+const MicrosoftIcon = () => (
+  <svg viewBox="0 0 18 18" className="h-[18px] w-[18px]" aria-hidden="true">
+    <path fill="#F25022" d="M0 0h8.5v8.5H0z" />
+    <path fill="#7FBA00" d="M9.5 0H18v8.5H9.5z" />
+    <path fill="#00A4EF" d="M0 9.5h8.5V18H0z" />
+    <path fill="#FFB900" d="M9.5 9.5H18V18H9.5z" />
+  </svg>
+);
+
+const ICONS: Record<string, () => React.ReactElement> = { google: GoogleIcon, github: GitHubIcon, microsoft: MicrosoftIcon };
 
 interface Props {
   providers: string[];
@@ -45,7 +56,7 @@ export const SocialButtons = ({ providers, callbackURL, onError }: Props) => {
     <div className="grid gap-2">
       {providers.map((p) => (
         <button key={p} type="button" className={`${buttonClass("secondary", "lg")} w-full`} disabled={busy !== null} onClick={() => go(p)}>
-          {p === "google" ? <GoogleIcon /> : <GitHubIcon />}
+          {ICONS[p]?.()}
           {busy === p ? "Opening…" : `Continue with ${LABELS[p] ?? p}`}
         </button>
       ))}
