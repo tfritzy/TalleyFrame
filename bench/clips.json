@@ -804,7 +804,35 @@
     "security": false,
     "candidate": true,
     "sheetEvery": 6,
-    "models": []
+    "models": [
+      "everyday"
+    ],
+    "lines": [
+      {
+        "name": "Road",
+        "a": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "b": {
+          "x": 0.5,
+          "y": 0.9
+        }
+      },
+      {
+        "name": "Crosswalk",
+        "a": {
+          "x": 0.55,
+          "y": 0.72
+        },
+        "b": {
+          "x": 0.9,
+          "y": 0.72
+        }
+      }
+    ],
+    "title": "Crosswalk by a McDonald's",
+    "shortlist": true
   },
   {
     "id": "c-17526709",
@@ -825,7 +853,24 @@
     "security": false,
     "candidate": true,
     "sheetEvery": 6,
-    "models": []
+    "models": [
+      "everyday"
+    ],
+    "lines": [
+      {
+        "name": "Plaza",
+        "a": {
+          "x": 0.5,
+          "y": 0.7
+        },
+        "b": {
+          "x": 0.5,
+          "y": 1.0
+        }
+      }
+    ],
+    "title": "Plaza with walkers and parked cars",
+    "shortlist": true
   },
   {
     "id": "c-37439355",
@@ -867,7 +912,35 @@
     "security": false,
     "candidate": true,
     "sheetEvery": 6,
-    "models": []
+    "models": [
+      "everyday"
+    ],
+    "lines": [
+      {
+        "name": "Crosswalk",
+        "a": {
+          "x": 0.5,
+          "y": 0.25
+        },
+        "b": {
+          "x": 0.5,
+          "y": 0.6
+        }
+      },
+      {
+        "name": "Road",
+        "a": {
+          "x": 0.4,
+          "y": 0.72
+        },
+        "b": {
+          "x": 0.98,
+          "y": 0.72
+        }
+      }
+    ],
+    "title": "Busy crosswalk with a bus",
+    "shortlist": true
   },
   {
     "id": "c-41120803",
@@ -888,7 +961,24 @@
     "security": false,
     "candidate": true,
     "sheetEvery": 6,
-    "models": []
+    "models": [
+      "everyday"
+    ],
+    "lines": [
+      {
+        "name": "Crosswalk",
+        "a": {
+          "x": 0.55,
+          "y": 0.55
+        },
+        "b": {
+          "x": 0.55,
+          "y": 0.85
+        }
+      }
+    ],
+    "title": "Intersection with steady foot traffic",
+    "shortlist": true
   },
   {
     "id": "c-41112978",
@@ -909,7 +999,35 @@
     "security": false,
     "candidate": true,
     "sheetEvery": 6,
-    "models": []
+    "models": [
+      "everyday"
+    ],
+    "lines": [
+      {
+        "name": "Crosswalk",
+        "a": {
+          "x": 0.38,
+          "y": 0.45
+        },
+        "b": {
+          "x": 0.38,
+          "y": 0.63
+        }
+      },
+      {
+        "name": "Road",
+        "a": {
+          "x": 0.2,
+          "y": 0.75
+        },
+        "b": {
+          "x": 0.62,
+          "y": 0.75
+        }
+      }
+    ],
+    "title": "Intersection with a bus and walkers",
+    "shortlist": true
   },
   {
     "id": "c-41113049",
@@ -951,7 +1069,24 @@
     "security": false,
     "candidate": true,
     "sheetEvery": 6,
-    "models": []
+    "models": [
+      "everyday"
+    ],
+    "lines": [
+      {
+        "name": "Crosswalk",
+        "a": {
+          "x": 0.5,
+          "y": 0.25
+        },
+        "b": {
+          "x": 0.5,
+          "y": 0.65
+        }
+      }
+    ],
+    "title": "Crosswalk full of pedestrians",
+    "shortlist": true
   },
   {
     "id": "c-18511664",
@@ -1014,7 +1149,24 @@
     "security": false,
     "candidate": true,
     "sheetEvery": 6,
-    "models": []
+    "models": [
+      "everyday"
+    ],
+    "lines": [
+      {
+        "name": "Crosswalk",
+        "a": {
+          "x": 0.05,
+          "y": 0.68
+        },
+        "b": {
+          "x": 0.98,
+          "y": 0.68
+        }
+      }
+    ],
+    "title": "Tram stop crossing",
+    "shortlist": true
   },
   {
     "id": "c-33980357",
@@ -1308,7 +1460,24 @@
     "security": false,
     "candidate": true,
     "sheetEvery": 6,
-    "models": []
+    "models": [
+      "everyday"
+    ],
+    "lines": [
+      {
+        "name": "Road",
+        "a": {
+          "x": 0.4,
+          "y": 0.55
+        },
+        "b": {
+          "x": 0.4,
+          "y": 0.95
+        }
+      }
+    ],
+    "title": "Traffic at a downtown intersection",
+    "shortlist": true
   },
   {
     "id": "c-6187935",

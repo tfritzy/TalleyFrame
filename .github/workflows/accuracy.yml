@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: Comma-separated clip ids, or counted for every hand-counted clip (blank for all)
+        description: Comma-separated clip ids, counted for every hand-counted clip, or shortlist for the new busy clips (blank for all)
         default: ""
       arms:
         description: Comma-separated model settings to run (blank for each clip's usual set)

@@ -170,7 +170,12 @@ def main() -> None:
     (work / "sheets").mkdir(exist_ok=True)
     motion: dict[str, dict] = {}
     counted = only is not None and "counted" in only
-    chosen = [c for c in clips if not only or c["id"] in only or (counted and c.get("truth") and c.get("lines"))]
+    shortlist = only is not None and "shortlist" in only
+    chosen = [
+        c
+        for c in clips
+        if not only or c["id"] in only or (counted and c.get("truth") and c.get("lines")) or (shortlist and c.get("shortlist"))
+    ]
     uses: dict[str, int] = {}
     for clip in chosen:
         key = clip.get("rawId", clip["id"])

@@ -1,0 +1,41 @@
+name: Gemini counts
+
+on:
+  workflow_dispatch:
+    inputs:
+      clips:
+        description: Comma-separated clip ids (blank for the shortlist)
+        default: ""
+      models:
+        description: OpenRouter models to ask
+        default: google/gemini-3.8-flash
+
+permissions:
+  contents: write
+
+jobs:
+  truth:
+    runs-on: ubuntu-latest
+    environment: qa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: pip install opencv-python-headless
+      - run: |
+          git fetch origin bench-results
+          git worktree add "$RUNNER_TEMP/results" origin/bench-results
+      - name: Ask Gemini
+        env:
+          OPEN_ROUTER_API_KEY: ${{ secrets.OPEN_ROUTER_API_KEY }}
+        run: python -I bench/gemini_truth.py "$RUNNER_TEMP/results" bench/clips.json "$RUNNER_TEMP/truth" "${{ inputs.clips }}" "${{ inputs.models }}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish
+        run: |
+          cd "$RUNNER_TEMP/results"
+          git checkout -q -B bench-results origin/bench-results
+          mkdir -p truth && cp "$RUNNER_TEMP"/truth/*.json truth/
+          git add truth
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -qm "Gemini counts"
+          for i in 1 2 3; do git push -q origin bench-results && break; git pull -q --rebase origin bench-results; done
