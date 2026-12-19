@@ -1,5 +1,5 @@
-import everyday from "@/data/everyday.json";
-import broad from "@/data/broad.json";
+import everyday from "../../data/everyday.json";
+import broad from "../../data/broad.json";
 
 export type TargetSource = "everyday" | "broad" | "custom";
 export type ModelId = "everyday" | "open";
