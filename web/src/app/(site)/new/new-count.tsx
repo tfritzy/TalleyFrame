@@ -22,6 +22,7 @@ import { RegionEditor, newArea, newLine, type OverlayBox } from "@/components/re
 import { RegionList } from "@/components/region-list";
 import { TargetPicker } from "@/components/target-picker";
 import { TrimSlider } from "@/components/trim-slider";
+import { UploadProgress } from "@/components/upload-progress";
 import { buttonClass, inputClass, labelClass } from "@/components/ui";
 
 interface Props {
@@ -223,6 +224,7 @@ export const NewCount = ({ providers, draftId, retry, preset = DEFAULT_PRESET }:
     (f: File) => {
       setLocalOffset(0);
       setSendBytes({ bytes: f.size, estimate: false });
+      setStreamedBytes(0);
       watchUpload(startUpload(f, setProgress));
     },
     [watchUpload],
@@ -240,7 +242,8 @@ export const NewCount = ({ providers, draftId, retry, preset = DEFAULT_PRESET }:
       setMediaAspect(chosen.facts.width / chosen.facts.height);
       setSendBytes({ bytes: trimmedBytes(length, chosen.facts), estimate: true });
       setStreamedBytes(0);
-      watchUpload(trimAndUpload(chosen.file, chosen.facts, chosen.start, chosen.end, setProgress, setStreamedBytes), (message) => {
+      const onTotal = (bytes: number) => setSendBytes({ bytes, estimate: false });
+      watchUpload(trimAndUpload(chosen.file, chosen.facts, chosen.start, chosen.end, setProgress, setStreamedBytes, onTotal), (message) => {
         upload.current = null;
         setLocalOffset(0);
         setMediaDuration(null);
@@ -754,16 +757,12 @@ export const NewCount = ({ providers, draftId, retry, preset = DEFAULT_PRESET }:
     );
   }
 
-  const uploading = !ready && !uploadError;
-  const percent = Math.round(progress * 100);
-  const sentText = (() => {
-    if (!sendBytes) return "";
-    const sent = sendBytes.estimate ? streamedBytes : progress * sendBytes.bytes;
-    return ` · ${formatBytes(sent)} of ${sendBytes.estimate ? "about " : ""}${formatBytes(sendBytes.bytes)}`;
-  })();
+  const streamed = sendBytes !== null && (sendBytes.estimate || streamedBytes > 0);
+  const sentBytes = sendBytes ? (streamed ? streamedBytes : progress * sendBytes.bytes) : 0;
+  const showUpload = file !== null && !ready && (sendBytes !== null || uploadError !== null);
 
   const summaryLine = (() => {
-    if (!ready || !trim) return uploading ? `Uploading ${percent}%${sentText}` : "";
+    if (!ready || !trim) return "";
     const length = `${formatDuration(span)} of video`;
     if (tooLong) return `${length}. A count can cover up to 24 hours. Choose a shorter part.`;
     if (needsPay) return `${length} · ${formatCents(charge.cents)}`;
@@ -780,9 +779,7 @@ export const NewCount = ({ providers, draftId, retry, preset = DEFAULT_PRESET }:
   const mainChoice: "plan" | "pay" = needsPay ? "pay" : "plan";
   const freePart = trim && freeSeconds >= 60 ? { start: trim.start, end: Math.min(trim.end, trim.start + freeSeconds) } : null;
   const mainLabel = !ready
-    ? uploadError
-      ? "Upload failed"
-      : `Uploading… ${percent}%`
+    ? "Start count"
     : starting
       ? "Starting…"
       : needsPay
@@ -803,15 +800,31 @@ export const NewCount = ({ providers, draftId, retry, preset = DEFAULT_PRESET }:
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-2xl font-semibold tracking-tight">Set up your count</h1>
-            <p className="mt-1 truncate text-sm text-gray-600">
-              {file ? `${file.name} · ${uploadSize}` : video ? video.filename : ""}
-              {duration > 0 ? ` · ${formatDuration(duration)}` : ""}
-            </p>
+            {!showUpload && (
+              <p className="mt-1 truncate text-sm text-gray-600">
+                {file ? `${file.name} · ${uploadSize}` : video ? video.filename : ""}
+                {duration > 0 ? ` · ${formatDuration(duration)}` : ""}
+              </p>
+            )}
           </div>
           <button type="button" className={buttonClass("ghost", "sm")} onClick={reset}>
             Use a different video
           </button>
         </div>
+
+        {showUpload && file && (
+          <div className="mt-4">
+            <UploadProgress
+              name={file.name}
+              sent={sentBytes}
+              total={sendBytes?.bytes ?? file.size}
+              estimate={sendBytes?.estimate ?? false}
+              error={uploadError}
+              onCancel={reset}
+              onRetry={() => beginUpload(file, true)}
+            />
+          </div>
+        )}
 
         <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-x-8 lg:gap-y-3">
           <section aria-labelledby="where-heading" className="order-1 min-w-0 space-y-3 lg:col-start-1 lg:row-start-1">
@@ -879,7 +892,6 @@ export const NewCount = ({ providers, draftId, retry, preset = DEFAULT_PRESET }:
             </p>
 
             <div aria-live="polite" className="text-sm">
-              {!ready && !uploadError && <p className="text-gray-600">You can set things up while the video uploads. Keep this page open.</p>}
               {ready && previewLoading && <p className="text-gray-600">Checking a few frames for what you picked…</p>}
               {ready && !previewLoading && previewError && <p className="text-amber-800">{previewError}</p>}
               {ready && !previewLoading && preview && movingCount > 0 && missedLines.length === 0 && lineChecks.length > 0 && (
@@ -1024,16 +1036,6 @@ export const NewCount = ({ providers, draftId, retry, preset = DEFAULT_PRESET }:
 
       <div ref={barRef} className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto max-w-6xl px-4 py-3">
-          {uploadError && (
-            <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-              <span>{uploadError}</span>
-              {file && (
-                <button type="button" className="font-medium underline" onClick={() => beginUpload(file, true)}>
-                  Try again
-                </button>
-              )}
-            </div>
-          )}
           {problem && (
             <div role="alert" className="mb-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
               <p>{problem.message}</p>
@@ -1072,11 +1074,6 @@ export const NewCount = ({ providers, draftId, retry, preset = DEFAULT_PRESET }:
           )}
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 text-sm">
-              {uploading && (
-                <div className="mb-1 h-1.5 w-32 overflow-hidden rounded-full bg-gray-200 sm:w-48" aria-hidden="true">
-                  <div className="h-full bg-accent transition-[width]" style={{ width: `${percent}%` }} />
-                </div>
-              )}
               <p className="text-gray-800">{summaryLine}</p>
               {detail === "high" && ready && <p className="text-xs text-gray-500">Small or distant objects: 3× the length</p>}
             </div>

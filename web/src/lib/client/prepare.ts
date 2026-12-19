@@ -50,6 +50,7 @@ export const trimAndUpload = (
   end: number,
   onProgress: (fraction: number) => void,
   onSent: (bytes: number) => void,
+  onTotal: (bytes: number) => void,
 ): UploadHandle => {
   const name = `${file.name.replace(/\.[^.]+$/, "") || "video"}.mp4`;
   return startStreamUpload(
@@ -82,5 +83,6 @@ export const trimAndUpload = (
     },
     onProgress,
     onSent,
+    onTotal,
   );
 };
