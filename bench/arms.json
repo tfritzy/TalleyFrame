@@ -32,5 +32,14 @@
       "stitch": true,
       "verify": "yolo26x"
     }
+  },
+  {
+    "name": "rfdetr-medium",
+    "model": "rfdetr-medium",
+    "imgsz": 576,
+    "fps": 10,
+    "conf": 0.25,
+    "tracker": "trackers-bytetrack",
+    "group": "detector"
   }
 ]

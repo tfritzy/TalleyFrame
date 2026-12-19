@@ -169,7 +169,8 @@ def main() -> None:
     (work / "videos").mkdir(exist_ok=True)
     (work / "sheets").mkdir(exist_ok=True)
     motion: dict[str, dict] = {}
-    chosen = [c for c in clips if not only or c["id"] in only]
+    counted = only is not None and "counted" in only
+    chosen = [c for c in clips if not only or c["id"] in only or (counted and c.get("truth") and c.get("lines"))]
     uses: dict[str, int] = {}
     for clip in chosen:
         key = clip.get("rawId", clip["id"])

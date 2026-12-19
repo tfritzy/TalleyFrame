@@ -4,7 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: Comma-separated clip ids (blank for all)
+        description: Comma-separated clip ids, or counted for every hand-counted clip (blank for all)
+        default: ""
+      arms:
+        description: Comma-separated model settings to run (blank for each clip's usual set)
         default: ""
       detect:
         description: Run the models on a GPU (costs Modal credit)
@@ -44,7 +47,7 @@ jobs:
       - name: Run the models
         if: inputs.detect
         working-directory: worker
-        run: MODAL_APP="tallyframe-bench" MODAL_BENCH_CONTAINERS=8 modal run modal_app.py::accuracy --clips "$WORK/clips.json" --videos "$WORK/videos" --out "$WORK/tracks" --arms "$GITHUB_WORKSPACE/bench/arms.json"
+        run: MODAL_APP="tallyframe-bench" MODAL_BENCH_CONTAINERS=8 modal run modal_app.py::accuracy --clips "$WORK/clips.json" --videos "$WORK/videos" --out "$WORK/tracks" --arms "$GITHUB_WORKSPACE/bench/arms.json" --only-arms "${{ inputs.arms }}"
       - name: Publish results
         env:
           ONLY: ${{ inputs.only }}

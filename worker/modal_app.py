@@ -130,7 +130,24 @@ def fetch_bench_weights() -> None:
         urllib.request.urlretrieve(url, f"/weights/{name}")
 
 
-bench_image = base_image.run_function(fetch_bench_weights).add_local_python_source("tallyframe_worker")
+def fetch_rfdetr_weights() -> None:
+    import os
+    from pathlib import Path
+
+    Path("/weights/rfdetr").mkdir(parents=True, exist_ok=True)
+    os.environ["RF_HOME"] = "/weights/rfdetr"
+    from rfdetr import RFDETRMedium
+
+    RFDETRMedium()
+
+
+bench_image = (
+    base_image.run_function(fetch_bench_weights)
+    .pip_install("rfdetr==1.13.2", "trackers==2.7.1")
+    .env({"RF_HOME": "/weights/rfdetr"})
+    .run_function(fetch_rfdetr_weights)
+    .add_local_python_source("tallyframe_worker")
+)
 bench_videos = modal.Volume.from_name("tallyframe-bench-videos", create_if_missing=True)
 BENCH_CONTAINERS = int(os.environ.get("MODAL_BENCH_CONTAINERS", "8"))
 
@@ -154,11 +171,12 @@ def accuracy_arm(clip: dict, arm: dict) -> dict:
 
 
 @app.local_entrypoint()
-def accuracy(clips: str, videos: str, out: str, arms: str) -> None:
+def accuracy(clips: str, videos: str, out: str, arms: str, only_arms: str = "") -> None:
     import json
     from pathlib import Path
 
     grid = json.loads(Path(arms).read_text())
+    chosen = {a.strip() for a in only_arms.split(",") if a.strip()}
     by_name = {a["name"]: a for a in grid}
     items = [c for c in json.loads(Path(clips).read_text()) if (Path(videos) / f"{c['id']}.mp4").exists()]
     with bench_videos.batch_upload(force=True) as batch:
@@ -167,7 +185,7 @@ def accuracy(clips: str, videos: str, out: str, arms: str) -> None:
     jobs = []
     for c in items:
         default = [a["name"] for a in grid] if c.get("truth") or c.get("label") else ["everyday"]
-        for name in c.get("models", default):
+        for name in sorted(chosen) if chosen else c.get("models", default):
             if name in by_name:
                 jobs.append((c, by_name[name]))
     folder = Path(out)
