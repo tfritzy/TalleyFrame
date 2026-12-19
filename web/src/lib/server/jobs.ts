@@ -6,21 +6,22 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { customer, job, user, video } from "@/lib/db/schema";
 import { env } from "@/lib/env";
-import { sendCountFailedEmail, sendCountFinishedEmail } from "@/lib/email";
+import { sendCountFailedEmail, sendCountFinishedEmail, type CountReadyEmail } from "@/lib/email";
+import { DIRECTION_COLORS } from "@/components/region-colors";
 import {
   computeCounts,
   directionNames,
   parseRegions,
-  summaryText,
   toSummary,
   type CountSummary,
+  type LineResult,
   type Region,
   type Tracks,
 } from "@/lib/core/counting";
 import { cleanTracks } from "@/lib/core/clean-tracks";
-import { GUEST_RETENTION_HOURS, PAY_PER_VIDEO, planFor, quote, type Detail } from "@/lib/core/plans";
+import { GUEST_RETENTION_HOURS, PAY_PER_VIDEO, formatDuration, planFor, quote, type Detail } from "@/lib/core/plans";
 import { planTargets, viewOf } from "@/lib/core/targets";
-import { countOf } from "@/lib/core/text";
+import { capitalize, countOf, plural } from "@/lib/core/text";
 import { ownerOf, type Actor, type Owner, type UserActor } from "./actor";
 import { track } from "./analytics";
 import { refundPayment, videoCheckout } from "./billing";
@@ -295,17 +296,75 @@ const summarize = async (row: JobRow): Promise<CountSummary | null> => {
 
 export const appUrl = (path: string): string => `${env().PUBLIC_URL}${path}`;
 
-const summaryLines = (summary: CountSummary, regions: Region[]): string[] => {
-  if (summary.regions.length === 0) return [summaryText(summary)];
-  const lines = summary.regions.slice(0, 6).map((r) => {
-    if (r.kind !== "line") return `${r.name}: ${r.entered} entered, up to ${r.peak} at once.`;
-    const source = regions.find((x) => x.id === r.id);
-    if (source?.kind !== "line") return `${r.name}: ${r.total} crossed.`;
-    const names = directionNames(source, 16 / 9, r.heading);
-    return `${r.name}: ${r.total} crossed (${r.forward} ${names.forward}, ${r.backward} ${names.backward}).`;
-  });
-  if (summary.total > 0) lines.push(`Seen anywhere in the video: ${summaryText(summary).replace(/^Found /, "")}`);
-  return lines;
+const things = (labels: string[], n: number): string => {
+  const kinds = [...new Set(labels)];
+  const word = kinds.length === 1 ? kinds[0] : "object";
+  return n === 1 ? word : plural(word);
+};
+
+const labelRows = (byLabel: Record<string, number>): { label: string; value: string }[] => {
+  const entries = Object.entries(byLabel).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  return entries.length > 1 ? entries.map(([l, n]) => ({ label: capitalize(plural(l)), value: n.toLocaleString("en-US") })) : [];
+};
+
+const lineTotals = (r: LineResult): Record<string, number> =>
+  Object.fromEntries(Object.entries(r.byLabel).map(([l, v]) => [l, v.forward + v.backward]));
+
+export const readyEmailContent = (
+  row: Pick<JobRow, "name" | "summary" | "durationSeconds" | "trimStart" | "trimEnd" | "regions">,
+  url: string,
+  needsVerification: boolean,
+): CountReadyEmail => {
+  const summary = row.summary as CountSummary | null;
+  const regions = regionsOf(row as JobRow);
+  const seconds = (row.trimEnd ?? row.durationSeconds ?? 0) - (row.trimStart ?? 0);
+  const base = { name: row.name, url, needsVerification, directions: [] as CountReadyEmail["directions"], rows: [] as CountReadyEmail["rows"] };
+  const note = `From ${formatDuration(seconds)} of video. You asked for an email when this count finished.`;
+  if (!summary) return { ...base, headline: "Done", caption: "Your report is ready", note };
+  const positive = (byLabel: Record<string, number>) => Object.keys(byLabel).filter((l) => byLabel[l] > 0);
+  if (summary.regions.length === 0) {
+    return { ...base, headline: summary.total.toLocaleString("en-US"), caption: `${things(positive(summary.totals), summary.total)} seen in the video`, rows: labelRows(summary.totals), note };
+  }
+  if (summary.regions.length === 1) {
+    const r = summary.regions[0];
+    if (r.kind === "line") {
+      const totals = lineTotals(r);
+      const source = regions.find((x) => x.id === r.id);
+      const names = source?.kind === "line" ? directionNames(source, 16 / 9, r.heading) : { forward: "→", backward: "←" };
+      const where = /^line \d+$/i.test(r.name) ? "the line" : r.name;
+      return {
+        ...base,
+        headline: r.total.toLocaleString("en-US"),
+        caption: `${things(positive(totals), r.total)} crossed ${where}`,
+        directions: r.total > 0 ? [
+          { arrow: names.forward, color: DIRECTION_COLORS.forward, value: r.forward },
+          { arrow: names.backward, color: DIRECTION_COLORS.backward, value: r.backward },
+        ] : [],
+        rows: labelRows(totals),
+        note,
+      };
+    }
+    return {
+      ...base,
+      headline: r.total.toLocaleString("en-US"),
+      caption: `${things(positive(r.byLabel), r.total)} went into ${r.name}`,
+      rows: [...labelRows(r.byLabel), { label: "Most inside at once", value: r.peak.toLocaleString("en-US") }],
+      note,
+    };
+  }
+  const counted = summary.regions.reduce((n, r) => n + r.total, 0);
+  return {
+    ...base,
+    headline: counted.toLocaleString("en-US"),
+    caption: `counted across ${summary.regions.length} lines and areas`,
+    rows: summary.regions.slice(0, 8).map((r) => {
+      if (r.kind === "area") return { label: r.name, value: `${r.total.toLocaleString("en-US")} went in` };
+      const source = regions.find((x) => x.id === r.id);
+      const names = source?.kind === "line" ? directionNames(source, 16 / 9, r.heading) : { forward: "→", backward: "←" };
+      return { label: r.name, value: `${names.forward} ${r.forward}   ${names.backward} ${r.backward}` };
+    }),
+    note,
+  };
 };
 
 const notifyDone = async (row: JobRow): Promise<void> => {
@@ -325,7 +384,7 @@ const notifyDone = async (row: JobRow): Promise<void> => {
     .returning({ id: job.id });
   if (claimed.length === 0) return;
   try {
-    await sendCountFinishedEmail(u.email, row.name, url, row.summary ? summaryLines(row.summary, regionsOf(row)) : [], !u.emailVerified);
+    await sendCountFinishedEmail(u.email, readyEmailContent(row, url, !u.emailVerified));
   } catch (error) {
     console.error("finished email failed", error);
     await db.update(job).set({ notifiedAt: null }).where(eq(job.id, row.id));

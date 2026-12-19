@@ -73,22 +73,56 @@ export const sendPasswordResetEmail = async (to: string, url: string): Promise<v
   });
 };
 
-export const sendCountFinishedEmail = async (
-  to: string,
-  name: string,
-  url: string,
-  summary: string[],
-  needsVerification: boolean,
-): Promise<void> => {
-  const lines = needsVerification
-    ? [`Your count "${name}" is ready.`, ...summary, "Confirm your email address to open the full results. The link works for 7 days."]
-    : [`Your count "${name}" is ready.`, ...summary];
-  await sendEmail({
-    to,
-    subject: `Your count is ready: ${name}`,
-    text: `${lines.join("\n\n")}\n\n${url}\n`,
-    html: layout(lines, { label: needsVerification ? "Confirm email and view results" : "View results", url }),
-  });
+export interface CountReadyEmail {
+  name: string;
+  url: string;
+  needsVerification: boolean;
+  headline: string;
+  caption: string;
+  directions: { arrow: string; color: string; value: number }[];
+  rows: { label: string; value: string }[];
+  note: string;
+}
+
+const cell = (content: string, style = ""): string => `<td style="padding:0;${style}">${content}</td>`;
+
+export const countReadyEmail = (c: CountReadyEmail): Email => {
+  const action = c.needsVerification ? "Confirm your email and open the report" : "Open the report";
+  const directions = c.directions.length
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px"><tr>${c.directions
+        .map((d) =>
+          cell(
+            `<span style="color:${d.color};font-size:22px;font-weight:700">${escape(d.arrow)}</span> <span style="font-size:22px;font-weight:600;font-variant-numeric:tabular-nums">${d.value.toLocaleString("en-US")}</span>`,
+            "padding-right:28px",
+          ),
+        )
+        .join("")}</tr></table>`
+    : "";
+  const rows = c.rows.length
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:0 0 24px;border-top:1px solid #e5e7eb">${c.rows
+        .map(
+          (r) =>
+            `<tr>${cell(escape(r.label), "padding:10px 0;border-bottom:1px solid #e5e7eb;color:#374151")}${cell(escape(r.value), "padding:10px 0;border-bottom:1px solid #e5e7eb;text-align:right;font-weight:600;font-variant-numeric:tabular-nums")}</tr>`,
+        )
+        .join("")}</table>`
+    : "";
+  const verify = c.needsVerification
+    ? `<p style="margin:0 0 16px;color:#374151">Confirm your email address to open the report. The button works for 7 days.</p>`
+    : "";
+  const html = `<!doctype html><html><head><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"></head><body style="margin:0;padding:24px 12px;background:#f3f4f6"><div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px 28px 24px;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#111827"><p style="margin:0 0 24px;font-size:13px;font-weight:600;color:#6b7280;letter-spacing:.02em">TALLYFRAME</p><p style="margin:0 0 4px;font-size:14px;color:#6b7280">${escape(c.name)}</p><p style="margin:0;font-size:48px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums">${escape(c.headline)}</p><p style="margin:4px 0 20px;font-size:17px;color:#111827">${escape(c.caption)}</p>${directions}${rows}${verify}<p style="margin:0 0 24px"><a href="${escape(c.url)}" style="background:#111827;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600">${escape(action)}</a></p><p style="margin:0;font-size:13px;color:#6b7280">${escape(c.note)}</p></div></body></html>`;
+  const textLines = [
+    `${c.name}: ${c.headline} ${c.caption}`,
+    c.directions.map((d) => `${d.arrow} ${d.value}`).join("   "),
+    ...c.rows.map((r) => `${r.label}: ${r.value}`),
+    c.needsVerification ? "Confirm your email address to open the report. The link works for 7 days." : "",
+    `${action}: ${c.url}`,
+    c.note,
+  ].filter(Boolean);
+  return { to: "", subject: `${c.name}: ${c.headline} ${c.caption}`, text: `${textLines.join("\n\n")}\n`, html };
+};
+
+export const sendCountFinishedEmail = async (to: string, content: CountReadyEmail): Promise<void> => {
+  await sendEmail({ ...countReadyEmail(content), to });
 };
 
 export const sendCountFailedEmail = async (
