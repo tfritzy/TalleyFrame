@@ -234,7 +234,7 @@ export const dispatch = async (row: JobRow): Promise<JobRow> => {
         preview: await s.putUrl(keys.preview, "video/mp4", day),
         poster: await s.putUrl(keys.poster, "image/jpeg", day),
       },
-    });
+    }, (row.trimEnd ?? v.durationSeconds ?? 0) - row.trimStart);
   } catch (error) {
     console.error("spawn failed", error);
     return failJob(row, "We couldn't start the counting service. Please try again in a few minutes.");

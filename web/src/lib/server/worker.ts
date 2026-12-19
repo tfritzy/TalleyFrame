@@ -68,14 +68,16 @@ const runLocal = (command: "count" | "preview", payload: unknown, wait: boolean)
     child.on("close", (code) => (code === 0 ? resolve(out) : reject(new Error(`worker exited with ${code}`))));
   });
 
-export const spawnCount = async (payload: CountPayload): Promise<string | null> => {
+export const LONG_COUNT_SECONDS = 20 * 60;
+
+export const spawnCount = async (payload: CountPayload, seconds = 0): Promise<string | null> => {
   const backend = workerBackend();
   if (backend === "none") return null;
   if (backend === "local") {
     await runLocal("count", payload, false);
     return "local";
   }
-  const fn = await modal().functions.fromName(env().MODAL_APP, "count");
+  const fn = await modal().functions.fromName(env().MODAL_APP, seconds > LONG_COUNT_SECONDS ? "count_long" : "count");
   const call = await fn.spawn([payload]);
   return call.functionCallId;
 };

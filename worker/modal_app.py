@@ -47,6 +47,47 @@ def count(payload: dict) -> dict | None:
     return run_job(payload)
 
 
+@app.function(gpu=GPU, cpu=4.0, memory=8192, timeout=3 * 60 * 60, max_containers=MAX_CONTAINERS, scaledown_window=60, retries=1)
+def count_part(payload: dict, start: float, end: float) -> dict:
+    from tallyframe_worker.pipeline import count_part as run
+
+    return run(payload, start, end)
+
+
+@app.function(cpu=1.0, memory=4096, timeout=24 * 60 * 60, retries=0)
+def count_long(payload: dict) -> dict | None:
+    import shutil
+    import tempfile
+    import time
+    from pathlib import Path
+
+    from tallyframe_worker.callback import run_job
+    from tallyframe_worker.parts import split
+    from tallyframe_worker.pipeline import assemble, probe_duration
+
+    def work(p: dict, report) -> dict:
+        started = time.monotonic()
+        folder = Path(tempfile.mkdtemp(prefix="tallyframe-long-"))
+        try:
+            start = float(p.get("trim_start") or 0)
+            end = p.get("trim_end")
+            end = float(end) if end is not None else probe_duration(p["video_url"])
+            pieces = split(start, end)
+            report("detecting", 0)
+            results = []
+            for result in count_part.starmap([(p, a, b) for a, b in pieces], order_outputs=False):
+                path = folder / f"part-{len(results):04d}.mp4"
+                path.write_bytes(result.pop("preview"))
+                result["preview_path"] = str(path)
+                results.append(result)
+                report("detecting", min(0.99, len(results) / len(pieces)))
+            return assemble(p, results, report, started)
+        finally:
+            shutil.rmtree(folder, ignore_errors=True)
+
+    return run_job(payload, work)
+
+
 @app.function(gpu=GPU, cpu=2.0, memory=4096, timeout=180, max_containers=MAX_CONTAINERS, scaledown_window=120)
 def preview(payload: dict) -> dict:
     from tallyframe_worker.pipeline import preview_frames

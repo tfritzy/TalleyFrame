@@ -38,7 +38,7 @@ export const FAQS: Faq[] = [
   },
   {
     q: "Which video files work?",
-    a: "MP4, MOV, MKV, AVI, WebM and most other common formats, up to 8 GB. Phone video works well.",
+    a: "MP4, MOV, MKV, AVI, WebM and most other common formats, up to 50 GB. Phone video works well.",
   },
   {
     q: "Can I use the API?",

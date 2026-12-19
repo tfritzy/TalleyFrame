@@ -45,7 +45,7 @@ export const createUpload = async (actor: Actor, raw: unknown, ip: string) => {
     throw badRequest(
       actor.kind === "guest"
         ? "Videos over 2 GB need a free account. Sign up and upload again."
-        : "Videos can be up to 8 GB. Trim or compress it and try again.",
+        : "Videos can be up to 50 GB. Trim it or lower the resolution and try again.",
     );
   }
   if (actor.kind === "guest") {

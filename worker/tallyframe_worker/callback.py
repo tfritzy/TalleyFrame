@@ -34,7 +34,7 @@ def friendly(error: Exception) -> str:
     return "Something went wrong while counting. Your minutes were returned. Try again, and if it fails again reply to the email and we'll look into it."
 
 
-def run_job(payload: dict) -> dict | None:
+def reporter(payload: dict):
     url = payload["callback_url"]
     token = payload["token"]
     last = {"at": 0.0}
@@ -46,8 +46,15 @@ def run_job(payload: dict) -> dict | None:
         last["at"] = now
         post(url, token, {"event": "progress", "step": step, "progress": round(progress, 4)})
 
+    return report
+
+
+def run_job(payload: dict, work=None) -> dict | None:
+    url = payload["callback_url"]
+    token = payload["token"]
+    report = reporter(payload)
     try:
-        result = count(payload, report)
+        result = work(payload, report) if work else count(payload, report)
     except Exception as error:
         traceback.print_exc()
         post(url, token, {"event": "failed", "error": friendly(error), "detail": str(error)[:500]})

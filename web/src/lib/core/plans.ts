@@ -74,7 +74,7 @@ export const PAY_PER_VIDEO = {
 };
 
 export const HIGH_ACCURACY_MULTIPLIER = 3;
-export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024 * 1024;
+export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024 * 1024;
 export const GUEST_MAX_UPLOAD_BYTES = 2 * 1024 * 1024 * 1024;
 export const GUEST_RETENTION_HOURS = 24;
 export const PREVIEW_FRAMES = 3;

@@ -160,7 +160,7 @@ def run_ffmpeg(args: list[str]) -> None:
         raise RuntimeError(result.stderr.strip().splitlines()[-1] if result.stderr.strip() else "ffmpeg failed")
 
 
-def open_video(path: Path):
+def open_video(path: Path | str):
     cap = cv2.VideoCapture(str(path))
     if not cap.isOpened():
         raise UserFacingError("We couldn't read this video file. Try exporting it as MP4 (H.264) and uploading again.")
@@ -171,7 +171,7 @@ def open_video(path: Path):
     return cap, fps, frames
 
 
-def make_preview(source: Path, out: Path, start: float, end: float | None, fps: float) -> None:
+def make_preview(source: Path | str, out: Path, start: float, end: float | None, fps: float, height: int = 720, crf: int = 26) -> None:
     args = ["-ss", f"{start:.3f}"]
     if end is not None:
         args += ["-to", f"{end:.3f}"]
@@ -179,7 +179,7 @@ def make_preview(source: Path, out: Path, start: float, end: float | None, fps: 
         "-i",
         str(source),
         "-vf",
-        "scale='if(gt(ih,iw),min(720,iw),-2)':'if(gt(ih,iw),-2,min(720,ih))',format=yuv420p",
+        f"scale='if(gt(ih,iw),min({height},iw),-2)':'if(gt(ih,iw),-2,min({height},ih))',format=yuv420p",
         "-r",
         f"{min(fps, 30):.3f}",
         "-c:v",
@@ -187,7 +187,7 @@ def make_preview(source: Path, out: Path, start: float, end: float | None, fps: 
         "-preset",
         "veryfast",
         "-crf",
-        "26",
+        str(crf),
         "-an",
         "-movflags",
         "+faststart",
@@ -201,7 +201,7 @@ def make_poster(preview: Path, out: Path) -> None:
 
 
 def detect(
-    path: Path,
+    path: Path | str,
     model: str,
     classes: list[str],
     detail: str,
@@ -431,3 +431,95 @@ def sample_tracks(video_url: str, m, indices, labels: list[str], motion: dict, w
         cap.release()
         m.predictor = None
     return [{"id": tid, "label": tb.label, "t": tb.t, "b": tb.b} for tid, tb in tracks.items()]
+
+
+def probe_duration(url: str) -> float:
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", url],
+        capture_output=True,
+        text=True,
+    )
+    try:
+        return float(result.stdout.strip())
+    except ValueError as error:
+        raise UserFacingError("We couldn't read this video file. Try exporting it as MP4 (H.264) and uploading again.") from error
+
+
+def probe_fps(url: str) -> float:
+    result = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=avg_frame_rate", "-of", "default=nw=1:nk=1", url],
+        capture_output=True,
+        text=True,
+    )
+    try:
+        num, _, den = result.stdout.strip().partition("/")
+        fps = float(num) / float(den or 1)
+    except (ValueError, ZeroDivisionError):
+        return 30.0
+    return fps if math.isfinite(fps) and 1 < fps <= 240 else 30.0
+
+
+def count_part(payload: dict, start: float, end: float) -> dict:
+    work = Path(tempfile.mkdtemp(prefix="tallyframe-part-"))
+    try:
+        url = payload["video_url"]
+        detail = payload.get("detail", "standard")
+        settings = DETAIL.get(detail, DETAIL["standard"])
+        fps = min(probe_fps(url), settings["sample_fps"])
+        local = work / "part.mp4"
+        run_ffmpeg(
+            [
+                "-ss", f"{start:.3f}",
+                "-to", f"{end:.3f}",
+                "-i", url,
+                "-vf", f"scale='if(gt(ih,iw),-2,min(1280,iw))':'if(gt(ih,iw),min(1280,ih),-2)',fps={fps:.3f},format=yuv420p",
+                "-c:v", "libx264", "-preset", "ultrafast", "-crf", "18",
+                "-an",
+                str(local),
+            ]
+        )
+        tracks = detect(local, payload["model"], payload["classes"], detail, 0, None, lambda _s, _p: None)
+        preview = work / "preview.mp4"
+        make_preview(local, preview, 0, None, fps, height=540, crf=28)
+        return {"start": start, "tracks": tracks, "preview": preview.read_bytes()}
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def assemble(payload: dict, parts: list[dict], report: Report, started: float) -> dict:
+    from .parts import merge
+
+    work = Path(tempfile.mkdtemp(prefix="tallyframe-join-"))
+    try:
+        trim_start = float(payload.get("trim_start") or 0)
+        tracks = merge(parts, trim_start)
+        if tracks["width"] == 0:
+            raise UserFacingError("This video has no frames we could read in the chosen part.")
+        report("encoding", 0)
+        listing = work / "parts.txt"
+        lines = []
+        for part in sorted(parts, key=lambda p: p["start"]):
+            lines.append(f"file '{part['preview_path']}'")
+        listing.write_text("\n".join(lines) + "\n")
+        preview = work / "preview.mp4"
+        run_ffmpeg(["-f", "concat", "-safe", "0", "-i", str(listing), "-c", "copy", "-movflags", "+faststart", str(preview)])
+        poster = work / "poster.jpg"
+        make_poster(preview, poster)
+        tracks_path = work / "tracks.json.gz"
+        with gzip.open(tracks_path, "wt", encoding="utf-8") as f:
+            json.dump(tracks, f, separators=(",", ":"))
+        report("saving", 0)
+        outputs = payload["outputs"]
+        upload(outputs["tracks"], tracks_path, "application/gzip")
+        upload(outputs["preview"], preview, "video/mp4")
+        upload(outputs["poster"], poster, "image/jpeg")
+        return {
+            "width": tracks["width"],
+            "height": tracks["height"],
+            "duration": tracks["duration"],
+            "objects": len(tracks["tracks"]),
+            "seconds": round(time.monotonic() - started, 2),
+            "detectSeconds": round(time.monotonic() - started, 2),
+        }
+    finally:
+        shutil.rmtree(work, ignore_errors=True)

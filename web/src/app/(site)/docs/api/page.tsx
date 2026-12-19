@@ -89,7 +89,7 @@ curl -X POST https://tallyframe.app/api/v1/uploads/$VIDEO_ID/parts \\
 curl -X POST https://tallyframe.app/api/v1/uploads/$VIDEO_ID/complete \\
   -H "Authorization: Bearer $TALLYFRAME_KEY" -H "Content-Type: application/json" \\
   -d '{"parts": [{"partNumber": 1, "etag": "\\"…\\""}, …]}'`}</Code>
-          <p>When the upload is finished, the video has its length and size. Files up to 8 GB are accepted.</p>
+          <p>When the upload is finished, the video has its length and size. Files up to 50 GB are accepted.</p>
         </Section>
 
         <Section id="count" title="Start a count">
