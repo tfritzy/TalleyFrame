@@ -1,3 +1,4 @@
+import { cleanTracks } from "./clean-tracks";
 import { capitalize, countOf, plural } from "./text";
 
 export interface Point {
@@ -374,7 +375,8 @@ export const suggestLine = (tracks: Track[]): { a: Point; b: Point; crossings: n
 export const crossingKey = (e: Pick<CountEvent, "regionId" | "trackId" | "kind" | "t">): string =>
   `${e.regionId ?? ""}:${e.trackId}:${e.kind}:${e.t.toFixed(2)}`;
 
-export const computeCounts = (tracks: Tracks, regions: Region[], removed: readonly string[] = []): CountResults => {
+export const computeCounts = (input: Tracks, regions: Region[], removed: readonly string[] = []): CountResults => {
+  const tracks = cleanTracks(input);
   const skip = new Set(removed);
   const events: CountEvent[] = [];
   const totals: Record<string, number> = {};

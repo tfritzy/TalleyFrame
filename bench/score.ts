@@ -30,7 +30,7 @@ interface Total {
   byType: Record<string, { error: number; truth: number }>;
 }
 
-const GROUPS: Record<string, string[]> = { vehicle: ["car", "truck", "bus", "motorcycle"] };
+const GROUPS: Record<string, string[]> = { vehicle: ["vehicle", "car", "truck", "bus", "motorcycle"] };
 const GPU_DOLLARS_PER_HOUR = 0.8;
 const SYNTHETIC = "synthetic cctv copy";
 

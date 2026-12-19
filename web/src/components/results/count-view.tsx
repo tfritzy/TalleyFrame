@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { cleanTracks } from "@/lib/core/clean-tracks";
 import type { Region, Tracks } from "@/lib/core/counting";
 import { formatCents, formatDuration, formatMinutes } from "@/lib/core/plans";
 import { capitalize, plural } from "@/lib/core/text";
@@ -118,7 +119,7 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
         const data: Tracks = await r.json().catch(() => {
           throw new Error("We couldn't load the detailed results. Try reloading the page.");
         });
-        if (!cancelled) setTracks(data);
+        if (!cancelled) setTracks(cleanTracks(data));
       })
       .catch((error: unknown) => {
         if (!cancelled) setTracksError(errorMessage(error));

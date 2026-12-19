@@ -15,6 +15,7 @@ import {
   type Tracks,
 } from "@/lib/core/counting";
 import { capitalize, countOf, plural } from "@/lib/core/text";
+import { reportedLabel } from "@/lib/core/targets";
 import type { CountInfo } from "@/lib/client/types";
 import { boxesAt, indexTracks } from "@/lib/client/tracks";
 import { DirectionArrow, directionWords } from "../direction-arrow";
@@ -39,7 +40,7 @@ interface Props {
   actions?: ReactNode;
 }
 
-const VEHICLES = new Set(["car", "truck", "bus", "motorcycle"]);
+const VEHICLES = new Set(["vehicle", "car", "truck", "bus", "motorcycle"]);
 
 const browserZone = (): string | undefined => {
   try {
@@ -125,7 +126,7 @@ export const CountResults = ({ count, tracks, editable, onSaveRegions, onSaveRem
     for (const [l, v] of Object.entries(r.byLabel)) split.set(l, (split.get(l) ?? 0) + (typeof v === "number" ? v : v.forward + v.backward));
   }
   const parts = [...split.entries()].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
-  const asked = count.classes.length <= 6 ? count.classes : [];
+  const asked = count.classes.length <= 6 ? [...new Set(count.classes.map(reportedLabel))] : [];
   const rows: [string, number][] = [...parts, ...asked.filter((c) => !parts.some(([l]) => l === c)).map((c): [string, number] => [c, 0])];
   const single = parts.length === 1 ? parts[0][0] : null;
   const group = single ?? (parts.length > 0 && parts.every(([l]) => VEHICLES.has(l)) ? "vehicle" : null);

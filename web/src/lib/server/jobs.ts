@@ -17,6 +17,7 @@ import {
   type Region,
   type Tracks,
 } from "@/lib/core/counting";
+import { cleanTracks } from "@/lib/core/clean-tracks";
 import { GUEST_RETENTION_HOURS, PAY_PER_VIDEO, planFor, quote, type Detail } from "@/lib/core/plans";
 import { planTargets, viewOf } from "@/lib/core/targets";
 import { countOf } from "@/lib/core/text";
@@ -291,7 +292,7 @@ export const loadTracks = async (row: JobRow): Promise<Tracks | null> => {
   if (!row.tracksKey) return null;
   const raw = await storage().getObject(row.tracksKey);
   if (!raw) return null;
-  return JSON.parse(gunzipSync(raw).toString("utf8")) as Tracks;
+  return cleanTracks(JSON.parse(gunzipSync(raw).toString("utf8")) as Tracks);
 };
 
 const summarize = async (row: JobRow): Promise<CountSummary | null> => {

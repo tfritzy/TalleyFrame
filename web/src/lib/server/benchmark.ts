@@ -44,7 +44,7 @@ export interface BenchmarkResults {
 
 const SOURCE = "https://raw.githubusercontent.com/tfritzy/TalleyFrame/bench-results/public";
 const RESULTS_KEY = "benchmark/results.json";
-const GROUPS: Record<string, string[]> = { vehicle: ["car", "truck", "bus", "motorcycle"] };
+const GROUPS: Record<string, string[]> = { vehicle: ["vehicle", "bus", "motorcycle"] };
 
 export const benchmarkToken = (id: string): string => `benchmark-${id}`.slice(0, 40);
 

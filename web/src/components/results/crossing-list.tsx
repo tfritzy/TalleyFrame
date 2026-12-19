@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { crossingKey, directionAngle, videoTime, type CountEvent, type LineRegion, type Region, type Tracks } from "@/lib/core/counting";
 import { capitalize, countOf, plural } from "@/lib/core/text";
 import { DirectionArrow, directionWords } from "../direction-arrow";
@@ -8,7 +8,6 @@ import { lineColors, regionColor } from "../region-colors";
 import { useThumbnails } from "./use-thumbnails";
 
 const PAGE = 50;
-const BRIEF_SECONDS = 1;
 
 interface Props {
   events: CountEvent[];
@@ -26,26 +25,18 @@ export const CrossingList = ({ events, regions, tracks, aspect, time, removed, v
   const [filter, setFilter] = useState("all");
   const [limit, setLimit] = useState(PAGE);
   const thumb = useThumbnails(videoUrl, tracks);
-  const spans = useMemo(() => new Map(tracks.tracks.map((t) => [t.id, (t.t[t.t.length - 1] ?? 0) - (t.t[0] ?? 0)])), [tracks]);
   const regionIndex = new Map(regions.map((r, i) => [r.id, i]));
   const kept = events.filter((e) => !removed.has(crossingKey(e)));
   const byLabel = new Map<string, number>();
   for (const e of kept) byLabel.set(e.label, (byLabel.get(e.label) ?? 0) + 1);
   const chips = [...byLabel.entries()].sort((a, b) => b[1] - a[1]);
   const shown = events.filter((e) => filter === "all" || e.label === filter);
-  const brief = kept.filter((e) => (spans.get(e.trackId) ?? 0) < BRIEF_SECONDS).length;
   const many = regions.length > 1;
 
   return (
     <div className="flex min-h-0 flex-col">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 className="text-base font-semibold text-gray-900">Every count</h2>
-        {brief > 0 && (
-          <p className="text-xs text-gray-500">
-            <span className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-500 align-middle" aria-hidden="true" />
-            {brief} seen only briefly, worth a look
-          </p>
-        )}
       </div>
       {chips.length > 1 && (
         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Show">
@@ -76,7 +67,6 @@ export const CrossingList = ({ events, regions, tracks, aspect, time, removed, v
           const colors = lineColors(regions, index);
           const dir = e.kind === "forward" || e.kind === "backward" ? e.kind : null;
           const name = line && dir ? (dir === "forward" ? line.forwardName : line.backwardName)?.trim() : "";
-          const isBrief = (spans.get(e.trackId) ?? 0) < BRIEF_SECONDS;
           const near = !gone && Math.abs(e.t - time) < 0.6;
           return (
             <li key={key} className={`flex items-center gap-1 pr-1.5 ${near ? "bg-accent-soft" : ""}`}>
@@ -108,16 +98,7 @@ export const CrossingList = ({ events, regions, tracks, aspect, time, removed, v
                       </span>
                     )}
                   </span>
-                  {gone ? (
-                    <span className="block text-xs text-gray-500 no-underline">Removed, not in the totals</span>
-                  ) : (
-                    isBrief && (
-                      <span className="flex items-center gap-1 text-xs text-amber-800">
-                        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-                        Seen only briefly
-                      </span>
-                    )
-                  )}
+                  {gone && <span className="block text-xs text-gray-500 no-underline">Removed, not in the totals</span>}
                 </span>
                 <span className="tabular shrink-0 text-gray-600">{videoTime(e.t)}</span>
               </button>

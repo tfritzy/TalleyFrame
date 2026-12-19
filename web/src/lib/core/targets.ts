@@ -55,8 +55,16 @@ const SYNONYMS: Record<string, string> = {
   planes: "airplane",
   aeroplane: "airplane",
   aircraft: "airplane",
-  lorry: "truck",
-  lorries: "truck",
+  car: "vehicle",
+  "cars and trucks": "vehicle",
+  "car and truck": "vehicle",
+  cars: "vehicle",
+  truck: "vehicle",
+  trucks: "vehicle",
+  lorry: "vehicle",
+  lorries: "vehicle",
+  suv: "vehicle",
+  suvs: "vehicle",
   ship: "boat",
   ships: "boat",
   puppy: "dog",
@@ -73,19 +81,25 @@ const SYNONYMS: Record<string, string> = {
   balls: "sports ball",
   "traffic signal": "traffic light",
   doughnut: "donut",
-  automobile: "car",
-  automobiles: "car",
-  taxi: "car",
-  taxis: "car",
-  van: "truck",
-  vans: "truck",
-  pickup: "truck",
+  automobile: "vehicle",
+  automobiles: "vehicle",
+  taxi: "vehicle",
+  taxis: "vehicle",
+  van: "vehicle",
+  vans: "vehicle",
+  pickup: "vehicle",
+};
+
+export const DETECTED_AS: Record<string, string[]> = { vehicle: ["car", "truck"] };
+
+export const reportedLabel = (detected: string): string => {
+  for (const [label, classes] of Object.entries(DETECTED_AS)) if (classes.includes(detected)) return label;
+  return detected;
 };
 
 const GROUPS: Record<string, string[]> = {
-  vehicle: ["car", "truck", "bus", "motorcycle", "bicycle"],
-  vehicles: ["car", "truck", "bus", "motorcycle", "bicycle"],
-  traffic: ["car", "truck", "bus", "motorcycle", "bicycle", "person"],
+  vehicles: ["vehicle", "bus", "motorcycle", "bicycle"],
+  traffic: ["vehicle", "bus", "motorcycle", "bicycle", "person"],
   animal: ["bird", "cat", "dog", "horse", "sheep", "cow", "elephant", "bear", "zebra", "giraffe"],
   animals: ["bird", "cat", "dog", "horse", "sheep", "cow", "elephant", "bear", "zebra", "giraffe"],
   pet: ["cat", "dog"],
@@ -95,8 +109,7 @@ const GROUPS: Record<string, string[]> = {
 
 export const SUGGESTIONS: { label: string; value: string }[] = [
   { label: "People", value: "person" },
-  { label: "Cars", value: "car" },
-  { label: "Trucks", value: "truck" },
+  { label: "Cars and trucks", value: "vehicle" },
   { label: "Bikes", value: "bicycle" },
   { label: "Buses", value: "bus" },
   { label: "Motorcycles", value: "motorcycle" },
@@ -123,7 +136,7 @@ const singulars = (word: string): string[] => {
 const lookupOne = (text: string): Omit<Target, "input"> | null => {
   for (const candidate of singulars(text)) {
     const mapped = SYNONYMS[candidate] ?? candidate;
-    if (EVERYDAY_SET.has(mapped)) return { label: mapped, source: "everyday" };
+    if (EVERYDAY_SET.has(mapped) || mapped in DETECTED_AS) return { label: mapped, source: "everyday" };
   }
   for (const candidate of singulars(text)) {
     const hit = BROAD.get(candidate);
@@ -135,7 +148,7 @@ const lookupOne = (text: string): Omit<Target, "input"> | null => {
 export const resolveTarget = (input: string): Target[] => {
   const text = normalize(input).slice(0, MAX_TARGET_LENGTH);
   if (!text) return [];
-  if (text === EVERYTHING) return EVERYDAY.map((label) => ({ input, label, source: "everyday" }));
+  if (text === EVERYTHING) return [...new Set(EVERYDAY.map(reportedLabel))].map((label) => ({ input, label, source: "everyday" }));
   const group = GROUPS[text];
   if (group) return group.map((label) => ({ input, label, source: "everyday" }));
   const hit = lookupOne(text);
@@ -163,7 +176,7 @@ export const planTargets = (inputs: string[], view: CameraView = "side"): Target
   return {
     targets,
     model: allEveryday && view === "side" ? "everyday" : "open",
-    classes: targets.map((t) => t.label),
+    classes: targets.flatMap((t) => DETECTED_AS[t.label] ?? [t.label]),
   };
 };
 

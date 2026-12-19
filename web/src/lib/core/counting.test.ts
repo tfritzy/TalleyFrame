@@ -166,14 +166,14 @@ describe("computeCounts", () => {
 
   it("totals unique objects and counts each line and area", () => {
     const results = computeCounts(tracks, [horizontal, box]);
-    expect(results.totals).toEqual({ car: 2, person: 1 });
+    expect(results.totals).toEqual({ vehicle: 2, person: 1 });
     expect(results.total).toBe(3);
     const line = results.regions[0];
     expect(line.kind === "line" && [line.forward, line.backward]).toEqual([1, 1]);
     const area = results.regions[1];
     expect(area.kind === "area" && [area.total, area.entered, area.peak]).toEqual([1, 1, 1]);
     expect(results.events.filter((e) => e.regionId === "l1")).toHaveLength(2);
-    expect(summaryText(results)).toBe("Found 2 cars, 1 person.");
+    expect(summaryText(results)).toBe("Found 2 vehicles, 1 person.");
   });
 
   it("leaves out crossings removed by hand", () => {
@@ -280,7 +280,7 @@ describe("headline", () => {
 
   it("shows everything seen when there are no lines", () => {
     const top = headline(computeCounts(tracks, []));
-    expect(top.tiles.map((t) => [t.label, t.value])).toEqual([["Total seen", 2], ["Cars", 1], ["People", 1]]);
+    expect(top.tiles.map((t) => [t.label, t.value])).toEqual([["Total seen", 2], ["Vehicles", 1], ["People", 1]]);
   });
 });
 

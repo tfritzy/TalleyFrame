@@ -5,11 +5,13 @@ describe("targets", () => {
   it("maps common words onto the everyday model", () => {
     const plan = planTargets(["People", "bikes", "cars"]);
     expect(plan.model).toBe("everyday");
-    expect(plan.classes).toEqual(["person", "bicycle", "car"]);
+    expect(plan.classes).toEqual(["person", "bicycle", "car", "truck"]);
   });
 
   it("expands groups and removes duplicates", () => {
     expect(planTargets(["vehicles", "car"]).classes).toEqual(["car", "truck", "bus", "motorcycle", "bicycle"]);
+    expect(planTargets(["trucks"]).targets.map((t) => t.label)).toEqual(["vehicle"]);
+    expect(planTargets(["cars and trucks"]).model).toBe("everyday");
   });
 
   it("uses the open model for anything outside the everyday list", () => {
@@ -34,7 +36,7 @@ describe("targets", () => {
   it("uses the open model for overhead cameras and keeps the labels", () => {
     const plan = planTargets(["cars"], "overhead");
     expect(plan.model).toBe("open");
-    expect(plan.classes).toEqual(["car"]);
+    expect(plan.classes).toEqual(["car", "truck"]);
     expect(viewOf(plan.model, ["cars"])).toBe("overhead");
     expect(viewOf("open", ["shopping cart"])).toBe("side");
     expect(viewOf("everyday", ["car"])).toBe("side");
