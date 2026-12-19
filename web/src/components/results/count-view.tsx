@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { cleanTracks } from "@/lib/core/clean-tracks";
 import type { Region, Tracks } from "@/lib/core/counting";
 import { formatCents, formatDuration, formatMinutes } from "@/lib/core/plans";
@@ -20,6 +20,7 @@ interface Props {
   source: Source;
   paid?: boolean;
   sessionId?: string | null;
+  footer?: ReactNode;
 }
 
 const STEP_TEXT: Record<string, string> = {
@@ -51,7 +52,7 @@ const formatDate = (iso: string): string =>
 
 const formatDay = (iso: string): string => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-export const CountView = ({ source, paid = false, sessionId = null }: Props) => {
+export const CountView = ({ source, paid = false, sessionId = null, footer = null }: Props) => {
   const router = useRouter();
   const session = authClient.useSession();
   const own = source.kind === "own";
@@ -449,6 +450,7 @@ export const CountView = ({ source, paid = false, sessionId = null }: Props) => 
           )}
         </>
       )}
+      {footer}
     </div>
   );
 };
