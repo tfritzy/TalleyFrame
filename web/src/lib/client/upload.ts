@@ -186,9 +186,30 @@ export const startStreamUpload = (
       pendingBytes -= size - need;
       return new Blob(out.map((c) => c.slice()));
     };
-    const write = async (data: Uint8Array, position: number) => {
+    const patch = (data: Uint8Array, position: number): Uint8Array => {
+      const back = written - position;
+      if (back > pendingBytes) throw new Error("The video couldn't be prepared for upload in this browser.");
+      const overlap = Math.min(back, data.length);
+      let offset = pendingBytes - back;
+      let copied = 0;
+      for (const chunk of pending) {
+        if (copied >= overlap) break;
+        if (offset >= chunk.length) {
+          offset -= chunk.length;
+          continue;
+        }
+        const n = Math.min(chunk.length - offset, overlap - copied);
+        chunk.set(data.subarray(copied, copied + n), offset);
+        copied += n;
+        offset = 0;
+      }
+      return data.subarray(overlap);
+    };
+    const write = async (incoming: Uint8Array, position: number) => {
       if (failure) throw failure;
-      if (position !== written) throw new Error("The video couldn't be prepared for upload in this browser.");
+      if (position > written) throw new Error("The video couldn't be prepared for upload in this browser.");
+      const data = position < written ? patch(incoming.slice(), position) : incoming.slice();
+      if (data.length === 0) return;
       pending.push(data);
       pendingBytes += data.length;
       written += data.length;
