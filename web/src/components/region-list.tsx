@@ -55,42 +55,33 @@ export const RegionList = ({ regions, selectedId, onSelect, onChange, aspect = 1
                   <input className={`${inputClass} mt-1`} value={r.name} maxLength={40} onChange={(e) => update(r.id, { name: e.target.value })} />
                 </label>
                 {r.kind === "line" && (
-                  <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
-                    <label className="block text-sm">
-                      <span className="flex items-center gap-1.5 text-gray-700">
-                        <DirectionArrow angle={directionAngle(r, "forward", aspect)} color={lineColors(regions, i).forward} label="This direction" />
-                        Name, if you want one
-                      </span>
-                      <input
-                        className={`${inputClass} mt-1`}
-                        value={r.forwardName ?? ""}
-                        placeholder="Like Into the store"
-                        maxLength={24}
-                        onChange={(e) => update(r.id, { forwardName: e.target.value })}
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      title="Swap the two names"
-                      className="mb-1 h-8 rounded-md border border-gray-300 px-2 text-sm text-gray-700 hover:bg-white disabled:opacity-40"
-                      disabled={!r.forwardName?.trim() && !r.backwardName?.trim()}
-                      onClick={() => update(r.id, { forwardName: r.backwardName, backwardName: r.forwardName })}
-                    >
-                      Swap
-                    </button>
-                    <label className="block text-sm">
-                      <span className="flex items-center gap-1.5 text-gray-700">
-                        <DirectionArrow angle={directionAngle(r, "backward", aspect)} color={lineColors(regions, i).backward} label="This direction" />
-                        Name, if you want one
-                      </span>
-                      <input
-                        className={`${inputClass} mt-1`}
-                        value={r.backwardName ?? ""}
-                        placeholder="Like Out of the store"
-                        maxLength={24}
-                        onChange={(e) => update(r.id, { backwardName: e.target.value })}
-                      />
-                    </label>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-gray-700">Direction names</span>
+                      <button
+                        type="button"
+                        className="rounded px-2 py-1 text-gray-600 hover:bg-gray-200 disabled:opacity-40"
+                        disabled={!r.forwardName?.trim() && !r.backwardName?.trim()}
+                        onClick={() => update(r.id, { forwardName: r.backwardName, backwardName: r.forwardName })}
+                      >
+                        Swap
+                      </button>
+                    </div>
+                    {(["forward", "backward"] as const).map((dir) => (
+                      <div key={dir} className="flex items-center gap-2">
+                        <span className="flex h-10 w-8 shrink-0 items-center justify-center">
+                          <DirectionArrow angle={directionAngle(r, dir, aspect)} color={lineColors(regions, i)[dir]} label={dir === "forward" ? "One way" : "Other way"} />
+                        </span>
+                        <input
+                          aria-label={dir === "forward" ? "Name for this direction" : "Name for the other direction"}
+                          className={inputClass}
+                          value={(dir === "forward" ? r.forwardName : r.backwardName) ?? ""}
+                          placeholder="Optional"
+                          maxLength={24}
+                          onChange={(e) => update(r.id, dir === "forward" ? { forwardName: e.target.value } : { backwardName: e.target.value })}
+                        />
+                      </div>
+                    ))}
                   </div>
                 )}
                 {r.kind === "area" && (
