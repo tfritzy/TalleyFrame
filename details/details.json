@@ -1,0 +1,832 @@
+[
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 3140,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 3862,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 2,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 1372,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 5345,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 2676,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 5758,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 1902,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 146,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 2869,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 6524,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 2510,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 6295,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 1392,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 1586,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 870,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 3661,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g436-cars-20min",
+  "track": 8447,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g424-lot-20min",
+  "track": 549,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g424-lot-20min",
+  "track": 358,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g424-lot-20min",
+  "track": 218,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g424-lot-20min",
+  "track": 366,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g424-lot-20min",
+  "track": 511,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g424-lot-20min",
+  "track": 752,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g424-lot-20min",
+  "track": 73,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g424-lot-20min",
+  "track": 689,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g424-lot-20min",
+  "track": 4,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g424-lot-20min",
+  "track": 567,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g424-lot-20min",
+  "track": 183,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g424-lot-20min",
+  "track": 340,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g340-lot-7min",
+  "track": 48,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g340-lot-7min",
+  "track": 1930,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 5,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 51,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 11,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 33,
+  "kind": "vehicle",
+  "detected": "truck",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 8,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 230,
+  "kind": "vehicle",
+  "detected": "bus",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 178,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 259,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 306,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 279,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 12,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 297,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 144,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 21,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 73,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 14,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 118,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "mk-4272-traffic-light",
+  "track": 286,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "px-36149368-chongqing-street",
+  "track": 23,
+  "kind": "vehicle",
+  "detected": "bus",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "px-36149368-chongqing-street",
+  "track": 38,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "px-36149368-chongqing-street",
+  "track": 128,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "px-36149368-chongqing-street",
+  "track": 1,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "px-36149368-chongqing-street",
+  "track": 62,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "px-36149368-chongqing-street",
+  "track": 77,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "px-36149368-chongqing-street",
+  "track": 11,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "px-36149368-chongqing-street",
+  "track": 65,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "px-36149368-chongqing-street",
+  "track": 40,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "px-36149368-chongqing-street",
+  "track": 90,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "px-36149368-chongqing-street",
+  "track": 92,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "px-36149368-chongqing-street",
+  "track": 19,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "px-36149368-chongqing-street",
+  "track": 2,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "suburban-bus",
+  "track": 6,
+  "kind": "vehicle",
+  "detected": "bus",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "suburban-bus",
+  "track": 4,
+  "kind": "vehicle",
+  "detected": "bus",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 937,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 1873,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 3489,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 1662,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 1808,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 2347,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 794,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 2414,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 3232,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 3246,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 2786,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 3654,
+  "kind": "vehicle",
+  "detected": "car",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 850,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 1178,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 784,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 287,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 1901,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ },
+ {
+  "clip": "meva-g336-path-10min",
+  "track": 232,
+  "kind": "person",
+  "detected": "person",
+  "answers": {
+   "error": "400 b'{\"error\":{\"message\":\"HTTP 400: {\\\\\"detail\\\\\":{\\\\\"error_type\\\\\":\\\\\"api_usage_error\\\\\",\\\\\"message\\\\\":\\\\\"Invalid image dimensions.\\\\\"}}\",\"code\":400}}'"
+  },
+  "cost": 0
+ }
+]
