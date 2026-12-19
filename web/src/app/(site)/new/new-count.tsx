@@ -109,14 +109,10 @@ const fromLocalInput = (value: string): string | null => {
 
 const baseName = (filename: string): string => filename.replace(/\.[^.]+$/, "").replace(/_+/g, " ").trim().slice(0, 120);
 
-const summarizeBoxes = (labels: string[]): string => {
-  if (labels.length === 0) return "None found";
-  const counts = new Map<string, number>();
-  for (const l of labels) counts.set(l, (counts.get(l) ?? 0) + 1);
-  return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([label, n]) => countOf(n, label))
-    .join(", ");
+const bestFrame = (frames: { boxes: unknown[] }[]): number => {
+  let best = 0;
+  for (let i = 1; i < frames.length; i++) if (frames[i].boxes.length > frames[best].boxes.length) best = i;
+  return best;
 };
 
 export const NewCount = ({ providers, draftId, retry }: Props) => {
@@ -328,7 +324,7 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
         if (!targetsTouched.current && list.length === CHIP_VALUES.length && found.length > 0) setTargets(found);
         const placed = regionsEdited.current ? null : suggestLine(result.tracks ?? []);
         if (placed) setRegions((rs) => (rs.length === 1 && rs[0].kind === "line" ? [{ ...rs[0], a: placed.a, b: placed.b }] : rs));
-        setView((v) => (v.kind === "video" ? { kind: "frame", index: 0 } : { kind: "frame", index: Math.min(v.index, result.frames.length - 1) }));
+        if (result.frames.length > 0) setView({ kind: "frame", index: bestFrame(result.frames) });
       } catch (error) {
         if (seq === previewSeq.current) setPreviewError(errorMessage(error));
       } finally {
@@ -677,6 +673,15 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
               </RegionEditor>
             </div>
 
+            {currentFrame && (
+              <p className="text-sm text-gray-600">
+                {currentFrame.boxes.length > 0 ? `This frame from ${formatDuration(currentFrame.t)} shows what we found boxed. ` : ""}
+                <button type="button" className="link" onClick={() => setView({ kind: "video" })}>
+                  Show the video instead
+                </button>
+              </p>
+            )}
+
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" className={buttonClass("secondary", "sm")} onClick={addLine}>
                 <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden="true">
@@ -732,38 +737,6 @@ export const NewCount = ({ providers, draftId, retry }: Props) => {
               )}
             </div>
 
-            {preview && preview.frames.length > 0 && (
-              <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setView({ kind: "video" })}
-                    aria-pressed={view.kind === "video"}
-                    className={`w-28 shrink-0 rounded-md border p-1 text-left text-xs ${view.kind === "video" ? "border-accent ring-2 ring-accent/30" : "border-gray-200"}`}
-                  >
-                    <div className="flex aspect-video items-center justify-center rounded bg-gray-100 text-gray-500">
-                      <svg viewBox="0 0 16 16" className="h-5 w-5" aria-hidden="true">
-                        <path d="M5 3l8 5-8 5z" fill="currentColor" />
-                      </svg>
-                    </div>
-                    <span className="mt-1 block px-0.5 text-gray-700">Video</span>
-                  </button>
-                  {preview.frames.map((f, i) => (
-                    <button
-                      key={f.t}
-                      type="button"
-                      onClick={() => setView({ kind: "frame", index: i })}
-                      aria-pressed={view.kind === "frame" && view.index === i}
-                      className={`w-28 shrink-0 rounded-md border p-1 text-left text-xs ${view.kind === "frame" && view.index === i ? "border-accent ring-2 ring-accent/30" : "border-gray-200"}`}
-                    >
-                      <img src={f.url} alt="" className="aspect-video w-full rounded bg-gray-100 object-cover" />
-                      <span className="mt-1 block px-0.5 text-gray-500">{formatDuration(f.t)}</span>
-                      <span className="block truncate px-0.5 text-gray-800">{summarizeBoxes(f.boxes.map((b) => b.label))}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
           </section>
 
           <div className="order-3 min-w-0 space-y-3 lg:col-start-1 lg:row-start-2">
