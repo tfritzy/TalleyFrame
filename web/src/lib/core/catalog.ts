@@ -152,7 +152,7 @@ export const catalogItem = (value: string): CatalogItem | undefined => ITEMS.get
 
 export const DEFAULT_PRESET: PickerPreset = {
   featured: ["person", "vehicle", "bicycle", "motorcycle", "bus", "train", "airplane", "boat", "dog", "cat", "bird"],
-  selected: ["vehicle", "person"],
+  selected: ["vehicle"],
 };
 
 export const searchCatalog = (query: string): CatalogItem[] => {

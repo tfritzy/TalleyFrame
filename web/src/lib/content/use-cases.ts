@@ -89,7 +89,7 @@ export const USE_CASES: UseCase[] = [
     targets: ["People", "Cars", "Trucks", "Bikes"],
     picker: {
       featured: ["person", "vehicle", "bicycle", "motorcycle", "bus", "dog", "cat", "bird", "backpack", "suitcase", "handbag"],
-      selected: ["person", "vehicle"],
+      selected: ["person"],
     },
     setup: [
       "Export the recording as MP4 from your recorder or its player. Most other video files work too.",
@@ -120,7 +120,7 @@ export const USE_CASES: UseCase[] = [
     targets: ["Bikes", "People"],
     picker: {
       featured: ["bicycle", "person", "motorcycle", "skateboard", "vehicle", "bus", "dog", "horse", "bird", "cat", "umbrella"],
-      selected: ["bicycle", "person"],
+      selected: ["bicycle"],
     },
     setup: [
       "Draw one line across the whole path so both directions are counted.",
