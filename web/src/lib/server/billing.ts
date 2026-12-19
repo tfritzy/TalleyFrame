@@ -57,6 +57,7 @@ export const videoCheckout = async (
         },
       ],
       invoice_creation: { enabled: true },
+      allow_promotion_codes: true,
       payment_intent_data: { metadata: { jobId, userId: actor.userId } },
       metadata: { kind: "video", userId: actor.userId, jobId },
       success_url: url(`/app/counts/${jobId}?paid=1&session_id={CHECKOUT_SESSION_ID}`),
