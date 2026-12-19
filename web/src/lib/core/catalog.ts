@@ -24,8 +24,6 @@ export const CATALOG: CatalogGroup[] = [
       item("person", "People"),
       item("vehicle", "Vehicles"),
       item("bicycle", "Bikes"),
-      item("motorcycle", "Motorcycles"),
-      item("bus", "Buses"),
       item("train", "Trains"),
       item("airplane", "Planes"),
       item("boat", "Boats"),
@@ -151,7 +149,7 @@ export const CATALOG_VALUES: string[] = [...ITEMS.keys()];
 export const catalogItem = (value: string): CatalogItem | undefined => ITEMS.get(value);
 
 export const DEFAULT_PRESET: PickerPreset = {
-  featured: ["person", "vehicle", "bicycle", "motorcycle", "bus", "train", "airplane", "boat", "dog", "cat", "bird"],
+  featured: ["vehicle", "person", "bicycle", "train", "airplane", "boat", "dog", "cat", "bird", "horse", "backpack"],
   selected: ["vehicle"],
 };
 

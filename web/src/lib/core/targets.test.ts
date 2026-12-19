@@ -5,12 +5,13 @@ describe("targets", () => {
   it("maps common words onto the everyday model", () => {
     const plan = planTargets(["People", "bikes", "cars"]);
     expect(plan.model).toBe("everyday");
-    expect(plan.classes).toEqual(["person", "bicycle", "car", "truck"]);
+    expect(plan.classes).toEqual(["person", "bicycle", "car", "truck", "bus", "motorcycle"]);
   });
 
   it("expands groups and removes duplicates", () => {
     expect(planTargets(["vehicles", "car"]).classes).toEqual(["car", "truck", "bus", "motorcycle", "bicycle"]);
     expect(planTargets(["trucks"]).targets.map((t) => t.label)).toEqual(["vehicle"]);
+    expect(planTargets(["buses", "motorcycles"]).targets.map((t) => t.label)).toEqual(["vehicle"]);
     expect(planTargets(["cars and trucks"]).model).toBe("everyday");
   });
 

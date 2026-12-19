@@ -48,8 +48,18 @@ const SYNONYMS: Record<string, string> = {
   bikes: "bicycle",
   cyclist: "bicycle",
   cyclists: "bicycle",
-  motorbike: "motorcycle",
-  motorbikes: "motorcycle",
+  motorbike: "vehicle",
+  motorbikes: "vehicle",
+  motorcycle: "vehicle",
+  motorcycles: "vehicle",
+  moped: "vehicle",
+  mopeds: "vehicle",
+  scooter: "vehicle",
+  scooters: "vehicle",
+  bus: "vehicle",
+  buses: "vehicle",
+  coach: "vehicle",
+  coaches: "vehicle",
   plane: "airplane",
   planes: "airplane",
   aeroplane: "airplane",
@@ -89,7 +99,7 @@ const SYNONYMS: Record<string, string> = {
   pickup: "vehicle",
 };
 
-export const DETECTED_AS: Record<string, string[]> = { vehicle: ["car", "truck"] };
+export const DETECTED_AS: Record<string, string[]> = { vehicle: ["car", "truck", "bus", "motorcycle"] };
 
 export const reportedLabel = (detected: string): string => {
   for (const [label, classes] of Object.entries(DETECTED_AS)) if (classes.includes(detected)) return label;
@@ -97,8 +107,8 @@ export const reportedLabel = (detected: string): string => {
 };
 
 const GROUPS: Record<string, string[]> = {
-  vehicles: ["vehicle", "bus", "motorcycle", "bicycle"],
-  traffic: ["vehicle", "bus", "motorcycle", "bicycle", "person"],
+  vehicles: ["vehicle", "bicycle"],
+  traffic: ["vehicle", "bicycle", "person"],
   animal: ["bird", "cat", "dog", "horse", "sheep", "cow", "elephant", "bear", "zebra", "giraffe"],
   animals: ["bird", "cat", "dog", "horse", "sheep", "cow", "elephant", "bear", "zebra", "giraffe"],
   pet: ["cat", "dog"],

@@ -26,8 +26,8 @@ export const USE_CASES: UseCase[] = [
       "Film a road or intersection with a phone or any camera, upload the video, and draw a line across each lane or approach. Tallyframe counts every vehicle that crosses, by type and direction.",
     targets: ["Cars", "Trucks", "Buses", "Motorcycles", "Bikes"],
     picker: {
-      featured: ["vehicle", "bus", "motorcycle", "bicycle", "person", "train", "skateboard", "dog", "horse", "bird", "boat"],
-      selected: ["vehicle", "bus", "motorcycle", "bicycle"],
+      featured: ["vehicle", "bicycle", "person", "train", "skateboard", "dog", "horse", "bird", "boat", "airplane", "cat"],
+      selected: ["vehicle"],
     },
     setup: [
       "Draw one line across the road for a two-way count, or one line per approach for an intersection.",
@@ -88,7 +88,7 @@ export const USE_CASES: UseCase[] = [
       "Export a recording from your camera or recorder, upload it, and draw a line across the door, gate or driveway. Tallyframe counts everyone and everything that crosses, by direction and time of day.",
     targets: ["People", "Cars", "Trucks", "Bikes"],
     picker: {
-      featured: ["person", "vehicle", "bicycle", "motorcycle", "bus", "dog", "cat", "bird", "backpack", "suitcase", "handbag"],
+      featured: ["person", "vehicle", "bicycle", "dog", "cat", "bird", "backpack", "suitcase", "handbag", "umbrella", "skateboard"],
       selected: ["person"],
     },
     setup: [
@@ -119,7 +119,7 @@ export const USE_CASES: UseCase[] = [
       "Film the lane or path, draw a line across it, and see how many bikes and people passed each way, hour by hour.",
     targets: ["Bikes", "People"],
     picker: {
-      featured: ["bicycle", "person", "motorcycle", "skateboard", "vehicle", "bus", "dog", "horse", "bird", "cat", "umbrella"],
+      featured: ["bicycle", "person", "skateboard", "vehicle", "dog", "horse", "bird", "cat", "umbrella", "backpack", "sports ball"],
       selected: ["bicycle"],
     },
     setup: [
